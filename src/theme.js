@@ -1,3 +1,4 @@
+import { applySeasonPalette } from "./seasonTheme";
 // ── Design tokens — Liga Băieților ──────────────────────────────────────
 // Dark premium, gold accent, sportiv. Un singur loc de adevăr pentru
 // culori/tipografie/spațiere — restul componentelor importă de aici în
@@ -33,6 +34,8 @@ export const color = {
   liveBg: "rgba(181,69,61,0.10)",
   liveBorder: "rgba(181,69,61,0.3)",
 };
+// 🎄 Tema de sezon (doar după activarea din Admin) — vezi seasonTheme.js.
+applySeasonPalette(color, "base");
 
 export const font = {
   display: "'Oswald', 'Arial Narrow', sans-serif", // scoruri mari, titluri, cifre — condensat, sportiv

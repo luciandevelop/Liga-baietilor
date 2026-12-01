@@ -26,3 +26,9 @@ input:focus {
 button {
   font-family: inherit;
 }
+
+/* 🎄 Sezonul 4 — fundalul de bază (restul culorilor vin din seasonTheme.js) */
+html[data-season="s4"] body { background: #0b1120; }
+html[data-season="s4"] .pl-tabbar { border-top: 1px solid transparent !important; border-image: linear-gradient(90deg, #B3121F, #F2CB6B 50%, #1E7A3A) 1 !important; box-shadow: 0 -8px 24px rgba(0,0,0,0.45), 0 -1px 14px rgba(242,203,107,0.18); }
+html[data-season="s4"] .pl-tabbar { background: rgba(10,15,28,0.72) !important; backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); }
+html[data-season="s4"] .pl-card { position: relative; background-image: linear-gradient(180deg, rgba(220,235,255,0.06), rgba(220,235,255,0) 26%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.35) !important; }

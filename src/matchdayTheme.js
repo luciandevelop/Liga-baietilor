@@ -1,3 +1,4 @@
+import { applySeasonPalette } from "./seasonTheme";
 // ── Matchday Experience — Design System (v3, direcția din imaginea de
 // referință) ──────────────────────────────────────────────────────────
 //
@@ -59,6 +60,8 @@ export const color = {
 
   notification: "#E5484D",
 };
+// 🎄 Tema de sezon (doar după activarea din Admin) — vezi seasonTheme.js.
+applySeasonPalette(color, "matchday");
 
 export const font = {
   // Reutilizăm Oswald/Inter — deja încărcate (index.html), deja plătite

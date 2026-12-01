@@ -40,6 +40,10 @@ import NicknameScreen from "./screens/NicknameScreen";
 import PendingApprovalScreen from "./screens/PendingApprovalScreen";
 import BottomTabBar from "./components/BottomTabBar";
 import SeasonIntro from "./components/SeasonIntro";
+import { SeasonDecor, loadSeasonCast } from "./components/SeasonIdentity";
+import { applySeasonThemeState, SEASON_THEME } from "./seasonTheme";
+// 🎄 Intro-ul Sezonului 4 — încărcat separat, doar când tema S4 e activă
+const SeasonIntroS4 = lazy(() => import("./components/SeasonIntroS4"));
 
 // profileState: "idle" | "checking" | "ready" | "needs-nickname" | "pending" | "disabled" | "error"
 // Stare centrală, unică — nimic altceva din aplicație nu mai apelează
@@ -60,9 +64,13 @@ function ScreenLoader() {
 
 export default function App() {
   return (
-    <Suspense fallback={<ScreenLoader />}>
-      <AppInner />
-    </Suspense>
+    <>
+      <Suspense fallback={<ScreenLoader />}>
+        <AppInner />
+      </Suspense>
+      {/* 🎄 Zăpada + lumina taberelor — doar cu tema Sezonului 4 activă */}
+      <SeasonDecor />
+    </>
   );
 }
 
@@ -78,6 +86,13 @@ function AppInner() {
   // Meciul-țintă când "Progres etapă" e apăsat — PredictionsScreen derulează
   // automat la el, în loc să deschidă mereu lista de la început.
   const [predictionsTarget, setPredictionsTarget] = useState(null);
+
+  // 🎄 Tema Sezonului 4: pornește/se oprește pe toate telefoanele după butonul din Admin
+  // (o citire a distribuției la pornire; dacă starea s-a schimbat → o singură reîncărcare).
+  useEffect(() => {
+    if (!user) return;
+    loadSeasonCast().then((c) => applySeasonThemeState("s4", c?.active === true));
+  }, [user]);
 
   // ── Meciul deschis din ⭐ Meciul Săptămânii — STRICT stare React, NU
   // trece prin window.history.pushState (obiectul de meci conține un
@@ -411,6 +426,8 @@ function AppInner() {
       <BottomTabBar active="home" onChange={handleBottomTabGlobal} />
       {/* 🦑 Intro Sezonul 3 — o singură dată, după ce Adminul a aplicat avatarele Squid Game */}
       <SeasonIntro uid={user.uid} avatarId={profile?.avatarId} nickname={profile?.nickname} />
+      {/* 🎄 Intro Sezonul 4 — o singură dată, după ACTIVAREA din Admin */}
+      {SEASON_THEME === "s4" && <Suspense fallback={null}><SeasonIntroS4 uid={user.uid} nickname={profile?.nickname} /></Suspense>}
     </>
   );
 }

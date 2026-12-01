@@ -15,7 +15,7 @@
 // cea folosită și verificată de generator (vezi
 // scripts/generate-fighters-manifest.js).
 import manifest from "./fightersManifest.generated.js";
-import { parseAvatarId, getAvatarUrl, S3_PACK } from "./avatars.js";
+import { parseAvatarId, getAvatarUrl, SEASON_PACKS } from "./avatars.js";
 
 // Catalog FIX de teme — independent de ce imagini există deja în
 // manifest. Adminul poate alege orice temă din listă chiar înainte să
@@ -38,8 +38,8 @@ export const DUEL_THEMES = [
 export function getFighterUrl(theme, avatarId) {
   const parsed = parseAvatarId(avatarId);
   if (!parsed) return null;
-  // Sezonul 3: avatarul Squid Game (portret 600×840) e chiar „luptătorul” din duel, cu orice temă.
-  if (parsed.pack === S3_PACK) return getAvatarUrl(avatarId);
+  // Sezoanele tematice (3 = Squid Game, 4 = Santa vs Grinch): portretul de sezon (600×840) e chiar „luptătorul” din duel, cu orice temă.
+  if (SEASON_PACKS.includes(parsed.pack)) return getAvatarUrl(avatarId);
   if (!theme) return null;
   const themeManifest = manifest[theme];
   if (!themeManifest) return null;

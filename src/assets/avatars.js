@@ -70,7 +70,19 @@ export function parseAvatarId(avatarId) {
 // și încep cu NUMĂRUL: 001.png sau 001_ghioca.png … 018_… (orice extensie de imagine).
 // Se caută întâi în manifest (după numele fișierului, oricare extensie), apoi se presupune .png.
 export const S3_PACK = "s3";
-export const isS3Avatar = (avatarId) => parseAvatarId(avatarId)?.pack === S3_PACK;
+// Avatarele de SEZON (portrete 600×840, blocate pe durata sezonului): s3 = Squid Game, s4 = Santa vs Grinch.
+// isS3Avatar = „portret de sezon” (încadrare + blocare) — numele vechi rămâne, ca să nu atingem
+// toate ecranele care îl folosesc. isSquidAvatar = STRICT avatarele Sezonului 3 (numerele Player 0xx).
+export const SEASON_PACKS = [S3_PACK, "s4"];
+export const isS3Avatar = (avatarId) => SEASON_PACKS.includes(parseAvatarId(avatarId)?.pack);
+export const isSquidAvatar = (avatarId) => parseAvatarId(avatarId)?.pack === S3_PACK;
+// Avatarul de sezon al unui jucător, după numele fișierului (ex. public/avatars/s4/ghioca.webp → "s4/7").
+export function seasonPackAvatarId(pack, code) {
+  const files = (manifest[pack] && manifest[pack].files) || {};
+  const want = String(code || "").toLowerCase();
+  const hit = Object.entries(files).find(([, f]) => f.toLowerCase().replace(/\.[a-z0-9]+$/, "") === want);
+  return hit ? `${pack}/${hit[0]}` : null;
+}
 export const s3AvatarId = (num) => `${S3_PACK}/${parseInt(num, 10)}`;
 function s3Url(index) {
   const base = String(index).padStart(3, "0");

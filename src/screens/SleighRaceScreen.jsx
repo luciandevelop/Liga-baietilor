@@ -29,6 +29,10 @@ const ARRIVAL_PAUSE_MS = 700;
 const CHAPTER_INTRO_MS = 1700;
 const LIFE_REACTION_MS = 3400;
 const resultRevealMsFor = (step) => (step <= 3 ? 3900 : step <= 5 ? 4300 : 4700); // + timp pentru proprietarul care iese din casă
+// Ușile citite din Firestore pot veni cu câmpurile în altă ordine ({outcome, label} în loc de {label, outcome}).
+// Le aducem mereu la aceeași formă și le comparăm după conținut (casă cu casă), nu ca text.
+const canonDoors = (doors) => (Array.isArray(doors) ? doors.map((d) => ({ label: d?.label, outcome: { type: d?.outcome?.type, value: d?.outcome?.value } })) : []);
+const doorsKey = (doors) => canonDoors(doors).map((d) => `${d.label}|${d.outcome.type}|${d.outcome.value}`).join(";");
 const zoneForStep = (step) => (step <= 3 ? "safe" : step <= 5 ? "danger" : "cursed");
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -528,6 +532,7 @@ function SleighGame({ onBack, previewMode, previewState, embedded, user, gamewee
   const [reloadTick, setReloadTick] = useState(0);
   const mountedRef = useRef(true);
   const pendingRef = useRef(null);
+  const busyRef = useRef(false); // o singură salvare odată (dublu-tap, casă din imagine + buton)
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const [game, setGame] = useState(() => (previewMode ? buildTreasureHuntPreview(previewState) : freshGameState()));
@@ -537,7 +542,7 @@ function SleighGame({ onBack, previewMode, previewState, embedded, user, gamewee
   const [banner, setBanner] = useState("");
   const [use3D, setUse3D] = useState(true); // fără WebGL → scena 2D
   const timers = useRef([]);
-  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.current.push(t); return t; };
+  const later = (fn, ms) => { if (!mountedRef.current) return null; const t = setTimeout(fn, ms); timers.current.push(t); return t; };
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
 
   useEffect(() => {
@@ -552,10 +557,10 @@ function SleighGame({ onBack, previewMode, previewState, embedded, user, gamewee
   }, [previewMode, previewState]);
 
   function runToGame(run) {
-    return { step: run.step, total: run.total, lives: run.lives, phase: run.phase, doors: run.doors, chosenIndex: run.chosenIndex ?? null, ...(run.preTreasureTotal != null ? { preTreasureTotal: run.preTreasureTotal } : {}) };
+    return { step: run.step, total: run.total, lives: run.lives, phase: run.phase, doors: canonDoors(run.doors), chosenIndex: run.chosenIndex ?? null, ...(run.preTreasureTotal != null ? { preTreasureTotal: run.preTreasureTotal } : {}) };
   }
   function sameGame(a, b) {
-    return a.step === b.step && a.total === b.total && a.lives === b.lives && a.phase === b.phase && (a.chosenIndex ?? null) === (b.chosenIndex ?? null) && JSON.stringify(a.doors) === JSON.stringify(b.doors);
+    return a.step === b.step && a.total === b.total && a.lives === b.lives && a.phase === b.phase && (a.chosenIndex ?? null) === (b.chosenIndex ?? null) && doorsKey(a.doors) === doorsKey(b.doors);
   }
   function publishMine() {
     if (!realMode) return;
@@ -587,9 +592,13 @@ function SleighGame({ onBack, previewMode, previewState, embedded, user, gamewee
     } finally { if (mountedRef.current) setSaving(false); }
   }
   async function guard(next, retry, current) {
-    const res = await persist(next, retry, current);
+    if (busyRef.current) return false; // a doua atingere cât prima încă se salvează → ignorată
+    busyRef.current = true;
+    let res;
+    try { res = await persist(next, retry, current); } finally { busyRef.current = false; }
+    if (!mountedRef.current) return false; // ecranul s-a închis între timp: la redeschidere se reia de pe server
     if (res === "ok") return true;
-    if (res !== "error" && mountedRef.current) { setSyncNote("Jocul a fost sincronizat cu ultima stare salvată."); later(() => setSyncNote(""), 4000); resumeFromGame(res.resync); }
+    if (res !== "error") { setSyncNote("Jocul a fost sincronizat cu ultima stare salvată."); later(() => setSyncNote(""), 4000); resumeFromGame(res.resync); }
     return false;
   }
   useEffect(() => {

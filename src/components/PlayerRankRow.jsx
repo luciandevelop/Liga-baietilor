@@ -1,13 +1,16 @@
 import { color, font, radius } from "../theme";
 import PlayerAvatar from "./PlayerAvatar";
+import { IdentityLine, TeamBadge, useIdentity } from "./SeasonIdentity";
 
 const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
-export default function PlayerRankRow({ rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true }) {
+export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true }) {
   // Când etapa e activă (showBonus=false), "punctele reale" sunt DOAR cele
   // din meciuri — bonusul de poziție nu există încă vizual, nu doar
   // ascuns ca cifră separată în timp ce totalul îl include pe ascuns.
   const displayTotal = showBonus ? totalPoints : pointsFromMatches;
+  // 🎄 Sezonul 4: tabăra + personajul (doar când sezonul e activ; altfel nimic nu se schimbă).
+  const id = useIdentity(uid);
 
   return (
     <button
@@ -16,13 +19,28 @@ export default function PlayerRankRow({ rank, nickname, avatarId, pointsFromMatc
       style={{
         ...s.row,
         ...(top3 ? s.rowTop3 : {}),
+        ...(id ? {
+          borderLeft: `3px solid ${id.team.c1}`, borderColor: top3 ? "rgba(232,199,102,0.35)" : "rgba(255,255,255,0.06)", borderLeftColor: id.team.c1,
+          background: `linear-gradient(90deg, ${id.team.c1}33 0%, rgba(18,26,44,0.92) 42%, rgba(13,20,36,0.95) 100%)`,
+          boxShadow: `inset 3px 0 12px -6px ${id.team.c1}`,
+        } : {}),
         cursor: onClick ? "pointer" : "default",
       }}
     >
       <div style={s.mainLine}>
         <span style={s.rank}>{MEDAL[rank] || `#${rank ?? "–"}`}</span>
-        <PlayerAvatar avatarId={avatarId} nickname={nickname} size={26} />
-        <span style={s.name}>{nickname}</span>
+        <span style={id ? { borderRadius: "50%", boxShadow: `0 0 0 2px ${id.team.text}AA`, display: "inline-flex", flexShrink: 0 } : { display: "inline-flex", flexShrink: 0 }}>
+          <PlayerAvatar avatarId={avatarId} nickname={nickname} size={26} />
+        </span>
+        {id ? (
+          <span style={s.nameCol}>
+            <span style={{ ...s.name, flex: "none" }}>{nickname}</span>
+            <IdentityLine uid={uid} showTeam={false} style={{ fontSize: 9.5 }} />
+          </span>
+        ) : (
+          <span style={s.name}>{nickname}</span>
+        )}
+        <TeamBadge uid={uid} compact />
         {showBonus && pointsFromMatches !== undefined && <span style={s.pts}>{pointsFromMatches}p</span>}
         {showBonus && rankingBonus !== undefined && (
           <span style={{ ...s.bonus, color: rankingBonus >= 0 ? color.green : color.red }}>
@@ -71,6 +89,7 @@ const s = {
     fontSize: 13.5, fontWeight: 700, color: color.textPrimary, flex: 1, minWidth: 0,
     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
   },
+  nameCol: { display: "flex", flexDirection: "column", flex: 1, minWidth: 0, lineHeight: 1.2 },
   pts: { fontSize: 11.5, color: color.textMuted, flexShrink: 0 },
   bonus: { fontSize: 11.5, fontWeight: 700, flexShrink: 0, width: 44, textAlign: "right" },
   surpriseBadge: {

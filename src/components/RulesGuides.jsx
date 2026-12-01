@@ -312,13 +312,16 @@ export function SurprisesOverview() {
     ["📈", "Mai Mare / Mai Mic", "6 runde în duel pe praguri", "200"],
     ["👑", "Prinț sau Broscoi?", "ghicești cine face multe și cine face puține puncte", "200"],
     ["🐷", "Pușculița", "4 runde eliminatorii pe meciurile etapei + vot CONTINUĂ / STOP", "200"],
+    ["🚦", "Lumină roșie, lumină verde", "AVANSEZI sau STAI la fiecare meci; 3 greșeli și ești eliminat", "200"],
+    ["🎁", "Cadoul Otrăvit", "îi trimiți adversarului 4 meciuri-cadou, el aruncă unul înapoi; câștigă cine ia mai multe puncte pe cele 3 păstrate", "200"],
   ];
   const small = [
     ["🎰", "Ruletă", "o învârtire (sau două)", "100"],
     ["🎁", "Mystery Box", "alegi o cutie din 40", "100"],
     ["🥅", "Penalty", "duel de șuturi și parări", "100"],
-    ["🏴‍☠️", "Comoara Blestemată", "aventură pe 7 ape", "100"],
+    ["🏴‍☠️", "Comoara Blestemată", "aventură pe 7 ape · în decembrie: 🛷 Cursa Săniilor", "100"],
     ["🌉", "Podul Prieteniei", "9 trepte de sticlă, în pereche", "100"],
+    ["🚪", "Ascunselea", "duel în 5 ture: te ascunzi după 3 uși și cauți de 3 ori", "100"],
   ];
   const Row = ({ r }) => (
     <div style={g.ovRow}>

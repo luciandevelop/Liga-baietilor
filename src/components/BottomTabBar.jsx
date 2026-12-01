@@ -44,7 +44,7 @@ const ITEMS = [
 
 export default function BottomTabBar({ active, onChange }) {
   return (
-    <div style={s.bar}>
+    <div style={s.bar} className="pl-tabbar">
       {ITEMS.map((it) => {
         const isActive = active === it.id;
         const c = isActive ? color.gold : color.textFaint;

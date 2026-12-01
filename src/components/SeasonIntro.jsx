@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import { getAvatarUrl, isS3Avatar } from "../assets/avatars";
+import { getAvatarUrl, isSquidAvatar } from "../assets/avatars";
 import { getSeasonNumbers, formatPlayerNumber } from "../services/seasonNumbersService";
 
 // ══════════════════════════════════════════════════════════════════
@@ -19,13 +19,13 @@ export const RANK_INFO = (n) =>
 export default function SeasonIntro({ uid, avatarId, nickname, preview = false, onClose }) {
   const [show, setShow] = useState(preview);
   // numărul: din avatar („s3/11” → 11), confirmat apoi din numerele înghețate
-  const [num, setNum] = useState(isS3Avatar(avatarId) ? parseInt(avatarId.split("/")[1], 10) : null);
+  const [num, setNum] = useState(isSquidAvatar(avatarId) ? parseInt(avatarId.split("/")[1], 10) : null);
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     let alive = true;
     getSeasonNumbers().then((d) => { if (alive && d?.numbers?.[uid]) setNum(d.numbers[uid]); }).catch(() => {});
-    if (!preview && uid && isS3Avatar(avatarId)) {
+    if (!preview && uid && isSquidAvatar(avatarId)) {
       getDoc(doc(db, "seasonIntro", uid)).then((s) => { if (alive && !(s.exists() && s.data().s3)) setShow(true); }).catch(() => {});
     }
     return () => { alive = false; };

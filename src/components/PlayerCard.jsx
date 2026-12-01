@@ -6,6 +6,7 @@ import { resolveTitle } from "../playerCardConfig";
 import { color, font, radius, shadow } from "../theme";
 import { getSurpriseTypeLabel } from "../services/surpriseLabels";
 import PlayerSpecialsBreakdown from "./PlayerSpecialsBreakdown";
+import { TeamIcon, seasonCardSeries, useIdentity } from "./SeasonIdentity";
 
 // SINGURA componentă de card jucător din toată aplicația — Clasament
 // (toate 3 taburi) și Admin (preview Live) o folosesc identic. Conținutul
@@ -68,10 +69,12 @@ function getParticlesLayer(series) {
 
 export default function PlayerCard({ uid, nickname, avatarId, rank, scope = "etapa", stats, onClose }) {
   const [flipped, setFlipped] = useState(false);
+  // 🎄 Sezonul 4: rama în culorile taberei + personajul (întoarcerea cardului rămâne identică).
+  const identity = useIdentity(uid);
 
   if (!stats) return null;
 
-  const series = getCardSeries(uid);
+  const series = seasonCardSeries(identity, getCardSeries(uid)) || getCardSeries(uid);
   // `rankScope` intră în stats DOAR pentru resolveTitle (nu modifică
   // obiectul original venit din adminService) — spune titlului DIN CE
   // clasament vine rank-ul, ca eticheta să nu mai zică mereu "etapei".
@@ -155,6 +158,11 @@ export default function PlayerCard({ uid, nickname, avatarId, rank, scope = "eta
                   <div style={s.frontFooter}>
                     <div style={{ ...s.footerDivider, background: `linear-gradient(90deg, transparent, ${series.secondary}, transparent)` }} />
                     <div style={s.frontName}>{nickname}</div>
+                    {identity && (
+                      <div style={{ ...s.frontIdentity, color: identity.team.text }}>
+                        <TeamIcon team={identity.teamId} size={13} /> {identity.characterName} · {identity.team.label}
+                      </div>
+                    )}
                     <div style={{ ...s.frontTitle, color: series.secondary }}>
                       <span>{title.icon}</span> {title.label}
                     </div>
@@ -618,6 +626,7 @@ const s = {
   grabber: { width: 36, height: 4, borderRadius: 999, background: color.border, margin: "0 auto 14px" },
 
   cardWrap: { marginBottom: 14 },
+  frontIdentity: { display: "flex", alignItems: "center", justifyContent: "center", gap: 5, fontSize: 10.5, fontWeight: 900, letterSpacing: "0.08em", textTransform: "uppercase", marginTop: 2, textShadow: "0 1px 6px rgba(0,0,0,0.8)" },
   flipScene: { perspective: "1600px" },
   flipInner: {
     position: "relative", width: "100%", aspectRatio: "0.68", transformStyle: "preserve-3d",

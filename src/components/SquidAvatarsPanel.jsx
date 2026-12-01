@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import { color } from "../theme";
-import { getAvatarUrl, isS3Avatar, s3AvatarId } from "../assets/avatars";
+import { getAvatarUrl, isS3Avatar, isSquidAvatar, s3AvatarId } from "../assets/avatars";
 import { getSeasonNumbers, formatPlayerNumber } from "../services/seasonNumbersService";
 import SeasonIntro from "./SeasonIntro";
 
@@ -81,7 +81,7 @@ export default function SquidAvatarsPanel({ players = [], onChanged }) {
         avatarId={numbers[introFor.uid] ? s3AvatarId(numbers[introFor.uid]) : introFor.avatarId} onClose={() => setIntroFor(null)} />}
       {sorted.map((p) => {
         const num = numbers[p.uid];
-        const cur = isS3Avatar(p.avatarId) ? parseInt(p.avatarId.split("/")[1], 10) : null;
+        const cur = isSquidAvatar(p.avatarId) ? parseInt(p.avatarId.split("/")[1], 10) : null;
         const want = cur || num;
         const url = want ? getAvatarUrl(s3AvatarId(want)) : null;
         const ok = cur && num && cur === num;

@@ -4,6 +4,7 @@ import ClubLogo from "./ClubLogo";
 import { getDisplayMatchState, MATCH_STATUS_LABEL, MATCH_STATUS_TONE } from "../utils/matchStatus";
 import { getCompetitionTheme } from "../competitionThemes";
 import { color, font, radius, shadow } from "../matchdayTheme";
+import { SEASON_THEME, S4_CARD_BG } from "../seasonTheme";
 
 // ── 🐐 Decorativ, pur vizual: Argentina–Benin (referință GOAT / Messi).
 // Nu atinge datele, ID-ul meciului, pronosticurile sau punctajul. ──
@@ -52,7 +53,7 @@ export default function MatchRailCard({ match, now, emphasizeCountdown = false, 
         overflow: "hidden", position: "relative",
         background: isFeatured
           ? "linear-gradient(165deg, rgba(212,175,55,0.22) 0%, rgba(212,175,55,0.05) 45%, #12141C 100%)"
-          : color.surface,
+          : SEASON_THEME === "s4" ? S4_CARD_BG : color.surface,
         border: `1px solid ${isFeatured ? "rgba(212,175,55,0.55)" : theme.borderColor}`,
         boxShadow: isFeatured
           ? "0 0 26px rgba(212,175,55,0.32), 0 16px 30px -12px rgba(0,0,0,0.55)"

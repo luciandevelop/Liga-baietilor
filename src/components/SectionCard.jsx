@@ -2,7 +2,7 @@ import { color, font, radius, shadow } from "../theme";
 
 export default function SectionCard({ title, right, children, style, tight }) {
   return (
-    <section style={{ ...s.card, ...(tight ? { padding: "12px 12px" } : {}), ...style }}>
+    <section className="pl-card" style={{ ...s.card, ...(tight ? { padding: "12px 12px" } : {}), ...style }}>
       {(title || right) && (
         <div style={s.headerRow}>
           {title && <h2 style={s.title}>{title}</h2>}

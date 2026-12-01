@@ -27,7 +27,7 @@ export function rankTreasureResults(rows) {
 const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
 const fmt = (n) => Number(n || 0).toLocaleString("ro-RO");
 
-export default function PiratesLeaderboard({ gameweekId, myUid, finishedTick = 0, resolved = false }) {
+export default function PiratesLeaderboard({ gameweekId, myUid, finishedTick = 0, resolved = false, title = "🏴‍☠️ CLASAMENTUL PIRAȚILOR" }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("idle"); // idle | loading | ready | error
   const [rows, setRows] = useState([]);
@@ -58,7 +58,7 @@ export default function PiratesLeaderboard({ gameweekId, myUid, finishedTick = 0
   return (
     <section style={s.box}>
       <button type="button" style={s.head} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        <span style={s.headTitle}>🏴‍☠️ CLASAMENTUL PIRAȚILOR</span>
+        <span style={s.headTitle}>{title}</span>
         <span style={s.headChevron}>{open ? "▲" : "▼"}</span>
       </button>
 

@@ -4,6 +4,9 @@ import { updateOwnAvatar } from "../services/profilesService";
 import { parseAvatarId, getAvatarPackVariants, isS3Avatar } from "../assets/avatars";
 import { color, font, radius, shadow } from "../matchdayTheme";
 import PlayerAvatar from "../components/PlayerAvatar";
+import { getAvatarUrl } from "../assets/avatars";
+import { TeamIcon, useIdentity } from "../components/SeasonIdentity";
+import { S4_CARD_BG, S4_CARD_BORDER } from "../seasonTheme";
 
 // Nickname-ul NU se poate schimba de aici — decizie explicită: identitate
 // stabilă pentru toți jucătorii (evită și confuzia cu pachetele de
@@ -20,6 +23,9 @@ export default function ProfileScreen({ user, profile, isAdmin, onOpenAdmin, onO
   const personalId = locked ? profile?.avatarBackup || null : avatarId;
   const parsed = parseAvatarId(personalId);
   const variants = parsed && !isS3Avatar(personalId) ? getAvatarPackVariants(parsed.pack) : [];
+  // 🎄 Sezonul 4: cartea de identitate (portret + personaj + tabără) — doar când sezonul e activ.
+  const identity = useIdentity(user?.uid);
+  const s4Portrait = identity ? getAvatarUrl(avatarId) : null;
 
   async function handlePick(candidateId) {
     if (locked || candidateId === avatarId || saving) return;
@@ -46,14 +52,29 @@ export default function ProfileScreen({ user, profile, isAdmin, onOpenAdmin, onO
           <div style={s.headTitle}>Profil</div>
         </div>
 
-        <div style={s.heroCard}>
-          <PlayerAvatar avatarId={avatarId} nickname={profile?.nickname} size={84} />
-          <div style={s.nickname}>{profile?.nickname || "Jucător"}</div>
-        </div>
+        {identity ? (
+          <div style={{ ...s.idCard, borderColor: S4_CARD_BORDER, background: `radial-gradient(90% 60% at 50% 18%, ${identity.team.c1}66, transparent 70%), ${S4_CARD_BG}` }}>
+            <div style={{ ...s.idPortrait, boxShadow: `0 0 0 2px ${identity.team.text}, 0 0 26px ${identity.team.c1}` }}>
+              {s4Portrait ? <img src={s4Portrait} alt="" style={s.idImg} /> : <PlayerAvatar avatarId={avatarId} nickname={profile?.nickname} size={120} />}
+            </div>
+            <div style={s.nickname}>{profile?.nickname || "Jucător"}</div>
+            <div style={{ ...s.idChar, color: identity.team.text }}>{identity.characterName}</div>
+            <div style={{ ...s.idTeam, background: `linear-gradient(90deg, ${identity.team.c1}, ${identity.team.c1}AA)` }}>
+              <TeamIcon team={identity.teamId} size={20} ring={false} /> {identity.team.label}
+            </div>
+          </div>
+        ) : (
+          <div style={s.heroCard}>
+            <PlayerAvatar avatarId={avatarId} nickname={profile?.nickname} size={84} />
+            <div style={s.nickname}>{profile?.nickname || "Jucător"}</div>
+          </div>
+        )}
 
         <div style={s.sectionLabel}>Alege avatarul</div>
         {locked && (
-          <div style={s.lockNote}>🦑 <b>Sezonul 3 „Scapă cine poate”</b>: avatarul tău Squid Game e obligatoriu tot sezonul. Avatarele tale personale revin după sezon.</div>
+          parseAvatarId(avatarId)?.pack === "s4"
+            ? <div style={s.lockNote}>🎄 <b>Sezonul 4 „Cine Fură Crăciunul?”</b>: avatarul tău de Crăciun e obligatoriu tot sezonul. Avatarele tale personale revin după sezon.</div>
+            : <div style={s.lockNote}>🦑 <b>Sezonul 3 „Scapă cine poate”</b>: avatarul tău Squid Game e obligatoriu tot sezonul. Avatarele tale personale revin după sezon.</div>
         )}
         {variants.length > 0 ? (
           <div style={locked ? { opacity: 0.32, filter: "grayscale(1)", pointerEvents: "none" } : undefined}>
@@ -98,6 +119,11 @@ export default function ProfileScreen({ user, profile, isAdmin, onOpenAdmin, onO
 }
 
 const s = {
+  idCard: { display: "flex", flexDirection: "column", alignItems: "center", gap: 4, border: "1px solid", borderRadius: 18, padding: "18px 14px 16px", marginBottom: 18 },
+  idPortrait: { width: 120, height: 168, borderRadius: 14, overflow: "hidden", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center", background: "#0b151b" },
+  idImg: { width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 20%", display: "block" },
+  idChar: { fontSize: 15, fontWeight: 900, letterSpacing: "0.1em", textTransform: "uppercase" },
+  idTeam: { display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4, padding: "4px 11px", borderRadius: 999, fontSize: 10.5, fontWeight: 900, letterSpacing: "0.12em", color: "#fff" },
   lockNote: { fontSize: 12.5, lineHeight: 1.5, color: "#F5C451", background: "rgba(245,196,81,0.08)", border: "1px solid rgba(245,196,81,0.3)", borderRadius: 12, padding: "10px 12px", marginBottom: 10 },
   page: { minHeight: "100vh", background: color.bgBase, paddingBottom: 40 },
   wrap: { maxWidth: 480, margin: "0 auto", padding: "16px 16px 0" },

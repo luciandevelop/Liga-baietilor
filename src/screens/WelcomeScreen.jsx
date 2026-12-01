@@ -17,6 +17,7 @@ import { getMatchStatus, getDisplayMatchState } from "../utils/matchStatus";
 import { color, font, radius, shadow } from "../matchdayTheme";
 import CinematicBackdrop from "../components/CinematicBackdrop";
 import AppHeader from "../components/AppHeader";
+import { SEASON_THEME, S4_CARD_BG, S4_CARD_BORDER } from "../seasonTheme";
 import TopTabNav from "../components/TopTabNav";
 import PremiumButton from "../components/PremiumButton";
 import ClubLogo from "../components/ClubLogo";
@@ -656,7 +657,7 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
 
           {!loading && gameweek && (
             heroMatch ? (
-              <div style={s.heroCard}>
+              <div style={SEASON_THEME === "s4" ? { ...s.heroCard, background: S4_CARD_BG, border: `1px solid ${S4_CARD_BORDER}`, boxShadow: "0 0 40px -10px rgba(225,29,52,0.35), 0 0 40px -14px rgba(74,222,128,0.25), 0 20px 45px -20px rgba(0,0,0,0.8)" } : s.heroCard}>
                 <CompetitionHeaderStrip match={heroMatch} size="lg" />
 
                 <div style={s.heroCardBody}>

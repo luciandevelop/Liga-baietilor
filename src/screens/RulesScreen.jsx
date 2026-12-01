@@ -415,6 +415,69 @@ export default function RulesScreen({ onBack }) {
           ]} />
         </Section>
 
+        <Section icon="🎁" title="Cadoul Otrăvit (Surpriză Mare)" sub="🎄 Surpriza mare de decembrie · TEAM SANTA vs TEAM GRINCH">
+          <P>
+            <B>Pe scurt:</B> ești în duel cu un adversar. Îi trimiți <B>4 meciuri</B> din etapă, ca pe niște cadouri.
+            El aruncă <B>unul</B> înapoi și le păstrează pe celelalte 3. Același lucru face și el cu tine.
+            Câștigă cine ia mai multe puncte pe cele 3 meciuri păstrate.
+          </P>
+          <P small>
+            Ideea: trimite-i meciurile la care crezi că el <B>NU</B> va lua puncte. Acelea sunt cadourile otrăvite ☠.
+          </P>
+
+          <MiniHeading>1. Trimiți 4 cadouri</MiniHeading>
+          <P small>
+            Alegi 4 meciuri diferite din etapă și i le trimiți adversarului. Pe unul dintre ele îl <B>legi cu lanț 🔗</B> (e obligatoriu):
+            pe acela adversarul nu îl poate arunca înapoi. Ai timp până la termenul afișat în joc.
+          </P>
+
+          <MiniHeading>2. Arunci unul înapoi</MiniHeading>
+          <P small>
+            După ce ați trimis amândoi, primești cele 4 cadouri ale lui și vezi ce meciuri sunt. Alegi unul dintre cele 3 fără lanț
+            și i-l arunci înapoi. Rămâi cu 3 meciuri. Ambele termene se închid cel târziu cu 30 de minute înainte de primul meci al
+            etapei. Dacă nu alegi la timp, aplicația alege automat, la întâmplare.
+          </P>
+
+          <MiniHeading>3. Punctele</MiniHeading>
+          <Table rows={[
+            ["Cadou bun 🎁", "un meci păstrat la care iei puncte"],
+            ["Cadou otrăvit ☠", "un meci păstrat la care iei 0 puncte"],
+            ["Punctele tale", "suma punctelor tale de bază pe cele 3 meciuri păstrate (maxim 150p)"],
+            ["Câștigi duelul", "+50p"],
+            ["Egalitate", "+25p fiecare"],
+            ["Maxim absolut", "200p"],
+          ]} />
+          <P small>
+            Punctele de bază = scor + cornere + cartonașe, <B>fără</B> dublul de la Meciul Săptămânii, fără Joker și fără Lupul Singuratic.
+            Câștigătorul se stabilește pe suma întreagă, chiar dacă trece de 150. Un meci amânat sau anulat valorează 0p.
+          </P>
+          <ExampleBox title="Exemple">
+            <ExRow pred="Tu: 70 + 0 + 45 = 115 · Adversarul: 20 + 15 + 0 = 35" res="Câștigi: 115 + 50 = 165p · el ia 35p" tone="good" />
+            <ExRow pred="Tu: 60 · Adversarul: 60" res="Egalitate: 60 + 25 = 85p amândoi" tone="mid" />
+            <ExRow pred="Tu: 120 + 70 + 50 = 240 · Adversarul: 260" res="Tu iei 150p (maximul) · el câștigă: 150 + 50 = 200p" tone="bad" />
+          </ExampleBox>
+
+          <MiniHeading>4. Ce se vede și când</MiniHeading>
+          <P small>
+            Ce a trimis fiecare și ce a aruncat înapoi e <B>secret</B> până când ați aruncat amândoi câte un cadou înapoi. Apoi toată lumea
+            vede toate duelurile. Cadourile se deschid pe rând, pe măsură ce Adminul validează meciurile, iar scorul duelului se schimbă
+            LIVE. Punctele devin oficiale la rezolvarea surprizei, la finalul etapei.
+          </P>
+          <P small>
+            Animațiile (aruncarea, deschiderea cadourilor) sunt doar spectacol: alegerile sunt deja salvate și nu se schimbă dacă dai
+            „Sari peste” sau „Replay”.
+          </P>
+          <GameFaq items={[
+            ["Cine e adversarul meu?", "Perechile se trag la sorți pe server, cu jurnal public. Adminul alege modul: la întâmplare sau, în Sezonul 4, un jucător TEAM SANTA contra unul TEAM GRINCH."],
+            ["Pot schimba după ce am trimis?", "Nu. Cadourile trimise și cadoul aruncat înapoi sunt definitive."],
+            ["Pot să-i trimit un meci pe care mi l-a trimis și el?", "Da. Fiecare își alege singur cele 4 meciuri, fără să le vadă pe ale celuilalt."],
+            ["Pe ce cadou pun lanțul?", "Pe cel pe care îl crezi cel mai otrăvit: așa ești sigur că rămâne la adversar."],
+            ["Contează Jokerul sau Meciul Săptămânii?", "Nu. Aici contează doar punctele de bază: scor, cornere, cartonașe."],
+            ["Dacă nu fac nimic?", "La termen, aplicația alege automat, la întâmplare: cele 4 meciuri și lanțul, respectiv cadoul aruncat înapoi."],
+            ["Dacă numărul de jucători e impar?", "Unul rămâne fără adversar în etapa aceea și nu joacă Cadoul Otrăvit."],
+          ]} />
+        </Section>
+
         <SectionLabel text="Surprize Mici (max 100p)" />
         <Section icon="🎰" title="Ruletă (Surpriză Mică)">
           <P>O singură învârtire, cu 16 segmente posibile. Poți învârti a doua oară, dar pierzi definitiv primul rezultat dacă o faci.</P>
@@ -474,7 +537,26 @@ export default function RulesScreen({ onBack }) {
           ]} />
         </Section>
 
-        <Section icon="🏴‍☠️" title="Comoara Blestemată (Surpriză Mică)">
+        <Section icon="🏴‍☠️" title="Comoara Blestemată (Surpriză Mică)" sub="🎄 Varianta de decembrie: 🛷 Cursa Săniilor">
+          <div style={s.xmasBox}>
+            <div style={s.xmasTitle}>🛷 În decembrie se numește „Cursa Săniilor”</div>
+            <P small>
+              E <B>aceeași Comoară Blestemată</B>, în haine de Crăciun: aceleași reguli, aceleași puncte, aceleași 2 vieți,
+              același maxim de 100p. Fiecare vede varianta taberei lui. Pe drum, la case, ies personajele echipei adverse.
+            </P>
+            <Table rows={[
+              ["Cele 7 ape", "🎅 Santa: 7 sate până la Polul Nord · 😈 Grinch: 7 cartiere până la ascunzătoarea din munte"],
+              ["Apele 1–3 (liniștite)", "Santa: Satele liniștite · Grinch: Cartierul adormit"],
+              ["Apele 4–5 (agitate)", "Santa: Viscolul · Grinch: Patrula spiridușilor"],
+              ["Apele 6–7 (blestemate)", "Santa: Furtuna lui Grinch · Grinch: Atelierul lui Moș Crăciun"],
+              ["Drumurile", "hornurile caselor: alegi pe ce horn cobori"],
+              ["−10p", "cărbune în horn"],
+              ["−1 ❤️", "capcană: Santa cade din sanie, pe Grinch îl prinde cineva"],
+              ["💰 Te oprești", "Santa: „Mă opresc” · Grinch: „Fug cu prada”"],
+              ["Comoara (+25p)", "Santa: Polul Nord · Grinch: ascunzătoarea"],
+              ["Clasamentul Piraților", "🛷 Clasamentul Săniilor"],
+            ]} />
+          </div>
           <TreasureGuide />
           <MiniHeading>Detaliile, pe ape</MiniHeading>
           <MiniHeading>Apele 1–3 — fără risc</MiniHeading>
@@ -567,13 +649,15 @@ function SectionLabel({ text }) {
   return <div style={s.sectionLabel}>{text}</div>;
 }
 
-function Section({ icon, title, children, defaultOpen = false }) {
+function Section({ icon, title, sub, children, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div style={s.card}>
       <button type="button" onClick={() => setOpen((v) => !v)} style={s.cardHead}>
         <span style={s.cardIcon}>{icon}</span>
-        <span style={s.cardTitle}>{title}</span>
+        {sub ? (
+          <span style={s.cardTitleWrap}><span style={s.cardTitle}>{title}</span><span style={s.cardSub}>{sub}</span></span>
+        ) : <span style={s.cardTitle}>{title}</span>}
         <span style={{ ...s.chevron, transform: open ? "rotate(180deg)" : "rotate(0deg)" }}>⌄</span>
       </button>
       {open && <div style={s.cardBody}>{children}</div>}
@@ -657,6 +741,13 @@ const s = {
   },
   cardIcon: { fontSize: 16, flexShrink: 0 },
   cardTitle: { flex: 1, fontSize: 13.5, fontWeight: 700, color: color.textPrimary, fontFamily: font.body },
+  cardTitleWrap: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 },
+  cardSub: { fontSize: 11, fontWeight: 700, color: color.goldLight, fontFamily: font.body, lineHeight: 1.35 },
+  xmasBox: {
+    background: "linear-gradient(180deg, rgba(229,56,59,0.10), rgba(47,168,79,0.08))", border: "1px solid rgba(242,203,107,0.35)",
+    borderRadius: radius.md, padding: "11px 12px 2px", marginBottom: 14,
+  },
+  xmasTitle: { fontSize: 12.5, fontWeight: 800, color: color.goldLight, marginBottom: 6, fontFamily: font.body },
   chevron: { fontSize: 14, color: color.textFaint, transition: "transform 160ms ease", flexShrink: 0 },
   cardBody: { padding: "0 14px 16px" },
 

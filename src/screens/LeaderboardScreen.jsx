@@ -167,7 +167,8 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
           setUsedFallback(fallback);
 
           if (gw && gw.status === "completed") {
-            const rows = (await listGameweekScores(gw.id)).map(normalizeRow);
+            // etapă încheiată = istoric: îi arată și pe cei retrași între timp
+            const rows = (await listGameweekScores(gw.id, { includeInactive: true })).map(normalizeRow);
             setGwRows(rows);
             setGwLive(false);
             const p = await getUserPublicProfiles(rows.map((r) => r.uid));
@@ -205,7 +206,8 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
     if (!selectedSeasonId) return;
     let cancelled = false;
     setSeasonRowsLoading(true);
-    listSeasonLeaderboard(selectedSeasonId)
+    // Sezon încheiat (nu cel curent) = istoric: cei retrași rămân în clasamentul sezonului lor.
+    listSeasonLeaderboard(selectedSeasonId, { includeInactive: selectedSeasonId !== season?.id })
       .then(async (sRows) => {
         if (cancelled) return;
         setSeasonRows(sRows);
@@ -215,7 +217,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
       .catch((err) => console.error("Eroare la încărcarea clasamentului sezonului:", err))
       .finally(() => { if (!cancelled) setSeasonRowsLoading(false); });
     return () => { cancelled = true; };
-  }, [selectedSeasonId]);
+  }, [selectedSeasonId, season?.id]);
 
   // ── Clasament LIVE — REARHITECTURAT (aprobat explicit, reducere masivă
   // de citiri Firestore). Nu mai recalculează din matchPoints la fiecare
@@ -315,7 +317,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
     if (expandedGwRows[gw.id]) return; // deja în cache
     setExpandedGwLoading(gw.id);
     try {
-      const rows = (await listGameweekScores(gw.id)).map(normalizeRow);
+      const rows = (await listGameweekScores(gw.id, { includeInactive: true })).map(normalizeRow);
       setExpandedGwRows((prev) => ({ ...prev, [gw.id]: rows }));
       const p = await getUserPublicProfiles(rows.map((r) => r.uid));
       setProfiles((prev) => ({ ...prev, ...p }));
@@ -445,6 +447,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
                           {!isLoadingThis && rows.map((r) => (
                             <PlayerRankRow
                               key={r.uid}
+                              uid={selectedSeasonId === season?.id ? r.uid : undefined}
                               rank={r.rank}
                               nickname={profiles[r.uid]?.nickname || r.uid}
                               avatarId={profiles[r.uid]?.avatarId}
@@ -555,6 +558,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
               return gwRows.map((r) => (
                 <PlayerRankRow
                   key={r.uid}
+                  uid={r.uid}
                   rank={r.rank}
                   nickname={profiles[r.uid]?.nickname || r.uid}
                   avatarId={profiles[r.uid]?.avatarId}
@@ -615,6 +619,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
             {!seasonRowsLoading && liveSeasonRows.map((r, i) => (
               <PlayerRankRow
                 key={r.uid}
+                uid={selectedSeasonId === season?.id ? r.uid : undefined}
                 rank={i + 1}
                 nickname={profiles[r.uid]?.nickname || r.uid}
                 avatarId={profiles[r.uid]?.avatarId}
@@ -632,6 +637,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
             {liveGeneralRows.map((r, i) => (
               <PlayerRankRow
                 key={r.uid}
+                uid={r.uid}
                 rank={i + 1}
                 nickname={r.nickname || r.uid}
                 avatarId={r.avatarId}

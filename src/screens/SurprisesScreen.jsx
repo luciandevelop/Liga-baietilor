@@ -26,12 +26,16 @@ import RedLightScreen from "./RedLightScreen";
 import HideSeekScreen from "./HideSeekScreen";
 import { HS_TYPE_ID } from "../services/hideSeekEngine";
 import { RED_LIGHT_TYPE_ID } from "../services/redLightEngine";
+import { PoisonGiftScreen } from "../components/PoisonGiftScreens";
+import { PG_TYPE_ID } from "../services/poisonGiftEngine";
 import { PUSCULITA_TYPE_ID } from "../services/pusculitaService";
 import SabotajExperience from "../components/SabotajExperience";
 import RouletteExperience from "../components/RouletteExperience";
 import MysteryBoxExperience from "../components/MysteryBoxExperience";
 import PenaltyExperience from "../components/PenaltyExperience";
 import TreasureHuntScreen from "./TreasureHuntScreen";
+import SleighRaceScreen from "./SleighRaceScreen";
+import { SEASON_THEME } from "../seasonTheme";
 import BridgeScreen from "./BridgeScreen";
 import { BRIDGE_TYPE_ID } from "../services/bridgeLogic";
 import { color, font, radius } from "../matchdayTheme";
@@ -437,6 +441,10 @@ export default function SurprisesScreen({ user, onBack }) {
                     <RedLightScreen gameweekId={gameweek.id} uid={user.uid} />
                   )}
 
+                  {secretMain?.type === PG_TYPE_ID && (
+                    <PoisonGiftScreen gameweekId={gameweek.id} uid={user.uid} />
+                  )}
+
                   {secretMain?.type === "sabotaj" && (
                     <LiveScoresGate status={liveScoresStatus}>
                       <SabotajExperience
@@ -511,7 +519,11 @@ export default function SurprisesScreen({ user, onBack }) {
                   )}
 
                   {/* Comoara Blestemată — montat doar când tipul e "treasure-hunt" (încă NU e în BONUS_CATALOG). */}
-                  {secretBonus?.type === "treasure-hunt" && (
+                  {/* Sezonul 4: aceeași Comoară (aceeași mecanică și aceleași date), îmbrăcată ca „Cursa Săniilor”. */}
+                  {secretBonus?.type === "treasure-hunt" && SEASON_THEME === "s4" && (
+                    <SleighRaceScreen user={user} gameweekId={gameweek.id} embedded resolved={!!pub?.bonusResolved} myResult={myResult} />
+                  )}
+                  {secretBonus?.type === "treasure-hunt" && SEASON_THEME !== "s4" && (
                     <TreasureHuntScreen
                       user={user}
                       gameweekId={gameweek.id}

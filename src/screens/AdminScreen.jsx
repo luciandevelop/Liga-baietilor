@@ -86,6 +86,8 @@ import AccountTransferPanel from "../components/AccountTransferPanel";
 import PlayerSpecialsPanel from "../components/PlayerSpecialsPanel";
 import PusculitaAdminPanel from "../components/PusculitaAdminPanel";
 import RedLightAdminPanel from "../components/RedLightAdminPanel";
+import { PoisonGiftAdmin } from "../components/PoisonGiftScreens";
+import { PG_TYPE_ID } from "../services/poisonGiftEngine";
 import { RED_LIGHT_TYPE_ID } from "../services/redLightEngine";
 import { runRedLightAfterValidation } from "../services/redLightService";
 // 🚦 Show-ul 3D se încarcă DOAR când se deschide preview-ul (nu îngreunează Adminul).
@@ -104,6 +106,14 @@ import { appendBursaHistoryIfActive } from "../services/bursaGame";
 import { BURSA_TYPE_ID } from "../services/bursaService";
 import { TREASURE_HUNT_PREVIEW_STATES } from "../treasureHuntMockData";
 import TreasureHuntScreen from "./TreasureHuntScreen";
+import SleighRaceScreen from "./SleighRaceScreen";
+import { SEASON_THEME } from "../seasonTheme";
+// 🎄 Sezonul 4: panoul de distribuție (echipe + personaje + ACTIVARE) și modul de tragere
+import SeasonCastPanel from "../components/SeasonCastPanel";
+import { SEASON_CASTS } from "../services/seasonCast";
+import { DrawModeRow } from "../components/DrawLog";
+import { drawFormatFor } from "../services/drawService";
+import { SeasonIntroS4AdminPreview } from "../components/SeasonIntroS4";
 import PenaltyPreviewScreen from "./PenaltyPreviewScreen";
 import { slideUrl, seasonNumberFromList } from "../storyAssets";
 import StoryViewer from "../components/StoryViewer";
@@ -1062,9 +1072,12 @@ export default function AdminScreen({ onBack }) {
           ? { ...prev[gameweekId]?.secretMain, type: value }
           : field === "duelTheme"
           ? { ...prev[gameweekId]?.secretMain, duelTheme: value || null }
+          : field === "mainDrawMode"
+          ? { ...prev[gameweekId]?.secretMain, drawMode: value || null }
           : prev[gameweekId]?.secretMain,
           secretBonus: field === "bonusType" ? { ...prev[gameweekId]?.secretBonus, type: value }
             : field === "bonusTheme" ? { ...prev[gameweekId]?.secretBonus, bonusTheme: value || null }
+            : field === "bonusDrawMode" ? { ...prev[gameweekId]?.secretBonus, drawMode: value || null }
             : prev[gameweekId]?.secretBonus,
         },
       }));
@@ -2845,6 +2858,14 @@ export default function AdminScreen({ onBack }) {
                         </div>
                       </SectionCard>
 
+                      <SectionCard title="🎄 Sezonul 4 — echipe, personaje, ACTIVARE">
+                        <SeasonCastPanel cfg={SEASON_CASTS.s4} players={players} onChanged={() => listAllUsersWithStatus().then(setPlayers).catch(() => {})} />
+                      </SectionCard>
+
+                      <SectionCard title="🎬 Intro-ul Sezonului 4 (previzualizare)">
+                        <SeasonIntroS4AdminPreview players={players} />
+                      </SectionCard>
+
                       <SectionCard title="🔢 Numerele Sezonului 3">
                         <SeasonNumbersPanel players={players} seasons={seasons} />
                       </SectionCard>
@@ -2984,6 +3005,12 @@ export default function AdminScreen({ onBack }) {
                           <span style={s.doneTag}>✓ gata</span>
                         )}
                       </div>
+
+                      {drawFormatFor(mainType) && (
+                        <DrawModeRow cfg={SEASON_CASTS.s4} value={data.secretMain?.drawMode || ""} disabled={mainRevealed}
+                          seasonActive={SEASON_THEME === "s4"} onChange={(v) => handleConfigureSurprise(gw.id, "mainDrawMode", v)}
+                          rowStyle={s.surpriseRow} labelStyle={s.surpriseLabel} selectStyle={s.surpriseSelect} />
+                      )}
 
                       {isDuelType && (
                         <div style={s.surpriseRow}>
@@ -3244,6 +3271,10 @@ export default function AdminScreen({ onBack }) {
 
                       {mainType === RED_LIGHT_TYPE_ID && (
                         <RedLightAdminPanel gameweekId={gw.id} />
+                      )}
+
+                      {mainType === PG_TYPE_ID && (
+                        <PoisonGiftAdmin gameweekId={gw.id} />
                       )}
 
                       {mainType === "higherLower" && mainRevealed && (
@@ -3567,6 +3598,12 @@ export default function AdminScreen({ onBack }) {
                           <span style={s.doneTag}>✓ gata</span>
                         )}
                       </div>
+
+                      {drawFormatFor(bonusType) && (
+                        <DrawModeRow cfg={SEASON_CASTS.s4} value={data.secretBonus?.drawMode || ""} disabled={bonusRevealed}
+                          seasonActive={SEASON_THEME === "s4"} onChange={(v) => handleConfigureSurprise(gw.id, "bonusDrawMode", v)}
+                          rowStyle={s.surpriseRow} labelStyle={s.surpriseLabel} selectStyle={s.surpriseSelect} />
+                      )}
 
                       {bonusType === "mystery-box" && (
                         <div style={s.surpriseRow}>
@@ -4558,7 +4595,9 @@ export default function AdminScreen({ onBack }) {
             ))}
           </div>
           <div style={s.bbPreviewBody}>
-            <TreasureHuntScreen previewMode previewState={treasureHuntPreviewState} embedded />
+            {SEASON_THEME === "s4"
+              ? <SleighRaceScreen previewMode previewState={treasureHuntPreviewState} embedded />
+              : <TreasureHuntScreen previewMode previewState={treasureHuntPreviewState} embedded />}
           </div>
         </div>
       )}

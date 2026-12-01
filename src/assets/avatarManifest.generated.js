@@ -145,6 +145,10 @@ export default {
       "6": "file_00000000e3ec82468ba34d2d00e0d082.png"
     }
   },
+  "s4": {
+    "nextIndex": 1,
+    "files": {}
+  },
   "sammy20": {
     "nextIndex": 7,
     "files": {

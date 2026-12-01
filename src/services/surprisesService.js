@@ -1717,6 +1717,13 @@ function doorsFingerprint(doors) {
   return doors.map((d) => JSON.stringify({ type: d?.outcome?.type, value: d?.outcome?.value })).sort().join("|");
 }
 
+// Aceleași drumuri, în aceeași ordine (poziția contează), comparate după conținut — nu ca text: Firestore poate
+// întoarce câmpurile unui drum în altă ordine ({outcome, label}), iar JSON.stringify le-ar vedea „diferite”.
+function sameDoorsInOrder(a, b) {
+  const key = (doors) => doors.map((d) => `${d?.label}|${d?.outcome?.type}|${d?.outcome?.value}`).join(";");
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && key(a) === key(b);
+}
+
 // Drumurile unui pas trebuie să fie exact multimea de rezultate a pasului (în orice ordine).
 function doorsValidForStep(step, doors) {
   if (!Number.isInteger(step) || step < 1 || step > TOTAL_STEPS || !Array.isArray(doors)) return false;
@@ -1741,7 +1748,7 @@ export function validateTreasureTransition(prev, next) {
   if (prev.phase === "choosing") {
     const idx = next.chosenIndex;
     if (next.phase !== "revealed" || !Number.isInteger(idx) || idx < 0 || idx >= prev.doors.length) return bad("alegere invalidă");
-    if (next.step !== prev.step || JSON.stringify(next.doors) !== JSON.stringify(prev.doors)) return bad("drumurile pasului s-au schimbat");
+    if (next.step !== prev.step || !sameDoorsInOrder(next.doors, prev.doors)) return bad("drumurile pasului s-au schimbat");
     const expected = applyOutcome(prev, idx);
     if (next.total !== expected.total || next.lives !== expected.lives) return bad("punctaj invalid după alegere");
     return { ok: true };

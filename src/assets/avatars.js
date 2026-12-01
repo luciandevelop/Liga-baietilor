@@ -12,11 +12,22 @@
 import manifest from "./avatarManifest.generated.js";
 import { useEffect, useState } from "react";
 
-// ⚡ Avatarele Sezonului 3 (~0,7 MB) se încarcă SEPARAT, în paralel cu pornirea aplicației,
-// nu în pachetul principal. Până sosesc (de obicei sub o secundă), avatarul afișează inițiala.
+// ⚡ Avatarele Sezonului 3 (~0,7 MB) se încarcă DOAR când chiar e nevoie de unul (arhivă, istoric,
+// jocurile S3) — nu la fiecare pornire a aplicației. Până sosesc, avatarul afișează inițiala.
 let S3_AVATARS = null;
 const s3Subs = new Set();
-const s3Promise = import("./s3Avatars.js").then((m) => { S3_AVATARS = m.S3_AVATARS; s3Subs.forEach((f) => f()); }).catch(() => {});
+let s3Loading = null;
+function loadS3Avatars() {
+  if (!s3Loading) {
+    s3Loading = import("./s3Avatars.js")
+      .then((m) => { S3_AVATARS = m.S3_AVATARS || {}; })
+      .catch(() => { S3_AVATARS = {}; }) // fără rețea → fișierele din public/avatars/s3, ca rezervă
+      .then(() => { s3Subs.forEach((f) => f()); });
+  }
+  return s3Loading;
+}
+// Compatibil cu folosirea veche (s3Promise.catch(...).then(...)): pornește încărcarea abia la cerere.
+const s3Promise = { then: (a, b) => loadS3Avatars().then(a, b), catch: (b) => loadS3Avatars().catch(b) };
 export const s3AvatarsLoaded = () => S3_AVATARS !== null;
 // Hook: re-randează componenta când avatarele S3 au sosit.
 export function useS3AvatarsReady() {
@@ -88,7 +99,7 @@ function s3Url(index) {
   const base = String(index).padStart(3, "0");
   // întâi varianta MICȘORATĂ, inclusă în cod (~30 KB); fișierele mari din public/avatars/s3 rămân doar rezervă
   if (S3_AVATARS && S3_AVATARS[base]) return S3_AVATARS[base];
-  if (S3_AVATARS === null) return null; // încă se încarcă → inițiala, apoi re-randare
+  if (S3_AVATARS === null) { loadS3Avatars(); return null; } // se încarcă acum → inițiala, apoi re-randare
   const files = (manifest[S3_PACK] && manifest[S3_PACK].files) || {};
   // acceptă și nume cu text după număr: „001_ghioca.png”, „001-ghioca.jpg”, „001.webp”
   const hit = Object.values(files).find((f) => new RegExp(`^${base}(?![0-9])`).test(f));

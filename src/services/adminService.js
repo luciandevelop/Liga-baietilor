@@ -1325,12 +1325,14 @@ export async function getUserNicknames(uids) {
 // totalPoints aici, ca să nu riscăm o altă regulă de tie-break din
 // greșeală. Fallback defensiv: documente vechi fără `rank` (dinainte de
 // acest fix) merg la coadă, sortate după totalPoints între ele.
-export async function listGameweekScores(gameweekId) {
+// includeInactive: DOAR pentru afișarea istoricului (etape încheiate) — jucătorii retrași
+// rămân vizibili în etapele în care au jucat. Implicit (surprize, calcule): doar activii, ca înainte.
+export async function listGameweekScores(gameweekId, { includeInactive = false } = {}) {
   const [snap, activeUids] = await Promise.all([
     getDocs(query(collection(db, "gameweekScores"), where("gameweekId", "==", gameweekId))),
     listActiveUserIds(),
   ]);
-  const rows = snap.docs.map((d) => d.data()).filter((r) => activeUids.has(r.userId));
+  const rows = snap.docs.map((d) => d.data()).filter((r) => includeInactive || activeUids.has(r.userId));
   rows.sort((a, b) => {
     const aHasRank = typeof a.rank === "number";
     const bHasRank = typeof b.rank === "number";
@@ -1402,7 +1404,8 @@ export async function getLastCompletedGameweek(seasonId) {
 // (care, în ciuda numelui, e totalul din TOATE sezoanele — vezi General).
 // Un sezon nou pornește automat de la 0, pentru că pur și simplu nu are
 // încă etape de sumat.
-export async function listSeasonLeaderboard(seasonId) {
+// includeInactive: DOAR pentru sezoanele ÎNCHEIATE — cei retrași rămân în clasamentul sezonului lor.
+export async function listSeasonLeaderboard(seasonId, { includeInactive = false } = {}) {
   const gameweeks = await listGameweeks(seasonId);
   const completedIds = gameweeks.filter((g) => g.status === "completed").map((g) => g.id);
   if (completedIds.length === 0) return [];
@@ -1413,7 +1416,7 @@ export async function listSeasonLeaderboard(seasonId) {
     completedIds.map(async (gwId) => {
       const rows = await listGameweekScores(gwId);
       rows.forEach((r) => {
-        if (!activeUids.has(r.userId)) return; // exclus din clasamentul ACTIV, istoricul rămâne în Firestore
+        if (!includeInactive && !activeUids.has(r.userId)) return; // exclus din clasamentul ACTIV, istoricul rămâne în Firestore
         if (!scoresByUser[r.userId]) scoresByUser[r.userId] = { uid: r.userId, totalPoints: 0 };
         scoresByUser[r.userId].totalPoints += r.totalPoints || 0;
       });

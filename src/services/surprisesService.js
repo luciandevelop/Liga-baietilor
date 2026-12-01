@@ -9,6 +9,9 @@ import { computeHideSeekPoints } from "./hideSeekService";
 import { RED_LIGHT_TYPE_ID } from "./redLightEngine";
 import { getRedLight, computeRedLightPrizes } from "./redLightService";
 import { teamScore } from "./scoringEngine";
+import { drawFormatFor, effectiveDrawMode, officialOrder } from "./drawService";
+import { PG_TYPE_ID } from "./poisonGiftEngine";
+import { pgResolve, pgErrorText } from "./poisonGiftService";
 import {
   BURSA_TYPE_ID, BURSA_PUBLIC_NAME, BURSA_ENABLED, computeBursaResults, normalizePortfolio, rankingUidsFor, summarizeBursaResult,
 } from "./bursaService";
@@ -40,6 +43,8 @@ export const MAIN_CATALOG = [
   { id: PUSCULITA_TYPE_ID, label: "🐷 Pușculița", active: true },
   // 🚦 Lumină roșie, lumină verde — se configurează și se publică din panoul ei (Admin → Surprize), ÎNAINTE de Dezvăluire.
   { id: RED_LIGHT_TYPE_ID, label: "🚦 Lumină roșie, lumină verde", active: true },
+  // 🎁☠ Cadoul Otrăvit (Sezonul 4) — se PORNEȘTE din panoul lui (tragere + termene), înainte de Dezvăluire.
+  { id: PG_TYPE_ID, label: "🎁☠ Cadoul Otrăvit", active: true },
 ];
 
 export const BONUS_CATALOG = [
@@ -190,7 +195,16 @@ export async function getAllSurpriseResults(gameweekId) {
 // ══════════════════════════════════════════════════════════════════
 // ADMIN — configurare (doar tipul, fără pairing — acela vine la Reveal)
 // ══════════════════════════════════════════════════════════════════
-export async function configureSurprise(gameweekId, { mainType, bonusType, duelTheme, bonusTheme } = {}) {
+export async function configureSurprise(gameweekId, { mainType, bonusType, duelTheme, bonusTheme, mainDrawMode, bonusDrawMode } = {}) {
+  // 🎲 Modul de tragere (Sezonul 4): "" = ca până acum · "faction" = Santa vs Grinch (pe server).
+  if (mainDrawMode !== undefined) {
+    await setDoc(doc(db, "weeklySurprises", gameweekId), { gameweekId }, { merge: true });
+    await setDoc(doc(db, "weeklySurprises", gameweekId, "secret", "main"), { drawMode: mainDrawMode || null }, { merge: true });
+  }
+  if (bonusDrawMode !== undefined) {
+    await setDoc(doc(db, "weeklySurprises", gameweekId), { gameweekId }, { merge: true });
+    await setDoc(doc(db, "weeklySurprises", gameweekId, "secret", "bonus"), { drawMode: bonusDrawMode || null }, { merge: true });
+  }
   await setDoc(doc(db, "weeklySurprises", gameweekId), { gameweekId }, { merge: true });
   if (mainType) {
     await setDoc(doc(db, "weeklySurprises", gameweekId, "secret", "main"), { type: mainType }, { merge: true });
@@ -278,7 +292,7 @@ export async function revealMain(gameweekId) {
   const publicRef = doc(db, "weeklySurprises", gameweekId);
   const secretRef = doc(db, "weeklySurprises", gameweekId, "secret", "main");
 
-  const activeUids = shuffleDeterministic([...(await listActiveUserIds())], gameweekId + "_main");
+  let activeUids = shuffleDeterministic([...(await listActiveUserIds())], gameweekId + "_main");
   // Pentru Extreme/Rivali — calculat mereu (ieftin, un query în plus),
   // folosit doar dacă tipul chiar e unul din cele 2. Dacă nu există etapă
   // anterioară finalizată, rămâne null — tratat mai jos ca fallback random.
@@ -303,10 +317,23 @@ export async function revealMain(gameweekId) {
       const rl = await getRedLight(gameweekId);
       if (!rl?.published) throw new Error("Lumină roșie nu e publicată: configureaz-o și apasă „Publică și blochează” înainte de Dezvăluire.");
     }
+    // 🎁☠ Cadoul Otrăvit: nu se dezvăluie fără joc pornit (perechi trase pe server + termene).
+    if (preSecret.exists() && preSecret.data().type === PG_TYPE_ID) {
+      const pg = await getDoc(doc(db, "poison", gameweekId));
+      if (!pg.exists()) throw new Error("Cadoul Otrăvit nu e pornit: trage perechile și setează termenele din panoul lui înainte de Dezvăluire.");
+    }
     if (preSecret.exists() && preSecret.data().type === BURSA_TYPE_ID) {
       const ms = await listMatches(gameweekId);
       const first = ms.find((m) => m.kickoffAt && typeof m.kickoffAt.toMillis === "function");
       bursaLockAt = first ? first.kickoffAt : null;
+    }
+    // 🎲 Sezonul 4: modul de tragere ales în Admin (ex. Santa vs Grinch) → ordinea vine de pe
+    // server (aleatoriu criptografic + jurnal public, o singură dată). Fără mod ales: exact ca până acum.
+    const pre = preSecret.exists() ? preSecret.data() : {};
+    const drawFmt = drawFormatFor(pre.type);
+    const drawMode = drawFmt ? await effectiveDrawMode(pre.drawMode) : null;
+    if (drawMode) {
+      activeUids = await officialOrder({ gameweekId, slot: "main", format: drawFmt, mode: drawMode });
     }
   }
 
@@ -475,7 +502,7 @@ export async function revealBonus(gameweekId) {
   // nu "_main"), ca cele două pairing-uri (dacă ambele tipuri active
   // simultan) să nu coreleze vizibil.
   const activeUidsForPenalty = await listActiveUserIds();
-  const shuffledForPenalty = shuffleDeterministic([...activeUidsForPenalty], gameweekId + "_bonus_penalty");
+  let shuffledForPenalty = shuffleDeterministic([...activeUidsForPenalty], gameweekId + "_bonus_penalty");
   // 🌉 Podul de Sticlă: nu se dezvăluie până nu e pornit (perechi + trasee generate pe server).
   {
     const pre = await getDoc(secretRef);
@@ -486,6 +513,11 @@ export async function revealBonus(gameweekId) {
     if (pre.exists() && pre.data().type === HS_TYPE_ID) {
       const g = await getDoc(doc(db, "hideSeek", gameweekId));
       if (!g.exists()) throw new Error("Ascunselea: trage întâi perechile din panoul ei.");
+    }
+    // 🎲 Sezonul 4: Penalty cu modul de tragere ales în Admin → ordinea de pe server (o singură dată).
+    const bonusDrawMode = pre.exists() && pre.data().type === "penalty-pvp" ? await effectiveDrawMode(pre.data().drawMode) : null;
+    if (bonusDrawMode) {
+      shuffledForPenalty = await officialOrder({ gameweekId, slot: "bonus", format: "pairs", mode: bonusDrawMode });
     }
   }
 
@@ -775,6 +807,17 @@ export async function resolveMain(gameweekId) {
   // explicit, nu doar "sperăm că Admin apasă la momentul potrivit".
   const ready = await isGameweekReadyToResolve(gameweekId);
   if (!ready) throw new Error("Nu poți rezolva Duelul — mai există meciuri care nu s-au încheiat încă (Programat/Live/Pauză).");
+
+  // 🎁☠ Cadoul Otrăvit: punctele se calculează PE SERVER (alegerile sunt secrete și aplicația nu le poate citi).
+  // Același rezultat ca butonul din panoul jocului; un nou calcul înlocuiește, nu adună.
+  {
+    const s = await getDoc(secretRef);
+    if (s.exists() && s.data().type === PG_TYPE_ID) {
+      const r = await pgResolve(gameweekId);
+      if (!r?.ok) throw new Error(pgErrorText(r));
+      return;
+    }
+  }
 
   // Sursă unică (getLiveGameweekPoints, adminService) — STRICT meciuri
   // FINAL ale etapei curente, aceeași cifră ca în Clasament → Etapă.

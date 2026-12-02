@@ -62,19 +62,54 @@ function ScreenLoader() {
   );
 }
 
+// 👁 CONT DE VIZITATOR (status "viewer", setat de Admin din tab-ul Jucători):
+// intră în aplicație și vede clasamentele, LIVE-ul și Feed-ul, dar NU apare în
+// clasamente (acolo intră doar conturile "active"), nu poate pune pronosticuri și
+// nu intră la surprize. Protecția reală e în regulile Firestore (pronosticuri,
+// Joker, Speciale, toate jocurile: doar conturile "active" pot scrie); ecranele
+// de mai jos doar îi spun clar că e vizitator.
+function ViewerPill() {
+  return (
+    <div style={{ position: "fixed", left: 10, bottom: "calc(env(safe-area-inset-bottom, 0px) + 66px)", zIndex: 41, pointerEvents: "none", padding: "5px 10px", borderRadius: 999, background: "rgba(10,14,26,.88)", border: "1px solid rgba(201,162,39,.45)", color: "#E0BC4A", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.06em", fontFamily: "'Helvetica Neue', Arial, sans-serif" }}>
+      👁 VIZITATOR
+    </div>
+  );
+}
+
+function ViewerNotice({ text, onBack }) {
+  return (
+    <div style={{ ...loadingStyle, paddingBottom: 90 }}>
+      <div style={{ ...errorCardStyle, boxSizing: "border-box" }}>
+        <div style={{ fontSize: 36, marginBottom: 10 }}>👁</div>
+        <h2 style={errorTitleStyle}>Cont de vizitator</h2>
+        <p style={{ fontSize: 13.5, color: "#C9CFDD", lineHeight: 1.55, margin: "0 0 10px" }}>
+          Poți urmări clasamentele, LIVE-ul și Feed-ul.
+        </p>
+        <p style={errorTextMutedStyle}>{text}</p>
+        <div style={errorBtnRowStyle}>
+          {onBack && <button type="button" style={retryBtnStyle} onClick={onBack}>← Înapoi</button>}
+          <button type="button" style={logoutBtnStyle} onClick={logout}>Deconectează-te</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
+  const [viewer, setViewer] = useState(false);
   return (
     <>
       <Suspense fallback={<ScreenLoader />}>
-        <AppInner />
+        <AppInner onViewerChange={setViewer} />
       </Suspense>
       {/* 🎄 Zăpada + lumina taberelor — doar cu tema Sezonului 4 activă */}
       <SeasonDecor />
+      {viewer && <ViewerPill />}
     </>
   );
 }
 
-function AppInner() {
+function AppInner({ onViewerChange = () => {} }) {
   useS3AvatarsReady(); // o singură re-randare când sosesc avatarele S3 (dueluri, intro, liste)
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -82,6 +117,8 @@ function AppInner() {
   const [profileState, setProfileState] = useState("idle");
   const [profileError, setProfileError] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isViewer, setIsViewer] = useState(false);
+  useEffect(() => { onViewerChange(isViewer); }, [isViewer]);
   const [view, setView] = useState("welcome"); // "welcome" | "admin" | "predictions" | "leaderboard" | "specials" | "feed" | "profile"
   // Meciul-țintă când "Progres etapă" e apăsat — PredictionsScreen derulează
   // automat la el, în loc să deschidă mereu lista de la început.
@@ -224,7 +261,9 @@ function AppInner() {
       // ce are în users/{uid}.status — altfel un admin dezactivat din greșeală
       // s-ar bloca singur pe dinafară, fără nicio cale de intrare.
       const playerStatus = getPlayerStatus(data);
-      if (!adminStatus && playerStatus !== "active") {
+      const viewer = !adminStatus && playerStatus === "viewer"; // 👁 vizitator: intră, doar vede
+      setIsViewer(viewer);
+      if (!adminStatus && playerStatus !== "active" && !viewer) {
         setProfileState(playerStatus === "pending" ? "pending" : "disabled");
         return;
       }
@@ -248,6 +287,7 @@ function AppInner() {
         setProfile(null);
         setProfileState("idle");
         setIsAdmin(false);
+        setIsViewer(false);
         setView("welcome");
       }
     });
@@ -320,6 +360,27 @@ function AppInner() {
         }}
       />
     );
+  }
+
+  // 👁 Vizitator: fără pronosticuri, fără surprize, fără schimbări de profil.
+  if (isViewer && view === "predictions") {
+    return (
+      <>
+        <ViewerNotice text="Pronosticurile sunt doar pentru jucătorii din competiție." />
+        <BottomTabBar active="pronosticuri" onChange={handleBottomTabGlobal} />
+      </>
+    );
+  }
+  if (isViewer && view === "surprises") {
+    return (
+      <>
+        <ViewerNotice text="Surprizele sunt doar pentru jucătorii din competiție." />
+        <BottomTabBar active="surpriza" onChange={handleBottomTabGlobal} />
+      </>
+    );
+  }
+  if (isViewer && view === "profile") {
+    return <ViewerNotice text="Contul tău e doar pentru vizionare." onBack={goBack} />;
   }
 
   if (view === "predictions") {

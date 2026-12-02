@@ -1190,8 +1190,11 @@ export default function AdminScreen({ onBack }) {
       else if (action === "reject") await rejectUser(uid);
       else if (action === "deactivate") await deactivateUser(uid);
       else if (action === "reactivate") await reactivateUser(uid);
+      // 👁 Vizitator: poate intra și vedea tot, fără să apară în clasamente și fără să poată juca.
+      else if (action === "viewer") await updateDoc(doc(db, "users", uid), { status: "viewer" });
+      else if (action === "revoke") await deactivateUser(uid); // vizitator → dezactivat (nu mai poate intra)
       setPlayers((prev) => prev.map((p) => (p.uid === uid
-        ? { ...p, status: action === "approve" || action === "reactivate" ? "active" : "disabled" }
+        ? { ...p, status: action === "approve" || action === "reactivate" ? "active" : action === "viewer" ? "viewer" : "disabled" }
         : p)));
     } catch (err) {
       console.error("Eroare la acțiunea asupra jucătorului:", err);
@@ -2814,6 +2817,7 @@ export default function AdminScreen({ onBack }) {
                   const pending = players.filter((p) => p.status === "pending");
                   const active = players.filter((p) => p.status === "active");
                   const disabled = players.filter((p) => p.status === "disabled");
+                  const viewers = players.filter((p) => p.status === "viewer");
                   return (
                     <>
                       {pending.length > 0 && (
@@ -2890,8 +2894,28 @@ export default function AdminScreen({ onBack }) {
                         <PlayerSpecialsPanel players={players} />
                       </SectionCard>
 
+                      {viewers.length > 0 && (
+                        <SectionCard title={`👁 Vizitatori (${viewers.length})`}>
+                          <p style={s.hint}>Pot intra și vedea clasamentele, LIVE-ul și Feed-ul. Nu apar în clasament, nu pot pune pronosticuri și nu intră la surprize.</p>
+                          <div style={s.feedAdminList}>
+                            {viewers.map((p) => (
+                              <div key={p.uid} style={s.playerRow}>
+                                <div style={s.playerInfo}>
+                                  <div style={s.feedAdminTitle}>{p.nickname || p.uid}</div>
+                                  <div style={s.feedAdminMeta}>{p.email || p.uid}</div>
+                                </div>
+                                <button type="button" style={s.smallBtn} disabled={playerActionUid === p.uid} onClick={() => handlePlayerAction(p.uid, "revoke")}>
+                                  Scoate accesul
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </SectionCard>
+                      )}
+
                       {disabled.length > 0 && (
                         <SectionCard title={`Dezactivați (${disabled.length})`}>
+                          <p style={s.hint}>👁 Vizitator = poate intra doar ca să vadă clasamentele, LIVE-ul și Feed-ul. Nu apare în clasament, nu poate pune pronosticuri și nu intră la surprize.</p>
                           <div style={s.feedAdminList}>
                             {disabled.map((p) => (
                               <div key={p.uid} style={{ ...s.playerRow, opacity: 0.6 }}>
@@ -2899,9 +2923,14 @@ export default function AdminScreen({ onBack }) {
                                   <div style={s.feedAdminTitle}>{p.nickname || p.uid}</div>
                                   <div style={s.feedAdminMeta}>{p.email || p.uid}</div>
                                 </div>
-                                <button type="button" style={s.smallBtn} disabled={playerActionUid === p.uid} onClick={() => handlePlayerAction(p.uid, "reactivate")}>
-                                  Reactivează
-                                </button>
+                                <div style={s.playerActions}>
+                                  <button type="button" style={s.smallBtn} disabled={playerActionUid === p.uid} onClick={() => handlePlayerAction(p.uid, "viewer")}>
+                                    👁 Vizitator
+                                  </button>
+                                  <button type="button" style={s.smallBtn} disabled={playerActionUid === p.uid} onClick={() => handlePlayerAction(p.uid, "reactivate")}>
+                                    Reactivează
+                                  </button>
+                                </div>
                               </div>
                             ))}
                           </div>

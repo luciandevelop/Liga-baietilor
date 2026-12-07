@@ -27,6 +27,8 @@ import lechPoznan from "./clubs/lech-poznan.svg";
 import alaves from "./clubs/alaves.svg";
 import interEscaldes from "./clubs/inter-escaldes.svg";
 import egnatia from "./clubs/egnatia.svg";
+import kairatAlmaty from "./clubs/kairat-almaty.svg";
+import parisFc from "./clubs/paris-fc.svg";
 
 export const EXTRA_CLUB_LOGOS = {
   "sabah-baku": sabahBaku,
@@ -54,6 +56,8 @@ export const EXTRA_CLUB_LOGOS = {
   "alaves": alaves,
   "inter-escaldes": interEscaldes,
   "egnatia": egnatia,
+  "kairat-almaty": kairatAlmaty,
+  "paris-fc": parisFc,
 };
 
 export const EXTRA_CLUB_NAMES = {
@@ -82,6 +86,8 @@ export const EXTRA_CLUB_NAMES = {
   "alaves": "Alavés",
   "inter-escaldes": "Inter Escaldes",
   "egnatia": "Egnatia",
+  "kairat-almaty": "Kairat Almaty",
+  "paris-fc": "Paris FC",
 };
 
 export const EXTRA_CLUB_ALIASES = {
@@ -124,4 +130,8 @@ export const EXTRA_CLUB_ALIASES = {
   "inter-club-escaldes": "inter-escaldes",
   "kf-egnatia": "egnatia",
   "egnatia-rrogozhine": "egnatia",
+  "kairat": "kairat-almaty",
+  "fc-kairat": "kairat-almaty",
+  "fk-kairat": "kairat-almaty",
+  "kairat-almaty-fc": "kairat-almaty",
 };

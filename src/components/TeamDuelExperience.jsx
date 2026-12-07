@@ -4,6 +4,8 @@ import { getFighterUrl } from "../assets/fighters";
 import { color, font, radius } from "../matchdayTheme";
 import { usePrefersReducedMotion, EASING } from "../motion";
 import { teamScore, teamScoreDisplay } from "../services/scoringEngine";
+import { SEASON_THEME } from "../seasonTheme";
+import TeamDuelXmas from "./TeamDuelXmas";
 
 // ── Aceeași secvență de intrare ca la Duel 1v1 (DuelExperience.jsx) —
 // vezi comentariul de-acolo pentru detalii. Nume de keyframes proprii
@@ -115,6 +117,11 @@ export default function TeamDuelExperience({ myUid, myTeam, opponentTeam, isFall
         <div style={s.byePoints}>+100p garantat</div>
       </div>
     );
+  }
+
+  // 🎄 Sezonul 4: „Perechile de Crăciun” — aceeași regulă și același scor, doar grafica sezonului.
+  if (SEASON_THEME === "s4" && !isFallbackDuel && myTeam?.length && opponentTeam?.length) {
+    return <TeamDuelXmas myTeam={myTeam} opponentTeam={opponentTeam} profiles={profiles} liveScores={liveScores} resolved={resolved} myPoints={myPoints} />;
   }
 
   if (isFallbackDuel) {

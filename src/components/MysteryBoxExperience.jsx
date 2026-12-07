@@ -9,6 +9,11 @@ import { color, font, radius } from "../matchdayTheme";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../firebase";
 import { SquidHall, SquidBox, SquidReveal, SquidConfirm, SQUID_KEYFRAMES, squidPrize, useSquidAudio, SQ } from "./MysteryBoxSquid";
+import MysteryBoxXmas, { xmasMessage } from "./MysteryBoxXmas";
+import { SEASON_THEME } from "../seasonTheme";
+
+// 🎄 Sezonul 4: fără temă aleasă în Admin, Mystery Box apare automat ca „Sacul lui Moș” (3D).
+const DEFAULT_THEME = SEASON_THEME === "s4" ? "xmas" : "classic";
 
 const VALUE_COLOR = { 0: "#5B6270", 20: "#8A6A3A", 30: "#8A6A3A", 40: "#8A6A3A", 50: "#3A6E8A", 75: "#6B3A8A", 100: "#D4AF37" };
 
@@ -61,10 +66,11 @@ function formatBoxValue(value) { return value === JOKER_EXTRA_SENTINEL ? "🃏�
 // theme: "squid" = tema Squid Game (doar grafică/sunet). Dacă lipsește, se citește din
 // weeklySurprises/{gw}/secret/bonus.bonusTheme (setată de Admin). demoBoard = preview local
 // în Admin (fără Firestore): alegerile rămân doar pe ecran.
-export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed, resolved, myResult, theme: themeProp, demoBoard }) {
+export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed, resolved, myResult, theme: themeProp, demoBoard, demoSeed }) {
   const [themeLoaded, setThemeLoaded] = useState(null);
   const theme = themeProp || themeLoaded || "classic";
   const isSquid = theme === "squid";
+  const isXmas = theme === "xmas";
   const squidAudio = useSquidAudio();
   const [revealIdx, setRevealIdx] = useState(null);
   const [board, setBoard] = useState(null); // array de 30 valori, sau null cât se încarcă
@@ -77,8 +83,13 @@ export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed
   const [justPickedMessage, setJustPickedMessage] = useState(null); // { value, message } — popup personal
 
   async function refresh() {
-    if (demoBoard) { setBoard(demoBoard); setPicks((prev) => prev); setLoading(false); return; }
-    if (!themeProp) getDoc(doc(db, "weeklySurprises", gameweekId, "secret", "bonus")).then((d) => setThemeLoaded(d.exists() && d.data().bonusTheme ? d.data().bonusTheme : "classic")).catch(() => {});
+    if (demoBoard) {
+      setBoard(demoBoard);
+      // demo: alegeri „ale altora” deja făcute, ca să se vadă cum arată jocul în desfășurare
+      if (demoSeed) { setPicks((prev) => (prev.length ? prev : demoSeed.picks || [])); setProfiles((prev) => ({ ...(demoSeed.profiles || {}), ...prev })); }
+      setLoading(false); return;
+    }
+    if (!themeProp) getDoc(doc(db, "weeklySurprises", gameweekId, "secret", "bonus")).then((d) => setThemeLoaded(d.exists() && d.data().bonusTheme ? d.data().bonusTheme : DEFAULT_THEME)).catch(() => setThemeLoaded(DEFAULT_THEME));
     const [b, p] = await Promise.all([getMysteryBoxBoard(gameweekId), getAllMysteryBoxPicks(gameweekId)]);
     setBoard(b);
     setPicks(p);
@@ -92,7 +103,7 @@ export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed
 
   useEffect(() => { refresh(); }, [gameweekId]);
 
-  if (loading || !board) return <div style={s.centerNote}>Se încarcă…</div>;
+  if (loading || !board || (!themeProp && !demoBoard && !themeLoaded)) return <div style={s.centerNote}>Se încarcă…</div>;
 
   const picksByBox = Object.fromEntries(picks.map((p) => [p.boxIndex, p]));
   // Grupate PUBLIC (toate alegerile tuturor, nu doar ale celui care se
@@ -144,8 +155,8 @@ export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed
         await submitMysteryBoxPick(gameweekId, uid, pendingBox);
       }
       const value = board[pendingBox];
-      if (isSquid) setRevealIdx(pendingBox);
-      setJustPickedMessage({ value, message: getMysteryBoxMessage(value) });
+      if (isSquid || isXmas) setRevealIdx(pendingBox);
+      setJustPickedMessage({ value, message: isXmas ? xmasMessage(value, JOKER_EXTRA_SENTINEL) : getMysteryBoxMessage(value) });
       setPendingBox(null);
       if (!demoBoard) await refresh();
     } catch (err) {
@@ -154,6 +165,22 @@ export default function MysteryBoxExperience({ gameweekId, uid, allBoxesRevealed
     } finally {
       setSubmitting(false);
     }
+  }
+
+  // ══ 🎄 SACUL LUI MOȘ (Sezonul 4) — aceeași logică, aceleași reguli; lumea 3D de Crăciun ══
+  if (isXmas) {
+    return (
+      <MysteryBoxXmas
+        board={board} picks={picks} profiles={profiles} uid={uid} resolved={resolved} allBoxesRevealed={allBoxesRevealed}
+        jokerSentinel={JOKER_EXTRA_SENTINEL} formatBoxValue={formatBoxValue}
+        distributionValues={distributionValues} totalCounts={totalCounts} remainingCounts={remainingCounts}
+        pendingBox={pendingBox} onSelect={(i) => setPendingBox(i)} onCancel={() => setPendingBox(null)}
+        onConfirm={handleConfirmPick} submitting={submitting}
+        reveal={justPickedMessage && revealIdx !== null ? { idx: revealIdx, value: justPickedMessage.value, message: justPickedMessage.message } : null}
+        onRevealClose={() => { setJustPickedMessage(null); setRevealIdx(null); }}
+        error={error} myResult={myResult}
+      />
+    );
   }
 
   // ══ 🦑 TEMA SQUID GAME — aceeași logică, aceleași reguli; doar altă îmbrăcăminte ══

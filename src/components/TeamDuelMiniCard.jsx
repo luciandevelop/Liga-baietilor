@@ -2,12 +2,16 @@ import PlayerAvatar from "./PlayerAvatar";
 import DuelFighterPortrait from "./DuelFighterPortrait";
 import { color, font, radius } from "../matchdayTheme";
 import { teamScore, teamScoreDisplay } from "../services/scoringEngine";
+import { SEASON_THEME } from "../seasonTheme";
+import { TeamDuelXmasMini } from "./TeamDuelXmas";
 
 // ── Rând compact per confruntare de echipă — pentru grupurile care NU
 // sunt al userului curent. Suportă echipe de 2, 3 sau 4 (Duel de Echipe
 // nu mai are Bye/Duel separat, dar mărimea variază). Cu temă aleasă,
 // avatarul rotund normal devine thumbnail dreptunghiular mic. ──
 export default function TeamDuelMiniCard({ teamA, teamB, profiles, liveScores, resolved, results, duelTheme }) {
+  // 🎄 Sezonul 4: rândul compact în culorile taberelor.
+  if (SEASON_THEME === "s4") return <TeamDuelXmasMini teamA={teamA} teamB={teamB} profiles={profiles} liveScores={liveScores} resolved={resolved} results={results} />;
   const scoreA = teamScore(teamA, liveScores);
   const scoreB = teamScore(teamB, liveScores);
   const leading = resolved ? null : (scoreA > scoreB ? "a" : scoreA < scoreB ? "b" : "tie");

@@ -3639,7 +3639,8 @@ export default function AdminScreen({ onBack }) {
                           <label style={s.surpriseLabel}>🎨 TEMĂ MYSTERY BOX</label>
                           <select style={s.surpriseSelect} value={data.secretBonus?.bonusTheme || ""} disabled={bonusRevealed}
                             onChange={(e) => handleConfigureSurprise(gw.id, "bonusTheme", e.target.value)}>
-                            <option value="">Clasic</option>
+                            <option value="">{SEASON_THEME === "s4" ? "Automat — în Sezonul 4: 🎄 Sacul lui Moș (3D)" : "Clasic"}</option>
+                            <option value="xmas">🎄 Sacul lui Moș (3D, Crăciun)</option>
                             <option value="squid">🦑 Squid Game (cutiile negre cu fundă roz)</option>
                           </select>
                         </div>
@@ -3849,6 +3850,10 @@ export default function AdminScreen({ onBack }) {
                 <button type="button" style={s.smallBtn} onClick={() => setPenaltyPreviewOpen(true)}>
                   👁 Preview Penalty PvP
                 </button>
+              </SectionCard>
+
+              <SectionCard title="🎄 Preview Sacul lui Moș (Mystery Box 3D) — doar în Admin, 100% local">
+                <MysterySquidPreview theme="xmas" />
               </SectionCard>
 
               <SectionCard title="🎁 Preview Mystery Box 🦑 Squid Game — doar în Admin, 100% local">
@@ -4913,7 +4918,7 @@ const s = {
 };
 
 // ── Preview Mystery Box cu tema Squid Game: tablă amestecată local, alegeri doar pe ecran (nimic în Firestore). ──
-function MysterySquidPreview() {
+function MysterySquidPreview({ theme = "squid" }) {
   const [open, setOpen] = useState(false);
   const [key, setKey] = useState(0);
   const board = useMemo(() => { const a = [...MYSTERY_BOX_VALUES]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, [key]);
@@ -4925,7 +4930,7 @@ function MysterySquidPreview() {
         </button>
         {open && <button type="button" onClick={() => setKey((k) => k + 1)} style={{ padding: "8px 12px", borderRadius: 6, border: "1px solid rgba(255,255,255,.2)", background: "transparent", color: "#fff", fontSize: 12 }}>↺ Joc nou</button>}
       </div>
-      {open && <MysteryBoxExperience key={key} gameweekId="preview" uid="preview-admin" theme="squid" demoBoard={board} allBoxesRevealed={false} resolved={false} />}
+      {open && <MysteryBoxExperience key={key} gameweekId="preview" uid="preview-admin" theme={theme} demoBoard={board} allBoxesRevealed={false} resolved={false} />}
     </div>
   );
 }

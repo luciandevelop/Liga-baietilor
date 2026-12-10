@@ -4,6 +4,7 @@ import { updateOwnAvatar } from "../services/profilesService";
 import { parseAvatarId, getAvatarPackVariants, isS3Avatar } from "../assets/avatars";
 import { color, font, radius, shadow } from "../matchdayTheme";
 import PlayerAvatar from "../components/PlayerAvatar";
+import { PushSettingsRow } from "../components/PushCard";
 import { getAvatarUrl } from "../assets/avatars";
 import { TeamIcon, useIdentity } from "../components/SeasonIdentity";
 import { S4_CARD_BG, S4_CARD_BORDER } from "../seasonTheme";
@@ -106,6 +107,7 @@ export default function ProfileScreen({ user, profile, isAdmin, onOpenAdmin, onO
 
         <div style={s.sectionLabel}>Cont</div>
         <div style={s.accountCard}>
+          <PushSettingsRow />
           <button type="button" onClick={onOpenRules} style={s.accountItem}>📖 Reguli · Cum se joacă</button>
           <button type="button" onClick={onOpenSurprises} style={s.accountItem}>🎭 Surprizele Săptămânii</button>
           {isAdmin && (

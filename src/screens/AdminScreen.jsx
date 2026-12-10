@@ -139,6 +139,7 @@ import { color, font, layout, radius } from "../theme";
 import { getSeasonNumbers } from "../services/seasonNumbersService";
 import { s3AvatarId } from "../assets/avatars";
 import MysteryBoxExperience from "../components/MysteryBoxExperience";
+import PushAdminPanel from "../components/PushAdminPanel";
 import { MYSTERY_BOX_VALUES } from "../services/surprisesService";
 
 // Ordonare operațională pentru secțiunea de Rezultate: meciurile FĂRĂ
@@ -4248,6 +4249,9 @@ export default function AdminScreen({ onBack }) {
             {/* ── Import / Config ───────────────────────────────────── */}
             {tab === "config" && (
               <>
+              <SectionCard title="🔔 Notificări pe telefon">
+                <PushAdminPanel />
+              </SectionCard>
               <SectionCard title="📦 Backup PLAY LEAGUE">
                 <p style={s.hint}>
                   Descarcă un fișier JSON complet — toate datele critice (useri, etape, meciuri, pronosticuri,

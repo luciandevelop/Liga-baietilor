@@ -6,6 +6,7 @@ import { markGwStorySeen, markSeasonStorySeen, storyKey } from "../services/stor
 import { slideUrl, seasonNumberFromList } from "../storyAssets";
 import StoryViewer from "../components/StoryViewer";
 import TargetCard from "../components/TargetCard";
+import PushCard from "../components/PushCard";
 import { subscribeToGameweekMatches } from "../services/matchesStore";
 import { getUserPublicProfiles } from "../services/profilesService";
 // ⚡ Motorul de Feed (texte, citate, curiozități ~300 KB) se încarcă separat, după afișarea ecranului.
@@ -776,6 +777,8 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
             onOpen={onOpenLeaderboard}
             reduced={reduced}
           />
+
+          <PushCard />
 
           {surpriseTeaser && (
             <button type="button" style={s.surpriseCard} onClick={onOpenSurprises}>

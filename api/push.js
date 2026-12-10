@@ -20,60 +20,21 @@
 // ══════════════════════════════════════════════════════════════════
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
-import webpush from "web-push";
 import { createHash } from "crypto";
 import { getAdminDb } from "./_lib/firebaseAdmin.js";
+import { initPush, sendToUser } from "./_lib/pushSend.js";
+import { runPollReminders } from "./_lib/pollLogic.js";
 import { planReminders, LOCK_MIN, SOON_MAX_MIN } from "./_lib/pushLogic.js";
 
-const SITE = "https://liga-baietilor.vercel.app";
 const MAX_DEVICES = 5;
 
 function send(res, code, body) { res.status(code).setHeader("Cache-Control", "no-store"); res.json(body); }
 const subKey = (endpoint) => createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 24);
 const isActive = (u) => !!u && (!u.status || u.status === "active");
 
-async function getVapid(db) {
-  const ref = db.doc("serverConfig/webPush");
-  const snap = await ref.get();
-  if (snap.exists && snap.data().publicKey) return snap.data();
-  const fresh = webpush.generateVAPIDKeys();
-  return db.runTransaction(async (tx) => {
-    const s = await tx.get(ref);
-    if (s.exists && s.data().publicKey) return s.data();
-    tx.set(ref, { publicKey: fresh.publicKey, privateKey: fresh.privateKey, createdAt: FieldValue.serverTimestamp() });
-    return fresh;
-  });
-}
-
 async function callerUid(req) {
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   return (await getAuth().verifyIdToken(token)).uid;
-}
-
-// Trimite la toate telefoanele unui jucător; adresele expirate (404/410) se șterg.
-async function sendToUser(db, uid, subs, payload) {
-  let ok = 0;
-  const dead = [];
-  await Promise.all(Object.entries(subs || {}).map(async ([k, s]) => {
-    try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(payload), { TTL: 3 * 3600, urgency: "high" });
-      ok += 1;
-    } catch (e) {
-      if (e.statusCode === 404 || e.statusCode === 410) {
-        dead.push(k);
-        await db.doc("serverConfig/pushDebug").set({ at: Date.now(), action: "send-expired", uid, detail: `${e.statusCode} ${String(e.body || "").slice(0, 250)}` }).catch(() => {});
-      } else {
-        console.error("push:", uid, e.statusCode || e.message, e.body || "");
-        await db.doc("serverConfig/pushDebug").set({ at: Date.now(), action: "send", uid, detail: `${e.statusCode || ""} ${String(e.body || e.message || "").slice(0, 250)}` }).catch(() => {});
-      }
-    }
-  }));
-  if (dead.length) {
-    const upd = {};
-    dead.forEach((k) => { upd[`subs.${k}`] = FieldValue.delete(); });
-    await db.doc(`pushSubscriptions/${uid}`).update(upd).catch(() => {});
-  }
-  return ok;
 }
 
 async function runReminders(db) {
@@ -127,11 +88,14 @@ export default async function handler(req, res) {
   const action = String(req.query?.action || "");
 
   try {
-    const vapid = await getVapid(db);
-    webpush.setVapidDetails(SITE, vapid.publicKey, vapid.privateKey);
+    const vapid = await initPush(db);
 
     if (action === "key") return send(res, 200, { ok: true, publicKey: vapid.publicKey });
-    if (action === "remind") return send(res, 200, { ok: true, ...(await runReminders(db)) });
+    if (action === "remind") {
+      const r = await runReminders(db);
+      const poll = await runPollReminders(db).catch((e) => ({ error: String(e?.message || e) }));
+      return send(res, 200, { ok: true, ...r, poll });
+    }
 
     if (req.method !== "POST") return send(res, 405, { ok: false, error: "method" });
     let uid;

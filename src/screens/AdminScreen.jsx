@@ -140,6 +140,7 @@ import { getSeasonNumbers } from "../services/seasonNumbersService";
 import { s3AvatarId } from "../assets/avatars";
 import MysteryBoxExperience from "../components/MysteryBoxExperience";
 import PushAdminPanel from "../components/PushAdminPanel";
+import PollAdminPanel from "../components/PollAdminPanel";
 import { MYSTERY_BOX_VALUES } from "../services/surprisesService";
 
 // Ordonare operațională pentru secțiunea de Rezultate: meciurile FĂRĂ
@@ -1656,6 +1657,21 @@ export default function AdminScreen({ onBack }) {
     });
   }
 
+  // 🗳️ Votul etapei → aplicat cu aceleași unelte ca importul manual și salvarea Meciurilor Săptămânii.
+  async function applyPollResult({ fillText, featuredIds }) {
+    if (!selectedGameweekId) throw new Error("Alege etapa.");
+    let created = 0, warnings = [];
+    if (fillText) ({ created, warnings } = await bulkCreateMatches(selectedGameweekId, fillText));
+    await refreshMatches(selectedGameweekId);
+    if (featuredIds?.length) {
+      await setFeaturedMatches(selectedGameweekId, featuredIds);
+      await refreshGameweeks(selectedSeasonId);
+      setFeaturedIds(featuredIds);
+      if (currentGameweek?.status !== "completed") await recomputeAndPublish();
+    }
+    return { created, warnings };
+  }
+
   async function handleSaveFeatured() {
     setFeaturedSaving(true);
     setFeaturedMessage("");
@@ -2603,6 +2619,9 @@ export default function AdminScreen({ onBack }) {
             {/* ── Meciurile Săptămânii ──────────────────────────────── */}
             {tab === "featured" && (
               <>
+                <SectionCard title="🗳️ Votul etapei">
+                  <PollAdminPanel gameweek={currentGameweek} matches={matches} onApply={applyPollResult} />
+                </SectionCard>
                 {deleteMessage && <div style={s.message}>{deleteMessage}</div>}
 
                 {filteredMatches.length > 0 ? (

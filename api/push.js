@@ -92,6 +92,20 @@ export default async function handler(req, res) {
 
     if (action === "key") return send(res, 200, { ok: true, publicKey: vapid.publicKey });
     if (action === "remind") {
+      // Ceasul: notăm cine a sunat și când (se vede în Admin). Dacă a sunat
+      // cineva în ultimele 45 s, nu mai rulăm o dată (fără dubluri când sună
+      // două ceasuri deodată).
+      const ua = String(req.headers?.["user-agent"] || "");
+      const src = /cron-job\.org/i.test(ua) ? "cronjob" : /^curl\//i.test(ua) ? "github" : "app";
+      const now = Date.now();
+      const clockRef = db.doc("serverConfig/pushClock");
+      const go = await db.runTransaction(async (tx) => {
+        const c = (await tx.get(clockRef)).data() || {};
+        if (c.at && now - c.at < 45000) return false;
+        tx.set(clockRef, { at: now, source: src, ua: ua.slice(0, 100), by: { [src]: now } }, { merge: true });
+        return true;
+      });
+      if (!go) return send(res, 200, { ok: true, skipped: "too_soon" });
       const r = await runReminders(db);
       const poll = await runPollReminders(db).catch((e) => ({ error: String(e?.message || e) }));
       return send(res, 200, { ok: true, ...r, poll });
@@ -132,7 +146,8 @@ export default async function handler(req, res) {
       const players = usersSnap.docs.filter((d) => isActive(d.data())).map((d) => ({ uid: d.id, nickname: d.data().nickname || d.id, devices: devices[d.id] || 0 }))
         .sort((a, b) => (b.devices > 0) - (a.devices > 0) || a.nickname.localeCompare(b.nickname));
       const dbg = (await db.doc("serverConfig/pushDebug").get()).data() || null;
-      return send(res, 200, { ok: true, players, lastError: dbg });
+      const clock = (await db.doc("serverConfig/pushClock").get()).data() || null;
+      return send(res, 200, { ok: true, players, lastError: dbg, clock: clock && { at: clock.at, source: clock.source, by: clock.by || {} }, now: Date.now() });
     }
     return send(res, 400, { ok: false, error: "action" });
   } catch (e) {

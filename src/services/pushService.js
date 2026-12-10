@@ -102,5 +102,5 @@ export async function syncPushIfOn() {
 
 export async function getPushAdminStatus() {
   const r = await api("status");
-  return { players: r.players || [], lastError: r.lastError || null };
+  return { players: r.players || [], lastError: r.lastError || null, clock: r.clock || null, serverNow: r.now || Date.now() };
 }

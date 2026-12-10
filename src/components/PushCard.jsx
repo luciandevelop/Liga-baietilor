@@ -12,7 +12,9 @@ const ERR = {
   "ios-install": "Pe iPhone, pune întâi aplicația pe ecran: în Safari apasă Partajare → „Adaugă la ecranul principal”, apoi deschide-o de acolo.",
   unsupported: "Telefonul sau browserul ăsta nu suportă notificări.",
 };
-const errText = (e) => ERR[e?.message] || "N-a mers acum. Mai încearcă o dată peste puțin.";
+ERR.no_device = "Serverul nu are încă telefonul tău salvat. Apasă „Oprește”, apoi „Pornește” din nou.";
+ERR.not_delivered = "Serverul a încercat, dar telefonul n-a primit-o. Fă-mi o poză cu mesajul ăsta.";
+const errText = (e) => ERR[e?.message] || `N-a mers (${String(e?.message || "eroare").slice(0, 160)}). Fă-mi o poză cu mesajul ăsta.`;
 
 export default function PushCard() {
   const [state, setState] = useState(null);
@@ -67,7 +69,12 @@ export function PushSettingsRow() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
-  useEffect(() => { getPushState().then(setState); }, []);
+  useEffect(() => {
+    getPushState().then(async (st) => {
+      setState(st);
+      if (st === "on") { const err = await syncPushIfOn(); if (err) setMsg(errText(err)); }
+    });
+  }, []);
   if (!state) return null;
 
   async function run(fn, okMsg) {
@@ -86,7 +93,7 @@ export function PushSettingsRow() {
       {(state === "denied" || state === "ios-install" || state === "unsupported") && <div style={s.rowHelp}>{ERR[state]}</div>}
       <div style={s.rowActions}>
         {state === "off" && <button type="button" style={s.smallPrimary} disabled={busy} onClick={() => run(async () => { await enablePush(); await sendTestPush().catch(() => {}); }, "Gata! Ți-am trimis una de test.")}>Pornește</button>}
-        {state === "on" && <button type="button" style={s.small} disabled={busy} onClick={() => run(sendTestPush, "Trimisă — ar trebui să apară în câteva secunde.")}>Trimite un test</button>}
+        {state === "on" && <button type="button" style={s.small} disabled={busy} onClick={() => run(sendTestPush, "Trimisă ✅ — ar trebui să apară în câteva secunde.")}>Trimite un test</button>}
         {state === "on" && <button type="button" style={s.small} disabled={busy} onClick={() => run(disablePush, "Notificările sunt oprite.")}>Oprește</button>}
       </div>
       {msg && <div style={s.rowMsg}>{msg}</div>}

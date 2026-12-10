@@ -4,12 +4,13 @@ import { getPushAdminStatus } from "../services/pushService";
 // 🔔 Admin: cine are notificările pornite + rularea manuală a mementourilor (pentru test).
 export default function PushAdminPanel() {
   const [players, setPlayers] = useState(null);
+  const [lastError, setLastError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
   async function load() {
     setBusy(true); setMsg("");
-    try { setPlayers(await getPushAdminStatus()); } catch (e) { setMsg("Nu s-a putut citi: " + (e?.message || "eroare")); }
+    try { const r = await getPushAdminStatus(); setPlayers(r.players); setLastError(r.lastError); } catch (e) { setMsg("Nu s-a putut citi: " + (e?.message || "eroare")); }
     finally { setBusy(false); }
   }
   async function remindNow() {
@@ -37,6 +38,7 @@ export default function PushAdminPanel() {
         <div style={{ lineHeight: 1.5 }}>
           <div><b style={{ color: "#5EE89A" }}>Pornite ({on.length}):</b> {on.map((p) => `${p.nickname}${p.devices > 1 ? ` (${p.devices} telefoane)` : ""}`).join(", ") || "—"}</div>
           <div style={{ marginTop: 4 }}><b style={{ color: "#FF9B9B" }}>Încă nu ({off.length}):</b> {off.map((p) => p.nickname).join(", ") || "—"}</div>
+          {lastError && <div style={{ marginTop: 8, fontSize: 11.5, color: "#9099AC", wordBreak: "break-word" }}>Ultima eroare ({new Date(lastError.at).toLocaleString("ro-RO")}, {lastError.action}): {lastError.detail}</div>}
         </div>
       )}
     </div>

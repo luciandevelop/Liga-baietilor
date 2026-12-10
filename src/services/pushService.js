@@ -37,7 +37,7 @@ async function api(action, body) {
     body: JSON.stringify(body || {}),
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data.ok) throw new Error(data.error || `http_${r.status}`);
+  if (!r.ok || !data.ok) throw new Error(`${data.error || "http_" + r.status}${data.detail ? " — " + data.detail : ""}`);
   return data;
 }
 
@@ -78,24 +78,29 @@ export async function disablePush() {
 }
 
 export async function sendTestPush() {
-  return api("test");
+  const r = await api("test");
+  if (!r.devices) throw new Error("no_device");
+  if (!r.sent) throw new Error("not_delivered");
+  return r;
 }
 
 // La deschiderea aplicației: dacă notificările sunt pornite, reconfirmă adresa telefonului
-// la server cel mult o dată pe zi (telefonul o mai schimbă uneori).
+// la server (până reușește prima dată, apoi cel mult o dată pe zi). Întoarce eroarea, dacă e.
 export async function syncPushIfOn() {
   try {
-    if ((await getPushState()) !== "on") return;
+    if ((await getPushState()) !== "on") return null;
     const last = Number(localStorage.getItem(SYNC_KEY) || 0);
-    if (Date.now() - last < 24 * 3600 * 1000) return;
+    if (Date.now() - last < 24 * 3600 * 1000) return null;
     const reg = await registration();
     const sub = await reg.pushManager.getSubscription();
-    if (!sub) return;
+    if (!sub) return null;
     await api("subscribe", { subscription: sub.toJSON(), ua: navigator.userAgent.slice(0, 160) });
     localStorage.setItem(SYNC_KEY, String(Date.now()));
-  } catch { /* data viitoare */ }
+    return null;
+  } catch (e) { return e; }
 }
 
 export async function getPushAdminStatus() {
-  return (await api("status")).players || [];
+  const r = await api("status");
+  return { players: r.players || [], lastError: r.lastError || null };
 }

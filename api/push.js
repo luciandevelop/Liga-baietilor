@@ -59,8 +59,13 @@ async function sendToUser(db, uid, subs, payload) {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(payload), { TTL: 3 * 3600, urgency: "high" });
       ok += 1;
     } catch (e) {
-      if (e.statusCode === 404 || e.statusCode === 410) dead.push(k);
-      else console.error("push:", uid, e.statusCode || e.message);
+      if (e.statusCode === 404 || e.statusCode === 410) {
+        dead.push(k);
+        await db.doc("serverConfig/pushDebug").set({ at: Date.now(), action: "send-expired", uid, detail: `${e.statusCode} ${String(e.body || "").slice(0, 250)}` }).catch(() => {});
+      } else {
+        console.error("push:", uid, e.statusCode || e.message, e.body || "");
+        await db.doc("serverConfig/pushDebug").set({ at: Date.now(), action: "send", uid, detail: `${e.statusCode || ""} ${String(e.body || e.message || "").slice(0, 250)}` }).catch(() => {});
+      }
     }
   }));
   if (dead.length) {
@@ -153,7 +158,7 @@ export default async function handler(req, res) {
     if (action === "test") {
       const subs = (await ref.get()).data()?.subs || {};
       const n = await sendToUser(db, uid, subs, { title: "✅ Notificările merg!", body: "Îți dăm un semn doar când uiți un pronostic. Atât, promitem.", tag: "pl-test", url: "/", icon: "/icon-192.png" });
-      return send(res, 200, { ok: true, sent: n });
+      return send(res, 200, { ok: true, sent: n, devices: Object.keys(subs).length });
     }
     if (action === "status") {
       if (!(await db.doc(`admins/${uid}`).get()).exists) return send(res, 403, { ok: false, error: "admin_only" });
@@ -162,11 +167,14 @@ export default async function handler(req, res) {
       subsSnap.docs.forEach((d) => { devices[d.id] = Object.keys(d.data().subs || {}).length; });
       const players = usersSnap.docs.filter((d) => isActive(d.data())).map((d) => ({ uid: d.id, nickname: d.data().nickname || d.id, devices: devices[d.id] || 0 }))
         .sort((a, b) => (b.devices > 0) - (a.devices > 0) || a.nickname.localeCompare(b.nickname));
-      return send(res, 200, { ok: true, players });
+      const dbg = (await db.doc("serverConfig/pushDebug").get()).data() || null;
+      return send(res, 200, { ok: true, players, lastError: dbg });
     }
     return send(res, 400, { ok: false, error: "action" });
   } catch (e) {
     console.error("push handler:", e);
-    return send(res, 500, { ok: false, error: "server" });
+    const detail = String(e?.message || e).slice(0, 300);
+    await db.doc("serverConfig/pushDebug").set({ at: Date.now(), action, detail }).catch(() => {});
+    return send(res, 500, { ok: false, error: "server", detail });
   }
 }

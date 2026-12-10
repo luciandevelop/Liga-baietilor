@@ -116,6 +116,17 @@ export function getAvatarUrl(avatarId) {
   return `/avatars/${parsed.pack}/${encodeURIComponent(filename)}`;
 }
 
+// ⚡ Varianta MICĂ (240 px lățime, ~25 KB în loc de ~140 KB) a portretelor de sezon s4,
+// pentru cerculețele mici (clasament, feed, dueluri). Fișierele stau în public/avatars/s4/mini/
+// cu ACELAȘI nume ca originalele (subfolderul e ignorat de manifest). null = nu există variantă mică.
+export function getAvatarMiniUrl(avatarId) {
+  const parsed = parseAvatarId(avatarId);
+  if (!parsed || parsed.pack !== "s4") return null;
+  const filename = filesForPack("s4")[String(parsed.index)];
+  if (!filename || !/\.webp$/i.test(filename)) return null;
+  return `/avatars/s4/mini/${encodeURIComponent(filename)}`;
+}
+
 // Toate variantele unui pachet — pentru grila din "Alege avatarul".
 // Numărul de variante întoarse = numărul REAL de imagini din manifest
 // pentru acest pachet (oricât ar fi) — grila din ProfileScreen e deja

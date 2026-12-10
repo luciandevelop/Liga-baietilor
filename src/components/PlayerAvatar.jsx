@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getAvatarUrl, isS3Avatar, useS3AvatarsReady } from "../assets/avatars";
+import { getAvatarUrl, getAvatarMiniUrl, isS3Avatar, useS3AvatarsReady } from "../assets/avatars";
 import { color, font } from "../theme";
 
 // Sursă unică pentru avatarul unui jucător, oriunde apare în aplicație.
@@ -9,9 +9,13 @@ import { color, font } from "../theme";
 // personalizat.
 export default function PlayerAvatar({ avatarId, nickname, size = 32 }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [miniFailed, setMiniFailed] = useState(false);
   useS3AvatarsReady(); // re-randare când sosesc avatarele Sezonului 3 (încărcate separat)
   const initial = (nickname || "?").trim().charAt(0).toUpperCase();
-  const url = getAvatarUrl(avatarId);
+  // ⚡ Cerculețe mici (≤ 80 px): varianta mică a portretului de sezon, dacă există;
+  // dacă nu se încarcă, revine automat la imaginea mare (nu la inițială).
+  const miniUrl = size <= 80 && !miniFailed ? getAvatarMiniUrl(avatarId) : null;
+  const url = miniUrl || getAvatarUrl(avatarId);
   const showImg = Boolean(url) && !imgFailed;
 
   return (
@@ -38,7 +42,7 @@ export default function PlayerAvatar({ avatarId, nickname, size = 32 }) {
           src={url}
           alt={nickname || "avatar"}
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: isS3Avatar(avatarId) ? "50% 22%" : "50% 50%" }}
-          onError={() => setImgFailed(true)}
+          onError={() => (miniUrl ? setMiniFailed(true) : setImgFailed(true))}
           loading="lazy"
         />
       ) : (

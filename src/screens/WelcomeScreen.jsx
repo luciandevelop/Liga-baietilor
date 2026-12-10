@@ -5,6 +5,7 @@ import { subscribeToLiveSnapshot, isSnapshotStale, getOrRunFallback } from "../s
 import { markGwStorySeen, markSeasonStorySeen, storyKey } from "../services/storyService";
 import { slideUrl, seasonNumberFromList } from "../storyAssets";
 import StoryViewer from "../components/StoryViewer";
+import TargetCard from "../components/TargetCard";
 import { subscribeToGameweekMatches } from "../services/matchesStore";
 import { getUserPublicProfiles } from "../services/profilesService";
 // ⚡ Motorul de Feed (texte, citate, curiozități ~300 KB) se încarcă separat, după afișarea ecranului.
@@ -99,6 +100,7 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
   const [predictions, setPredictions] = useState({});
   const [ownJoker, setOwnJoker] = useState(null);
   const [ownRow, setOwnRow] = useState(null);
+  const [etapaPts, setEtapaPts] = useState({}); // 🎯 Ținta ta — punctele de etapă ale tuturor (deja încărcate aici)
   const [profiles, setProfiles] = useState({});
 
   const [feedTop, setFeedTop] = useState([]);
@@ -309,6 +311,7 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
     async function applyRows(rows) {
       const sorted = [...rows].sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
       setOwnRow(sorted.find((r) => r.uid === user.uid) || null);
+      setEtapaPts(Object.fromEntries(sorted.map((r) => [r.uid, r.totalPoints || 0])));
       const p = await getUserPublicProfiles(sorted.map((r) => r.uid));
       setProfiles((prev) => ({ ...prev, ...p }));
 
@@ -763,6 +766,16 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
               </div>
             </PressableCard>
           )}
+
+          <TargetCard
+            myUid={user.uid}
+            myGeneral={generalPointsLive}
+            etapaPoints={etapaPts}
+            gwCompleted={isCurrentGwCompleted}
+            profiles={profiles}
+            onOpen={onOpenLeaderboard}
+            reduced={reduced}
+          />
 
           {surpriseTeaser && (
             <button type="button" style={s.surpriseCard} onClick={onOpenSurprises}>

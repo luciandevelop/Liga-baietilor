@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { color, font, radius, shadow } from "../matchdayTheme";
+import { SEASON_THEME } from "../seasonTheme";
 import { PrinceFrogGuide, TreasureGuide, DiceGuide, SabotageGuide, GameFaq, SurprisesOverview, DICE_FAQ, SABOTAGE_FAQ, PRINCE_FAQ } from "../components/RulesGuides";
 import RedLightGuide from "../components/RedLightRules";
 
@@ -332,7 +333,7 @@ export default function RulesScreen({ onBack }) {
           ]} />
         </Section>
 
-        <Section icon="👑" title="Prinț sau Broscoi?">
+        <Section icon={SEASON_THEME === "s4" ? "🎅" : "👑"} title={SEASON_THEME === "s4" ? "Cuminte sau Obraznic?" : "Prinț sau Broscoi?"}>
           <PrinceFrogGuide />
           <MiniHeading>Detalii, pentru cine vrea să știe tot</MiniHeading>
           <P small>

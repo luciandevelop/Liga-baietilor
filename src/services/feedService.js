@@ -3,6 +3,7 @@ import {
   query, where, orderBy, limit as fbLimit, documentId,
 } from "firebase/firestore";
 import { db } from "../firebase";
+import { SEASON_THEME } from "../seasonTheme";
 import {
   detectRankChangeEvents, aggregateRankStory, buildMatchFinalEvent, buildJokerEvent,
   buildUpcomingMatchEvent, buildLiveMatchEvent, buildExternalLiveEvent, attachBanter, mergeFeedEvents, TYPE,
@@ -1068,7 +1069,10 @@ export async function processSurpriseResult(gameweekId, kind, type, config, labe
     if (!topB || !topB[pointsField]) return null;
     const profilesB = await getUserPublicProfiles([topB.uid]);
     const nameB = profilesB[topB.uid]?.nickname || topB.uid;
-    description = pick([
+    description = pick(SEASON_THEME === "s4" ? [
+      `🎁 ${nameB} a primit cele mai multe cadouri de la Moș la ${label}: ${topB[pointsField]}p.`,
+      `🎅 ${label}: ${nameB} și-a ales cel mai bine cuminții și obraznicii — ${topB[pointsField]}p.`,
+    ] : [
       `👑 ${nameB} e Prințul etapei la ${label}, cu ${topB[pointsField]}p.`,
       `👑 ${label}: ${nameB} și-a ales cel mai bine Prinții și Broscoii — ${topB[pointsField]}p.`,
     ], `surprise_result_${gameweekId}_${kind}`);

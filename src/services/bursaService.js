@@ -1,3 +1,4 @@
+import { SEASON_THEME } from "../seasonTheme";
 // ══════════════════════════════════════════════════════════════════
 // 👑🐸 PRINȚ SAU BROSCOI? (id intern „bursa-prietenilor”) — MOTOR DE CALCUL
 //
@@ -19,9 +20,12 @@
 // ══════════════════════════════════════════════════════════════════
 
 export const BURSA_TYPE_ID = "bursa-prietenilor"; // ID INTERN (stocat în Firestore) — NU se redenumește
-export const BURSA_PUBLIC_NAME = "PRINȚ SAU BROSCOI?"; // numele public
-export const BURSA_LABEL_PRINCE = "Prinț";
-export const BURSA_LABEL_FROG = "Broscoi";
+// 🎄 Sezonul 4: același joc, cu numele „CUMINTE SAU OBRAZNIC?” (mecanica neatinsă).
+// (seasonTheme citește doar o cheie din localStorage — fără Firebase, fără efecte.)
+const BURSA_XMAS = SEASON_THEME === "s4";
+export const BURSA_PUBLIC_NAME = BURSA_XMAS ? "CUMINTE SAU OBRAZNIC?" : "PRINȚ SAU BROSCOI?"; // numele public
+export const BURSA_LABEL_PRINCE = BURSA_XMAS ? "Cuminte" : "Prinț";
+export const BURSA_LABEL_FROG = BURSA_XMAS ? "Obraznic" : "Broscoi";
 
 // POARTĂ DE ACTIVARE. Cât timp e false, jocul apare în catalog ca „în curând” și NU poate fi ales de Admin
 // (deci nu poate fi dezvăluit jucătorilor). Se trece pe true DOAR după ce regulile Firestore pentru
@@ -166,8 +170,8 @@ export function validatePortfolio(portfolio, selfUid, eligibleUids) {
   const contra = Array.isArray(portfolio?.contra) ? portfolio.contra : [];
   const eligible = new Set(uniqueStrings(eligibleUids));
 
-  if (perf.length !== BURSA_PICKS_PER_CATEGORY) errors.push("Alege exact 2 Prinți.");
-  if (contra.length !== BURSA_PICKS_PER_CATEGORY) errors.push("Alege exact 2 Broscoi.");
+  if (perf.length !== BURSA_PICKS_PER_CATEGORY) errors.push(BURSA_XMAS ? "Alege exact 2 Cuminți." : "Alege exact 2 Prinți.");
+  if (contra.length !== BURSA_PICKS_PER_CATEGORY) errors.push(BURSA_XMAS ? "Alege exact 2 Obraznici." : "Alege exact 2 Broscoi.");
 
   const all = [...perf, ...contra];
   if (all.some((u) => typeof u !== "string" || !u)) errors.push("Selecție invalidă.");

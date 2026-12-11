@@ -9,6 +9,26 @@ import { loadBursaGame, loadBursaHistoryEntries, loadBursaPlayers, saveBursaPort
 import { auth } from "../firebase";
 import { subscribeToLiveSnapshot } from "../services/liveSnapshotStore";
 import { getBursaMockScenario, BURSA_MOCK_PLAYERS, BURSA_MOCK_ME } from "../bursaMockData";
+import { SEASON_THEME } from "../seasonTheme";
+import MosList from "../components/MosList";
+import MosPicker from "../components/MosPicker";
+import BursaXmasDuel from "../components/BursaXmasDuel";
+
+// 🎄 Sezonul 4: același joc, îmbrăcat „Cuminte sau Obraznic?” (Lista lui Moș Crăciun). Mecanica e NEATINSĂ.
+const XMAS = SEASON_THEME === "s4";
+const T = XMAS ? {
+  brand: "🎄 Lista lui Moș Crăciun", mine: "Lista ta", all: "Listele tuturor", none: "fără listă",
+  perfPlural: "CUMINȚI", perfHint: "crezi că fac multe puncte", contraPlural: "OBRAZNICI", contraHint: "crezi că fac puține puncte",
+  perf: "Cuminte", contra: "Obraznic", pickPerf: "un Cuminte", pickContra: "un Obraznic",
+  save: "Trimite lista la Moș Crăciun", savedToast: "Lista a plecat spre Polul Nord 🛷", savedTitle: "✓ Lista a ajuns la Moș Crăciun",
+  ofWho: (n) => `Lista lui ${n}`,
+} : {
+  brand: "Play League Stock Exchange", mine: "Portofoliul tău", all: "Toate portofoliile", none: "fără portofoliu",
+  perfPlural: "PRINȚI", perfHint: "crezi că performează", contraPlural: "BROSCOI", contraHint: "crezi că ratează",
+  perf: "Prinț", contra: "Broscoi", pickPerf: "un Prinț", pickContra: "un Broscoi",
+  save: "Salvează portofoliul", savedToast: "Portofoliu salvat", savedTitle: "✓ Portofoliu salvat",
+  ofWho: (n) => `Portofoliul lui ${n}`,
+};
 
 // ══════════════════════════════════════════════════════════════════
 // 📈📉 BURSA PRIETENILOR — PLAY LEAGUE STOCK EXCHANGE (ETAPA 1B)
@@ -27,27 +47,27 @@ import { getBursaMockScenario, BURSA_MOCK_PLAYERS, BURSA_MOCK_ME } from "../burs
 // ══════════════════════════════════════════════════════════════════
 
 const C = {
-  bg: "#06090F",
-  panel: "#0C1119",
-  panelHi: "#121A26",
-  line: "rgba(255,255,255,0.07)",
+  bg: XMAS ? "#0A1222" : "#06090F",
+  panel: XMAS ? "#101A2D" : "#0C1119",
+  panelHi: XMAS ? "#17233B" : "#121A26",
+  line: XMAS ? "rgba(232,199,102,0.16)" : "rgba(255,255,255,0.07)",
   text: "#EEF2F7",
   dim: "#8792A6",
   faint: "#4E586B",
   up: "#33E38A",
   upBg: "rgba(51,227,138,0.10)",
   upBorder: "rgba(51,227,138,0.45)",
-  down: "#FF4D61",
-  downBg: "rgba(255,77,97,0.10)",
-  downBorder: "rgba(255,77,97,0.45)",
+  down: XMAS ? "#FF6A4D" : "#FF4D61",
+  downBg: XMAS ? "rgba(255,106,77,0.10)" : "rgba(255,77,97,0.10)",
+  downBorder: XMAS ? "rgba(255,106,77,0.45)" : "rgba(255,77,97,0.45)",
   me: "#F2C94C",
   opp: "#8FC2FF",
 };
 
 // 👑 Prinț = alegi un coleg care va PERFORMA (verde) · 🐸 Broscoi = alegi un coleg care va RATA (roșu).
 const CAT = {
-  [BURSA_CATEGORY_PERF]: { label: "Prinț", icon: (z = 16, anim = false) => <PrinceIcon size={z} anim={anim} />, color: C.up, bg: C.upBg, border: C.upBorder },
-  [BURSA_CATEGORY_CONTRA]: { label: "Broscoi", icon: (z = 16, anim = false) => <FrogIcon size={z} anim={anim} />, color: C.down, bg: C.downBg, border: C.downBorder },
+  [BURSA_CATEGORY_PERF]: { label: T.perf, icon: (z = 16, anim = false) => (XMAS ? <GiftIcon size={z} anim={anim} /> : <PrinceIcon size={z} anim={anim} />), color: C.up, bg: C.upBg, border: C.upBorder },
+  [BURSA_CATEGORY_CONTRA]: { label: T.contra, icon: (z = 16, anim = false) => (XMAS ? <CoalIcon size={z} anim={anim} /> : <FrogIcon size={z} anim={anim} />), color: C.down, bg: C.downBg, border: C.downBorder },
 };
 
 const EMPTY = { perf: [null, null], contra: [null, null] };
@@ -216,7 +236,7 @@ function BursaPreview({ stateId }) {
 
       <header style={s.head}>
         <div>
-          <div style={s.brand}>Play League Stock Exchange</div>
+          <div style={s.brand}>{T.brand}</div>
           <h1 style={s.title}>{BURSA_PUBLIC_NAME}</h1>
         </div>
         <PhaseBadge phase={phase} step={step} />
@@ -226,15 +246,17 @@ function BursaPreview({ stateId }) {
       {!live && (
         <section style={s.block}>
           <div style={s.blockHead}>
-            <span style={s.blockTitle}>Portofoliul tău</span>
+            <span style={s.blockTitle}>{T.mine}</span>
             <span style={s.blockMeta}>{myPortfolio.perf.length + myPortfolio.contra.length}/4</span>
           </div>
-          {[BURSA_CATEGORY_PERF, BURSA_CATEGORY_CONTRA].map((cat) => (
+          {XMAS ? (
+            <MosList slots={slots} nameOf={nameOf} avatarOf={avatarOf} editable={editable} justFilled={justFilled} onOpen={(cat, idx) => setPicker({ cat, idx })} onClear={clearSlot} sealed={phase !== "open" && !(typeof editing !== "undefined" && editing)} />
+          ) : [BURSA_CATEGORY_PERF, BURSA_CATEGORY_CONTRA].map((cat) => (
             <div key={cat} style={{ marginBottom: 10 }}>
               <div style={{ ...s.catLabel, color: CAT[cat].color, display: "flex", alignItems: "center", gap: 6 }}>
                 {CAT[cat].icon(20)}
-                <span>{cat === BURSA_CATEGORY_PERF ? "PRINȚI" : "BROSCOI"}</span>
-                <span style={{ color: C.dim, fontWeight: 500 }}>· {cat === BURSA_CATEGORY_PERF ? "crezi că performează" : "crezi că ratează"}</span>
+                <span>{cat === BURSA_CATEGORY_PERF ? T.perfPlural : T.contraPlural}</span>
+                <span style={{ color: C.dim, fontWeight: 500 }}>· {cat === BURSA_CATEGORY_PERF ? T.perfHint : T.contraHint}</span>
               </div>
               <div style={s.slotRow}>
                 {[0, 1].map((idx) => (
@@ -252,14 +274,14 @@ function BursaPreview({ stateId }) {
           {phase === "open" && (
             <button
               type="button" style={{ ...s.cta, ...(myValid ? {} : s.ctaOff) }} disabled={!myValid}
-              onClick={() => { setPhase("saved"); setToast("Portofoliu salvat"); }}
+              onClick={() => { setPhase("saved"); setToast(T.savedToast); }}
             >
-              {myValid ? "Salvează portofoliul" : `Mai alege ${4 - myPortfolio.perf.length - myPortfolio.contra.length}`}
+              {myValid ? T.save : `Mai alege ${4 - myPortfolio.perf.length - myPortfolio.contra.length}`}
             </button>
           )}
           {phase === "saved" && (
             <div style={s.savedBox}>
-              <div style={s.savedTitle}>✓ Portofoliu salvat</div>
+              <div style={s.savedTitle}>{T.savedTitle}</div>
               <div style={s.savedText}>Alegerile tale rămân secrete până la închiderea înscrierilor. Le poți schimba până atunci.</div>
               <button type="button" style={s.ghostBtn} onClick={() => setPhase("open")}>Modifică</button>
             </div>
@@ -270,6 +292,9 @@ function BursaPreview({ stateId }) {
       {/* ── DUELUL ── */}
       {live && (
         <>
+          {XMAS ? (
+            <BursaXmasDuel me={me} oppUid={oppUid} nameOf={nameOf} avatarOf={avatarOf} mine={mine} opp={opp} series={series} totalSteps={scen.history.length} cap={BURSA_BASE_CAP} final={phase === "final"} reversalKey={reversalKey} isBye={!!mine?.isBye} />
+          ) : (<>
           <DuelHero
             me={me} oppUid={oppUid} mine={mine} opp={opp} isBye={!!mine?.isBye}
             final={phase === "final"}
@@ -286,9 +311,10 @@ function BursaPreview({ stateId }) {
               <span style={{ color: C.faint }}>- - plafon {BURSA_BASE_CAP}</span>
             </div>
           </section>
+          </>)}
 
-          <PortfolioTable title="Portofoliul tău" who={me} data={mine} tone={C.me} />
-          {oppUid && <PortfolioTable title={`Portofoliul lui ${nameOf(oppUid)}`} who={oppUid} data={opp} tone={C.opp} />}
+          <PortfolioTable title={T.mine} who={me} data={mine} tone={C.me} />
+          {oppUid && <PortfolioTable title={T.ofWho(nameOf(oppUid))} who={oppUid} data={opp} tone={C.opp} />}
         </>
       )}
 
@@ -296,7 +322,7 @@ function BursaPreview({ stateId }) {
       {revealed && (
         <section style={s.block}>
           <button type="button" style={s.toggleRow} onClick={() => setShowAll((v) => !v)}>
-            <span style={s.blockTitle}>Toate portofoliile</span>
+            <span style={s.blockTitle}>{T.all}</span>
             <span style={s.blockMeta}>{showAll ? "ascunde" : "arată"}</span>
           </button>
           {showAll && (
@@ -317,7 +343,7 @@ function BursaPreview({ stateId }) {
               Închide înscrierile și dezvăluie
             </button>
           )}
-          {phase === "open" && <span style={s.simHint}>Completează și salvează portofoliul pentru pasul următor.</span>}
+          {phase === "open" && <span style={s.simHint}>{XMAS ? "Completează și trimite lista pentru pasul următor." : "Completează și salvează portofoliul pentru pasul următor."}</span>}
           {phase === "revealed" && (
             <button type="button" style={s.simBtn} onClick={() => { setPhase("live"); setStep(0); }}>
               Pornește etapa
@@ -352,7 +378,7 @@ function BursaPreview({ stateId }) {
         />
       )}
 
-      {reversalKey > 0 && (
+      {reversalKey > 0 && !XMAS && (
         <div key={reversalKey} className="bx-rev" style={s.revWrap} aria-live="assertive">
           <div style={s.revCard}>
             <div style={s.revKicker}>Liderul s-a schimbat</div>
@@ -434,7 +460,7 @@ function SlotCard({ cat, uid, editable, pop, onOpen, onClear }) {
           <AvatarWithBadge uid={uid} size={52} cat={cat} anim={pop} />
         </span>
         <span style={s.slotName}>{nameOf(uid)}</span>
-        <span style={{ ...s.slotCat, color: k.color, display: "inline-flex", alignItems: "center", gap: 4 }}>{cat === BURSA_CATEGORY_PERF ? "Prinț" : "Broscoi"}</span>
+        <span style={{ ...s.slotCat, color: k.color, display: "inline-flex", alignItems: "center", gap: 4 }}>{cat === BURSA_CATEGORY_PERF ? T.perf : T.contra}</span>
       </button>
       {editable && (
         <button type="button" style={s.slotX} onClick={onClear} aria-label={`Scoate ${nameOf(uid)}`}>×</button>
@@ -449,11 +475,13 @@ function PickerSheet({ cat, me, eligibleUids, slots, current, onPick, onClose })
   const taken = new Set([...slots.perf, ...slots.contra].filter((u) => u && u !== current));
   // Doar ELIGIBILII (activi), fără mine. Dezactivații nu apar deloc.
   const list = eligibleUids.filter((u) => u !== me).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "ro"));
+  // 🎄 Sezonul 4: colegii se roagă / se sperie / reacționează (doar spectacol, alegerea e aceeași)
+  if (XMAS) return <MosPicker perf={cat === BURSA_CATEGORY_PERF} list={list} taken={taken} current={current} nameOf={nameOf} avatarOf={avatarOf} onPick={onPick} onClose={onClose} />;
   return (
     <div style={s.sheetBack} onClick={onClose}>
       <div className="bx-sheet" style={s.sheet} onClick={(e) => e.stopPropagation()}>
         <div style={s.sheetGrip} />
-        <div style={{ ...s.sheetTitle, color: k.color, display: "flex", alignItems: "center", gap: 8 }}>{k.icon(22)} Alege {cat === BURSA_CATEGORY_PERF ? "un Prinț" : "un Broscoi"}</div>
+        <div style={{ ...s.sheetTitle, color: k.color, display: "flex", alignItems: "center", gap: 8 }}>{k.icon(22)} Alege {cat === BURSA_CATEGORY_PERF ? T.pickPerf : T.pickContra}</div>
         <div style={s.sheetSub}>{list.length} colegi activi. Un coleg poate fi ales o singură dată.</div>
         <div style={s.grid}>
           {list.map((uid) => {
@@ -720,7 +748,7 @@ function DuelsTable({ pairings, byePlayer, results, me }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "5px 0", fontWeight: u === me ? 800 : 600, color: win ? "#2FBF9A" : undefined }}>
         <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{win ? "🏆 " : ""}{nameOf(u)}</span>
         <span style={{ whiteSpace: "nowrap", fontSize: 12.5 }}>
-          {r.participated ? <>{r.raw} · {r.base} · +{r.duelBonus} = <b style={{ fontSize: 15 }}>{r.total}</b></> : <span style={{ opacity: 0.6 }}>fără portofoliu · 0</span>}
+          {r.participated ? <>{r.raw} · {r.base} · +{r.duelBonus} = <b style={{ fontSize: 15 }}>{r.total}</b></> : <span style={{ opacity: 0.6 }}>{T.none} · 0</span>}
         </span>
       </div>
     );
@@ -770,6 +798,44 @@ function FrogIcon({ size = 16, anim = false }) {
   );
 }
 
+// 🎄 Sezonul 4: 🎁 cadou (Cuminte), căciulă de Moș pe avatar (Cuminte) și 🌿 nuielușă (Obraznic).
+function GiftIcon({ size = 16, anim = false }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={anim ? "bx-crown" : ""} style={{ flexShrink: 0, overflow: "visible" }}>
+      <defs>
+        <linearGradient id="bxGiftBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E8323F" /><stop offset="1" stopColor="#9E1220" /></linearGradient>
+        <linearGradient id="bxGiftGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFE9A3" /><stop offset="1" stopColor="#D9A22B" /></linearGradient>
+      </defs>
+      <rect x="9" y="27" width="46" height="31" rx="4" fill="url(#bxGiftBox)" stroke="#6E0B14" strokeWidth="2.5" />
+      <rect x="6" y="19" width="52" height="11" rx="3.5" fill="#D0202E" stroke="#6E0B14" strokeWidth="2.5" />
+      <rect x="28" y="19" width="8" height="39" fill="url(#bxGiftGold)" />
+      <path d="M32 19 C22 6, 11 12, 20 19 Z" fill="url(#bxGiftGold)" stroke="#A8780F" strokeWidth="2" />
+      <path d="M32 19 C42 6, 53 12, 44 19 Z" fill="url(#bxGiftGold)" stroke="#A8780F" strokeWidth="2" />
+      <circle cx="32" cy="19" r="4" fill="#FFE9A3" stroke="#A8780F" strokeWidth="2" />
+      <circle cx="16" cy="38" r="1.6" fill="#FFE9A3" opacity="0.8" /><circle cx="47" cy="46" r="1.6" fill="#FFE9A3" opacity="0.8" />
+    </svg>
+  );
+}
+function SantaHatIcon({ size = 16, anim = false }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className={anim ? "bx-crown" : ""} style={{ flexShrink: 0, overflow: "visible" }}>
+      <path d="M10 46 C14 22, 30 8, 46 12 C54 14, 58 22, 56 30 C52 24, 46 22, 42 24 C46 30, 50 38, 52 46 Z" fill="#D21F2E" stroke="#7A0E18" strokeWidth="2.5" strokeLinejoin="round" />
+      <rect x="6" y="43" width="50" height="11" rx="5.5" fill="#F4F1EA" stroke="#C9C2B4" strokeWidth="2" />
+      <circle cx="56" cy="31" r="6" fill="#F4F1EA" stroke="#C9C2B4" strokeWidth="2" />
+    </svg>
+  );
+}
+function CoalIcon({ size = 16, anim = false }) {
+  // 🌿 nuielușa (la noi, copiii obraznici primesc nuia, nu cărbuni)
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={anim ? "bx-frog" : ""} style={{ flexShrink: 0, overflow: "visible" }}>
+      {[-14, -7, 0, 7, 14].map((a, i) => <path key={i} d={`M20 38 L${20 + a * 0.9} 3`} stroke={i % 2 ? "#8a5a2c" : "#5c3415"} strokeWidth="2.4" strokeLinecap="round" />)}
+      <path d="M12 9 l-4 -3 M27 7 l4 -3 M16 16 l-4 -1" stroke="#5c3415" strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="14" y="24" width="12" height="5" rx="2" fill="#d0202e" /><path d="M20 29 l-5 7 M20 29 l5 7" stroke="#d0202e" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // Avatarul REAL al jucătorului + coroană (Prinț) sau broscoi (Broscoi).
 function AvatarWithBadge({ uid, size, cat, anim }) {
   const { nameOf, avatarOf } = usePlayers();
@@ -778,12 +844,12 @@ function AvatarWithBadge({ uid, size, cat, anim }) {
     <span style={{ position: "relative", display: "inline-flex" }}>
       <PlayerAvatar avatarId={avatarOf(uid)} nickname={nameOf(uid)} size={size} />
       {cat === BURSA_CATEGORY_PERF ? (
-        <span style={{ position: "absolute", top: -badge * 0.7, left: "50%", marginLeft: -badge / 2, transform: "rotate(-10deg)", pointerEvents: "none" }}>
-          <PrinceIcon size={badge} anim={anim} />
+        <span style={{ position: "absolute", top: -badge * (XMAS ? 0.62 : 0.7), left: "50%", marginLeft: -badge / 2, transform: XMAS ? "rotate(-14deg)" : "rotate(-10deg)", pointerEvents: "none" }}>
+          {XMAS ? <SantaHatIcon size={badge} anim={anim} /> : <PrinceIcon size={badge} anim={anim} />}
         </span>
       ) : (
         <span style={{ position: "absolute", right: -badge * 0.4, bottom: -badge * 0.32, pointerEvents: "none" }}>
-          <FrogIcon size={badge} anim />
+          {XMAS ? <CoalIcon size={badge} anim /> : <FrogIcon size={badge} anim />}
         </span>
       )}
     </span>
@@ -931,7 +997,7 @@ function BursaLive({ gameweekId, uid }) {
       setEditing(false);
       setGame((g) => ({ ...g, myPortfolio: normalizePortfolio(saved), picksByUid: { ...g.picksByUid, [uid]: normalizePortfolio(saved) } }));
       setError("");
-      setToast("Portofoliu salvat");
+      setToast(T.savedToast);
     } catch (e) {
       console.error("Prinț sau Broscoi?: eroare la salvare:", e);
       setError(e?.code === "permission-denied" ? "Înscrierile s-au închis sau nu ai permisiunea să salvezi." : (e?.message || "Nu s-a putut salva."));
@@ -961,7 +1027,7 @@ function BursaLive({ gameweekId, uid }) {
 
         <header style={s.head}>
           <div>
-            <div style={s.brand}>Play League Stock Exchange</div>
+            <div style={s.brand}>{T.brand}</div>
             <h1 style={s.title}>{BURSA_PUBLIC_NAME}</h1>
           </div>
           <PhaseBadge phase={phase} step={step} />
@@ -973,15 +1039,17 @@ function BursaLive({ gameweekId, uid }) {
         {!live && amIn && (
           <section style={s.block}>
             <div style={s.blockHead}>
-              <span style={s.blockTitle}>Portofoliul tău</span>
+              <span style={s.blockTitle}>{T.mine}</span>
               <span style={s.blockMeta}>{myPortfolio.perf.length + myPortfolio.contra.length}/4</span>
             </div>
-            {[BURSA_CATEGORY_PERF, BURSA_CATEGORY_CONTRA].map((cat) => (
+            {XMAS ? (
+            <MosList slots={slots} nameOf={nameOf} avatarOf={avatarOf} editable={editable} justFilled={justFilled} onOpen={(cat, idx) => setPicker({ cat, idx })} onClear={clearSlot} sealed={phase !== "open" && !(typeof editing !== "undefined" && editing)} />
+          ) : [BURSA_CATEGORY_PERF, BURSA_CATEGORY_CONTRA].map((cat) => (
               <div key={cat} style={{ marginBottom: 10 }}>
                 <div style={{ ...s.catLabel, color: CAT[cat].color, display: "flex", alignItems: "center", gap: 6 }}>
                   {CAT[cat].icon(20)}
-                  <span>{cat === BURSA_CATEGORY_PERF ? "PRINȚI" : "BROSCOI"}</span>
-                  <span style={{ color: C.dim, fontWeight: 500 }}>· {cat === BURSA_CATEGORY_PERF ? "crezi că performează" : "crezi că ratează"}</span>
+                  <span>{cat === BURSA_CATEGORY_PERF ? T.perfPlural : T.contraPlural}</span>
+                  <span style={{ color: C.dim, fontWeight: 500 }}>· {cat === BURSA_CATEGORY_PERF ? T.perfHint : T.contraHint}</span>
                 </div>
                 <div style={s.slotRow}>
                   {[0, 1].map((idx) => (
@@ -997,12 +1065,12 @@ function BursaLive({ gameweekId, uid }) {
             ))}
             {phase === "open" && (
               <button type="button" style={{ ...s.cta, ...((myValid && !saving) ? {} : s.ctaOff) }} disabled={!myValid || saving} onClick={save}>
-                {saving ? "Se salvează…" : myValid ? "Salvează portofoliul" : `Mai alege ${4 - myPortfolio.perf.length - myPortfolio.contra.length}`}
+                {saving ? "Se salvează…" : myValid ? T.save : `Mai alege ${4 - myPortfolio.perf.length - myPortfolio.contra.length}`}
               </button>
             )}
             {phase === "saved" && (
               <div style={s.savedBox}>
-                <div style={s.savedTitle}>✓ Portofoliu salvat</div>
+                <div style={s.savedTitle}>{T.savedTitle}</div>
                 <div style={s.savedText}>Alegerile tale rămân secrete până la închiderea înscrierilor. Le poți schimba până atunci.</div>
                 <button type="button" style={s.ghostBtn} onClick={() => setEditing(true)}>Modific</button>
               </div>
@@ -1015,6 +1083,9 @@ function BursaLive({ gameweekId, uid }) {
         )}
         {live && amIn && (
           <>
+            {XMAS ? (
+              <BursaXmasDuel me={uid} oppUid={oppUid} nameOf={nameOf} avatarOf={avatarOf} mine={mine} opp={opp} series={series} totalSteps={Math.max(series.length, 2)} cap={BURSA_BASE_CAP} final={phase === "final"} reversalKey={reversalKey} isBye={!!mine?.isBye} />
+            ) : (<>
             <DuelHero me={uid} oppUid={oppUid} mine={mine} opp={opp} isBye={!!mine?.isBye} final={phase === "final"} />
             <section style={s.block}>
               <div style={s.blockHead}>
@@ -1028,15 +1099,16 @@ function BursaLive({ gameweekId, uid }) {
                 <span style={{ color: C.faint }}>- - plafon {BURSA_BASE_CAP}</span>
               </div>
             </section>
-            <PortfolioTable title="Portofoliul tău" who={uid} data={mine} tone={C.me} />
-            {oppUid && <PortfolioTable title={`Portofoliul lui ${nameOf(oppUid)}`} who={oppUid} data={opp} tone={C.opp} />}
+            </>)}
+            <PortfolioTable title={T.mine} who={uid} data={mine} tone={C.me} />
+            {oppUid && <PortfolioTable title={T.ofWho(nameOf(oppUid))} who={oppUid} data={opp} tone={C.opp} />}
           </>
         )}
 
         {live && (
           <section style={s.block}>
             <button type="button" style={s.toggleRow} onClick={() => setShowAll((v) => !v)}>
-              <span style={s.blockTitle}>Toate portofoliile</span>
+              <span style={s.blockTitle}>{T.all}</span>
               <span style={s.blockMeta}>{showAll ? "ascunde" : "arată"}</span>
             </button>
             {showAll && (
@@ -1059,7 +1131,7 @@ function BursaLive({ gameweekId, uid }) {
           />
         )}
 
-        {reversalKey > 0 && (
+        {reversalKey > 0 && !XMAS && (
           <div key={reversalKey} className="bx-rev" style={s.revWrap} aria-live="assertive">
             <div style={s.revCard}>
               <div style={s.revKicker}>Liderul s-a schimbat</div>
@@ -1116,7 +1188,7 @@ const CSS = `
 `;
 
 const s = {
-  page: { background: C.bg, color: C.text, fontFamily: font.body, borderRadius: 18, padding: "0 12px 18px", position: "relative", overflow: "hidden", minHeight: 400 },
+  page: { background: XMAS ? "radial-gradient(120% 50% at 0% 0%, rgba(225,29,52,0.20), transparent 60%), radial-gradient(110% 45% at 100% 0%, rgba(74,222,128,0.10), transparent 55%), linear-gradient(180deg, #121a30 0%, #0A1222 40%)" : C.bg, border: XMAS ? "1px solid rgba(232,199,102,0.22)" : undefined, color: C.text, fontFamily: font.body, borderRadius: 18, padding: "0 12px 18px", position: "relative", overflow: "hidden", minHeight: 400 },
   note: { color: C.dim, fontSize: 13, lineHeight: 1.45, margin: "6px 0" },
 
   tickerWrap: { margin: "0 -12px 12px", borderBottom: `1px solid ${C.line}`, background: "#04060A", overflow: "hidden", whiteSpace: "nowrap" },

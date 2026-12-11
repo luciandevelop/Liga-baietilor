@@ -1,4 +1,6 @@
 import { color, font, radius } from "../matchdayTheme";
+import { SEASON_THEME } from "../seasonTheme";
+const XMAS = SEASON_THEME === "s4"; // 🎄 Sezonul 4: Prinț sau Broscoi se numește „Cuminte sau Obraznic?”
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 // GHIDURI VIZUALE pentru Regulament — doar desene și text, fără date din Firestore, fără logică de joc.
@@ -78,7 +80,7 @@ export function PrinceFrogGuide() {
       <StepHead n="1">Alegi 4 colegi</StepHead>
       <div style={g.twoCol}>
         <div style={{ ...g.pickCard, borderColor: "rgba(51,227,138,0.35)", background: "rgba(51,227,138,0.06)" }}>
-          <div style={{ ...g.pickTitle, color: UP }}>2 PRINȚI</div>
+          <div style={{ ...g.pickTitle, color: UP }}>{XMAS ? "2 CUMINȚI" : "2 PRINȚI"}</div>
           <div style={g.pickMates}>
             <Mate label="Coleg A" kind="prince" />
             <Mate label="Coleg B" kind="prince" />
@@ -86,7 +88,7 @@ export function PrinceFrogGuide() {
           <div style={g.pickText}>Crezi că vor face <b>MULTE</b> puncte</div>
         </div>
         <div style={{ ...g.pickCard, borderColor: "rgba(255,90,106,0.35)", background: "rgba(255,90,106,0.06)" }}>
-          <div style={{ ...g.pickTitle, color: DOWN }}>2 BROSCOI</div>
+          <div style={{ ...g.pickTitle, color: DOWN }}>{XMAS ? "2 OBRAZNICI" : "2 BROSCOI"}</div>
           <div style={g.pickMates}>
             <Mate label="Coleg C" kind="frog" />
             <Mate label="Coleg D" kind="frog" />
@@ -109,7 +111,7 @@ export function PrinceFrogGuide() {
         <LadderRow icon={<Frog size={20} />} where="Ultimul loc" pts="+75" tone={DOWN} strong />
       </div>
       <div style={g.note}>
-        <b>Prinții</b> primesc puncte dacă sunt SUS. <b>Broscoii</b> primesc puncte dacă sunt JOS. Fiecare alegere primește o singură recompensă.
+        <b>{XMAS ? "Cuminții" : "Prinții"}</b> primesc puncte dacă sunt SUS. <b>{XMAS ? "Obraznicii" : "Broscoii"}</b> primesc puncte dacă sunt JOS. Fiecare alegere primește o singură recompensă.
         Dacă mai mulți au același punctaj, stau pe același loc și primesc la fel.
       </div>
 
@@ -310,7 +312,7 @@ export function SurprisesOverview() {
     ["🗡️", "Sabotaj", "alegi un coleg și încerci să-i furi puncte", "±200"],
     ["🎟️", "Bet Builder", "5 selecții pe un meci + duel", "200"],
     ["📈", "Mai Mare / Mai Mic", "6 runde în duel pe praguri", "200"],
-    ["👑", "Prinț sau Broscoi?", "ghicești cine face multe și cine face puține puncte", "200"],
+    XMAS ? ["🎅", "Cuminte sau Obraznic?", "pui pe lista lui Moș 2 cuminți (fac multe puncte) și 2 obraznici (fac puține)", "200"] : ["👑", "Prinț sau Broscoi?", "ghicești cine face multe și cine face puține puncte", "200"],
     ["🐷", "Pușculița", "4 runde eliminatorii pe meciurile etapei + vot CONTINUĂ / STOP", "200"],
     ["🚦", "Lumină roșie, lumină verde", "AVANSEZI sau STAI la fiecare meci; 3 greșeli și ești eliminat", "200"],
     ["🎁", "Cadoul Otrăvit", "îi trimiți adversarului 4 meciuri-cadou, el aruncă unul înapoi; câștigă cine ia mai multe puncte pe cele 3 păstrate", "200"],

@@ -538,6 +538,24 @@ export default function RulesScreen({ onBack }) {
           ]} />
         </Section>
 
+        <Section icon="❄️" title="Bătaia cu bulgări (Surpriză Mică)" sub="🎄 Surpriza mică de decembrie">
+          <P><b>Te ascunzi, arunci, ghicești. Totul în secret.</b></P>
+          <P>Ești tras la sorți cu un adversar. Sunt <b>3 runde</b>. În fiecare rundă alegi întâi de <b>3 ori unde te ascunzi</b>, apoi arunci <b>3 bulgări</b> acolo unde crezi că se ascunde el. Adversarul face la fel. Nu vezi alegerile lui până nu trimiteți amândoi.</P>
+          <MiniHeading>Cum se lovește</MiniHeading>
+          <P small>Bulgărele tău nr. 1 merge la a 1-a ascunzătoare a lui, nr. 2 la a 2-a, nr. 3 la a 3-a. Dacă ai ghicit locul, e <b>LOVIT</b>. Dacă nu, e <b>RATAT</b>. La fel și el cu tine.</P>
+          <MiniHeading>Rundele și punctele</MiniHeading>
+          <Table rows={[["Runda 1 · 4 ascunzători (brad, om de zăpadă, sanie, căsuța)", "20p"], ["Runda 2 · 3 ascunzători (fără căsuță)", "30p"], ["Finala · 3 ascunzători (fără căsuță)", "50p"]]} />
+          <Table rows={[["Cine lovește de mai multe ori în rundă", "ia toată runda"], ["Egal (ex. 1–1 sau 0–0)", "runda se împarte: 10–10 / 15–15 / 25–25"]]} />
+          <P small>Maximum 100p. Cele 100 de puncte se împart mereu între voi doi. Dacă adversarul nu trimite la timp, iei 50p, iar el 0p. Dacă nu trimite niciunul: 0p amândoi. Fără adversar (număr impar de jucători): 50p fix.</P>
+          <MiniHeading>Bătaia</MiniHeading>
+          <P small>După ce ați trimis amândoi, apeși „▶ Pornește bătaia” și vezi toată bătaia pe muzică, rundă cu rundă, cu tabela după fiecare rundă. Bătăile celorlalți le poți vedea din listă, după ce ai trimis și tu. Punctele devin oficiale la rezolvarea surprizei.</P>
+          <GameFaq items={[
+            ["Văd unde se ascunde adversarul înainte să aleg?", "Nu. Alegerile lui se pot citi doar după ce ați trimis amândoi, iar asta e verificat pe server, nu doar în ecran."],
+            ["Pot schimba după ce am trimis?", "Nu. Alegerile sunt definitive."],
+            ["Contează viteza sau internetul?", "Nu. Doar ghicitul și blufful."],
+          ]} />
+        </Section>
+
         <Section icon="🏴‍☠️" title="Comoara Blestemată (Surpriză Mică)" sub="🎄 Varianta de decembrie: 🛷 Cursa Săniilor">
           <div style={s.xmasBox}>
             <div style={s.xmasTitle}>🛷 În decembrie se numește „Cursa Săniilor”</div>

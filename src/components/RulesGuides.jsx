@@ -321,6 +321,7 @@ export function SurprisesOverview() {
     ["🎰", "Ruletă", "o învârtire (sau două)", "100"],
     ["🎁", "Mystery Box", "alegi o cutie din 40", "100"],
     ["🥅", "Penalty", "duel de șuturi și parări", "100"],
+    ["❄️", "Bătaia cu bulgări", "3 runde: te ascunzi de 3 ori și arunci 3 bulgări", "100"],
     ["🏴‍☠️", "Comoara Blestemată", "aventură pe 7 ape · în decembrie: 🛷 Cursa Săniilor", "100"],
     ["🌉", "Podul Prieteniei", "9 trepte de sticlă, în pereche", "100"],
     ["🚪", "Ascunselea", "duel în 5 ture: te ascunzi după 3 uși și cauți de 3 ori", "100"],

@@ -13,7 +13,9 @@ function PollCardInner() {
     let alive = true;
     getCurrentPoll().then((d) => { if (alive) setData(d); }).catch((e) => console.error("Vot:", e));
     const t = setInterval(() => setNow(Date.now()), 30000);
-    return () => { alive = false; clearInterval(t); };
+    const onVoted = () => getCurrentPoll().then((d) => { if (alive) setData(d); }).catch(() => {});
+    window.addEventListener("poll:voted", onVoted);
+    return () => { alive = false; clearInterval(t); window.removeEventListener("poll:voted", onVoted); };
   }, []);
 
   const poll = data?.poll;
@@ -40,7 +42,7 @@ function PollCardInner() {
   );
 }
 
-function PollSheet({ data, onClose, onVoted }) {
+function PollSheet({ data, onClose, onVoted, forced = false, onSkip = null }) {
   const { poll } = data;
   const [fill, setFill] = useState([]);
   const [motw, setMotw] = useState([]);
@@ -59,7 +61,7 @@ function PollSheet({ data, onClose, onVoted }) {
   };
   async function send() {
     setBusy(true); setErr("");
-    try { onVoted(await submitVote(poll.gameweekId, fill, motw)); setConfirm(false); }
+    try { onVoted(await submitVote(poll.gameweekId, fill, motw)); setConfirm(false); window.dispatchEvent(new Event("poll:voted")); }
     catch (e) { setErr(POLL_ERRORS[e.message] || `N-a mers (${e.message}).`); setConfirm(false); }
     finally { setBusy(false); }
   }
@@ -101,9 +103,11 @@ function PollSheet({ data, onClose, onVoted }) {
             <div style={s.sheetTitle}>{poll.title}</div>
             <div style={s.sheetSub}>{isOpen ? `Se închide în ${fmtLeft(poll.closesAt - now)}` : "Votul s-a închis"}{showResults && results ? ` · ${results.voters} ${results.voters === 1 ? "vot" : "voturi"}` : ""}</div>
           </div>
-          <button type="button" style={s.close} onClick={onClose} aria-label="Închide">✕</button>
+          {!(forced && !showResults) && <button type="button" style={s.close} onClick={onClose} aria-label="Închide">✕</button>}
         </div>
 
+        {forced && !showResults && <div style={s.gateNote}>🔒 Întâi votezi, apoi intri în aplicație. Durează un minut.</div>}
+        {forced && !showResults && onSkip && <button type="button" style={s.skip} onClick={onSkip}>Admin: votez mai târziu →</button>}
         {!showResults && <div style={s.note}>Votul e <b>final</b>: după ce îl trimiți nu se mai poate schimba. Rezultatele le vezi imediat după.</div>}
 
         {poll.fill.slots > 0 && (
@@ -143,6 +147,7 @@ function PollSheet({ data, onClose, onVoted }) {
         )}
 
         {showResults && <div style={s.note}>Lu aplică rezultatul în etapă după ce se închide votul. La egalitate decide el.</div>}
+        {forced && showResults && <button type="button" style={{ ...s.primary, width: "100%", marginTop: 14 }} onClick={onClose}>Intră în aplicație →</button>}
         {err && <div style={s.err}>{err}</div>}
 
         {!showResults && (
@@ -174,6 +179,37 @@ class Guard extends Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 export default function PollCard() { return <Guard><PollCardInner /></Guard>; }
+
+// 🔒 Votul OBLIGATORIU: cât timp votul etapei e deschis și jucătorul activ n-a votat, fereastra
+// acoperă aplicația (orice ecran) și nu se poate închide până nu votează. După vot vede rezultatele
+// și intră. Vizitatorii nu o văd (serverul spune cine poate vota). Adminul o poate amâna, ca să poată
+// repara/șterge votul din Admin. Dacă serverul nu răspunde, NU blochează pe nimeni.
+function PollGateInner({ enabled, isAdmin }) {
+  const [data, setData] = useState(null);
+  const [skipped, setSkipped] = useState(false);
+  const [done, setDone] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    const load = () => getCurrentPoll().then((d) => { if (alive) setData(d); }).catch(() => {});
+    load();
+    const onShow = () => { if (document.visibilityState === "visible") { setNow(Date.now()); load(); } };
+    document.addEventListener("visibilitychange", onShow);
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => { alive = false; document.removeEventListener("visibilitychange", onShow); clearInterval(t); };
+  }, [enabled]);
+  const poll = data?.poll;
+  const mustVote = !!poll && poll.status === "open" && now < poll.closesAt && data.canVote && !data.myVote;
+  if (!enabled || skipped || done || !poll) return null;
+  if (!mustVote && !data.myVote) return null;
+  if (!mustVote && data.myVote && !data.justVoted) return null;
+  return (
+    <PollSheet data={data} forced onSkip={isAdmin ? () => setSkipped(true) : null}
+      onClose={() => setDone(true)} onVoted={(d) => setData((prev) => ({ ...prev, ...d, justVoted: true }))} />
+  );
+}
+export function PollGate(props) { return <Guard><PollGateInner {...props} /></Guard>; }
 
 const s = {
   card: { display: "block", width: "100%", textAlign: "left", background: color.surface, border: `1px solid ${color.border}`, borderRadius: radius.lg, padding: "14px 16px", marginBottom: 18, cursor: "pointer", fontFamily: font.body, color: color.textPrimary },
@@ -210,6 +246,8 @@ const s = {
   barLead: { background: "linear-gradient(90deg, rgba(212,175,55,0.75), rgba(232,199,102,0.45))" },
   barTxt: { position: "relative", fontSize: 11.5, fontWeight: 700, lineHeight: "22px", paddingLeft: 8, color: color.textPrimary },
   err: { color: "#FFB4B4", fontSize: 13, marginTop: 12 },
+  gateNote: { fontSize: 13.5, lineHeight: 1.45, fontWeight: 700, color: color.goldLight, background: "rgba(212,175,55,0.12)", border: "1px solid rgba(232,199,102,0.45)", borderRadius: 12, padding: "10px 12px", margin: "2px 0 8px" },
+  skip: { background: "none", border: "none", color: color.textSecondary, fontSize: 12, textDecoration: "underline", padding: "2px 0 8px", cursor: "pointer", fontFamily: font.body },
   footer: { position: "fixed", left: 0, right: 0, bottom: 0, padding: "12px 14px calc(12px + env(safe-area-inset-bottom))", background: "linear-gradient(180deg, rgba(10,13,20,0), rgba(10,13,20,0.96) 30%)", display: "flex", justifyContent: "center" },
   primary: { flex: 1, maxWidth: 452, minHeight: 50, borderRadius: 14, border: "none", background: color.goldMetalGradient, color: color.goldOn, fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: font.body },
   primaryOff: { opacity: 0.45, cursor: "default" },

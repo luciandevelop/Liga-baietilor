@@ -39,6 +39,7 @@ const RulesScreen = lazyRetry(() => import("./screens/RulesScreen"));
 import NicknameScreen from "./screens/NicknameScreen";
 import PendingApprovalScreen from "./screens/PendingApprovalScreen";
 import BottomTabBar from "./components/BottomTabBar";
+import { PollGate } from "./components/PollCard";
 import SeasonIntro from "./components/SeasonIntro";
 import { SeasonDecor, loadSeasonCast } from "./components/SeasonIdentity";
 import { applySeasonThemeState, SEASON_THEME } from "./seasonTheme";
@@ -97,11 +98,14 @@ function ViewerNotice({ text, onBack }) {
 
 export default function App() {
   const [viewer, setViewer] = useState(false);
+  const [gate, setGate] = useState({ enabled: false, isAdmin: false });
   return (
     <>
       <Suspense fallback={<ScreenLoader />}>
-        <AppInner onViewerChange={setViewer} />
+        <AppInner onViewerChange={setViewer} onGateChange={setGate} />
       </Suspense>
+      {/* 🗳️ Votul etapei — obligatoriu până votezi (peste orice ecran) */}
+      <PollGate enabled={gate.enabled} isAdmin={gate.isAdmin} />
       {/* 🎄 Zăpada + lumina taberelor — doar cu tema Sezonului 4 activă */}
       <SeasonDecor />
       {viewer && <ViewerPill />}
@@ -109,7 +113,7 @@ export default function App() {
   );
 }
 
-function AppInner({ onViewerChange = () => {} }) {
+function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
   useS3AvatarsReady(); // o singură re-randare când sosesc avatarele S3 (dueluri, intro, liste)
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -123,6 +127,9 @@ function AppInner({ onViewerChange = () => {} }) {
   // Meciul-țintă când "Progres etapă" e apăsat — PredictionsScreen derulează
   // automat la el, în loc să deschidă mereu lista de la început.
   const [predictionsTarget, setPredictionsTarget] = useState(null);
+  // 🗳️ Votul obligatoriu: doar jucătorii intrați complet (nu vizitatorii), nu în panoul Admin
+  const gateOn = !!user && profileState === "ready" && !isViewer && view !== "admin";
+  useEffect(() => { onGateChange({ enabled: gateOn, isAdmin }); }, [gateOn, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 🎄 Tema Sezonului 4: pornește/se oprește pe toate telefoanele după butonul din Admin
   // (o citire a distribuției la pornire; dacă starea s-a schimbat → o singură reîncărcare).

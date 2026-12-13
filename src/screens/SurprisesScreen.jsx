@@ -33,6 +33,8 @@ import SabotajExperience from "../components/SabotajExperience";
 import RouletteExperience from "../components/RouletteExperience";
 import MysteryBoxExperience from "../components/MysteryBoxExperience";
 import PenaltyExperience from "../components/PenaltyExperience";
+import SnowballSurprise from "../components/SnowballSurprise";
+import { SNOWBALL_TYPE_ID } from "../services/snowballLogic";
 import TreasureHuntScreen from "./TreasureHuntScreen";
 import SleighRaceScreen from "./SleighRaceScreen";
 import { SEASON_THEME } from "../seasonTheme";
@@ -506,6 +508,11 @@ export default function SurprisesScreen({ user, onBack }) {
                       myResult={myResult}
                       results={resultsByUid}
                     />
+                  )}
+
+                  {/* ❄️ Bătaia cu bulgări (Sezonul 4) */}
+                  {secretBonus?.type === SNOWBALL_TYPE_ID && (
+                    <SnowballSurprise gameweekId={gameweek.id} uid={user.uid} resolved={!!pub?.bonusResolved} myResult={myResult} />
                   )}
 
                   {/* 🌉 Podul de Sticlă */}

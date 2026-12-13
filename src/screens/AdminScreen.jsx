@@ -115,6 +115,8 @@ import { DrawModeRow } from "../components/DrawLog";
 import { drawFormatFor } from "../services/drawService";
 import { SeasonIntroS4AdminPreview } from "../components/SeasonIntroS4";
 import PenaltyPreviewScreen from "./PenaltyPreviewScreen";
+import SnowballPreview from "../components/SnowballPreview";
+import { SNOWBALL_TYPE_ID } from "../services/snowballLogic";
 import { slideUrl, seasonNumberFromList } from "../storyAssets";
 import StoryViewer from "../components/StoryViewer";
 import { EDITORIAL_ARTICLES } from "../feedContent/editorialContent";
@@ -443,6 +445,7 @@ export default function AdminScreen({ onBack }) {
   // ── ⚽ Penalty PvP — PREVIEW MOCK ONLY. Jocul real (Firestore) nu e
   // atins — doar toggle-ul de preview, ca la celelalte. ──
   const [penaltyPreviewOpen, setPenaltyPreviewOpen] = useState(false);
+  const [snowballPreviewOpen, setSnowballPreviewOpen] = useState(false);
   const [higherLowerBusy, setHigherLowerBusy] = useState(false);
   const [higherLowerMsg, setHigherLowerMsg] = useState("");
   const [hlQuestionDrafts, setHlQuestionDrafts] = useState([]); // [{matchId, criteria, threshold, unit}] x6
@@ -3666,7 +3669,7 @@ export default function AdminScreen({ onBack }) {
                         </div>
                       )}
 
-                      {bonusType === "penalty-pvp" && bonusRevealed && (
+                      {(bonusType === "penalty-pvp" || bonusType === SNOWBALL_TYPE_ID) && bonusRevealed && (
                         <div style={s.triviaBox}>
                           <button type="button" style={s.smallBtn} onClick={() => openPenaltySubmissionPanel(gw.id)}>
                             {penaltySubmissionPanel === gw.id ? "▲ Ascunde status" : "👥 Cine a pus și cine n-a pus"}
@@ -3869,6 +3872,16 @@ export default function AdminScreen({ onBack }) {
                 </p>
                 <button type="button" style={s.smallBtn} onClick={() => setPenaltyPreviewOpen(true)}>
                   👁 Preview Penalty PvP
+                </button>
+              </SectionCard>
+
+              <SectionCard title="❄️ Preview Bătaia cu bulgări — doar în Admin, 100% local">
+                <p style={s.hint}>
+                  Bătaia reală (curtea, rafalele de câte 3, tabela după fiecare rundă, finalul), cu dueluri de probă,
+                  plus ecranul de alegere: alegi, trimiți și vezi bătaia cu alegerile tale. Nimic scris/citit din Firestore.
+                </p>
+                <button type="button" style={s.smallBtn} onClick={() => setSnowballPreviewOpen(true)}>
+                  👁 Preview Bătaia cu bulgări
                 </button>
               </SectionCard>
 
@@ -4655,6 +4668,18 @@ export default function AdminScreen({ onBack }) {
             {SEASON_THEME === "s4"
               ? <SleighRaceScreen previewMode previewState={treasureHuntPreviewState} embedded />
               : <TreasureHuntScreen previewMode previewState={treasureHuntPreviewState} embedded />}
+          </div>
+        </div>
+      )}
+
+      {snowballPreviewOpen && (
+        <div style={s.bbPreviewOverlay}>
+          <div style={s.bbPreviewBar}>
+            <span style={s.bbPreviewLabel}>👁 PREVIEW Bătaia cu bulgări — local, nimic salvat</span>
+            <button type="button" style={s.bbPreviewCloseBtn} onClick={() => setSnowballPreviewOpen(false)}>✕ Închide</button>
+          </div>
+          <div style={s.bbPreviewBody}>
+            <SnowballPreview />
           </div>
         </div>
       )}

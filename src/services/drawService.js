@@ -16,6 +16,7 @@ export const DRAW_FORMAT_BY_TYPE = {
   "team-duel-random": "teams",
   "half-random": "halves",
   "penalty-pvp": "pairs",
+  "snowball-fight": "pairs",
   "hide-seek": "pairs",
   "glass-bridge": "pairs",
 };

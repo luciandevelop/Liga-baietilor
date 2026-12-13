@@ -11,6 +11,7 @@ import { getRedLight, computeRedLightPrizes } from "./redLightService";
 import { teamScore } from "./scoringEngine";
 import { drawFormatFor, effectiveDrawMode, officialOrder } from "./drawService";
 import { PG_TYPE_ID } from "./poisonGiftEngine";
+import { SNOWBALL_TYPE_ID, SNOWBALL_NAME, SNOW_ABSENT_WIN, computeSnowballDuel, decodeSnowball, encodeSnowball, validateSnowball } from "./snowballLogic";
 import { pgResolve, pgErrorText } from "./poisonGiftService";
 import {
   BURSA_TYPE_ID, BURSA_PUBLIC_NAME, BURSA_ENABLED, computeBursaResults, normalizePortfolio, rankingUidsFor, summarizeBursaResult,
@@ -56,6 +57,8 @@ export const BONUS_CATALOG = [
   { id: BRIDGE_TYPE_ID, label: "🌉 Podul de Sticlă", active: true },
   // 🚪 Ascunselea — perechile se trag din panoul ei (Admin → Surprize), ÎNAINTE de Dezvăluire.
   { id: HS_TYPE_ID, label: HS_NAME, active: true },
+  // ❄️ Bătaia cu bulgări (Sezonul 4) — perechi ca la Penalty, aceleași colecții (penaltyChoices/penaltySubmitted).
+  { id: SNOWBALL_TYPE_ID, label: `❄️ ${SNOWBALL_NAME}`, active: true },
 ];
 
 // 16 segmente, distribuția aprobată. Ordinea de-aici NU e ordinea vizuală
@@ -515,7 +518,7 @@ export async function revealBonus(gameweekId) {
       if (!g.exists()) throw new Error("Ascunselea: trage întâi perechile din panoul ei.");
     }
     // 🎲 Sezonul 4: Penalty cu modul de tragere ales în Admin → ordinea de pe server (o singură dată).
-    const bonusDrawMode = pre.exists() && pre.data().type === "penalty-pvp" ? await effectiveDrawMode(pre.data().drawMode) : null;
+    const bonusDrawMode = pre.exists() && ["penalty-pvp", SNOWBALL_TYPE_ID].includes(pre.data().type) ? await effectiveDrawMode(pre.data().drawMode) : null;
     if (bonusDrawMode) {
       shuffledForPenalty = await officialOrder({ gameweekId, slot: "bonus", format: "pairs", mode: bonusDrawMode });
     }
@@ -537,7 +540,7 @@ export async function revealBonus(gameweekId) {
         [boxValues[i], boxValues[j]] = [boxValues[j], boxValues[i]];
       }
       tx.set(secretRef, { config: { boxValues } }, { merge: true });
-    } else if (type === "penalty-pvp") {
+    } else if (type === "penalty-pvp" || type === SNOWBALL_TYPE_ID) {
       // Aceeași regulă de pairing/Bye ca la Duel Random (revealMain) —
       // consecutiv, din lista amestecată determinist. Bye = 50p, fără
       // meci (deja afișat explicit în PenaltyExperience.jsx).
@@ -1141,6 +1144,7 @@ export async function resolveBonus(gameweekId) {
   let treasureInTx = false; // treasure-hunt: jocurile se citesc în tranzacție
   let treasureDetailByUid = {}; // doar pentru treasure-hunt  { uid: {status,step,lives,total} }
   let penaltyDetailByUid = {}; // doar pentru penalty-pvp — { uid: {myGoals,mySaves,opponentGoals,opponentSaves} }
+  const snowballDetailByUid = {}; // doar pentru Bătaia cu bulgări — { uid: {myHits,oppHits,myPoints,oppPoints,absent} }
   if (bonusType === "mystery-box") {
     const boxValues = secretSnap.exists() ? (secretSnap.data().config?.boxValues || []) : [];
     const picksSnap = await getDocs(collection(db, "weeklySurprises", gameweekId, "mysteryBoxPicks"));
@@ -1201,6 +1205,29 @@ export async function resolveBonus(gameweekId) {
       }
     });
     if (byePlayer) resultsPerUser.push({ uid: byePlayer, points: 50 });
+  } else if (bonusType === SNOWBALL_TYPE_ID) {
+    // ❄️ Bătaia cu bulgări: din alegerile SALVATE (create-only), cu aceeași computeSnowballDuel ca în aplicație.
+    // Cine n-a trimis ia 0, adversarul lui ia 50. Bye = 50.
+    const { pairings = [], byePlayer = null } = secretSnap.exists() ? (secretSnap.data().config || {}) : {};
+    const choicesSnap = await getDocs(collection(db, "weeklySurprises", gameweekId, "penaltyChoices"));
+    const byUid = {};
+    choicesSnap.docs.forEach((d) => { const c = decodeSnowball(d.data()); if (validateSnowball(c)) byUid[d.id] = c; });
+    resultsPerUser = [];
+    pairings.forEach(({ playerA, playerB }) => {
+      const cA = byUid[playerA], cB = byUid[playerB];
+      if (cA && cB) {
+        const r = computeSnowballDuel(cA, cB);
+        resultsPerUser.push({ uid: playerA, points: r.aPoints }, { uid: playerB, points: r.bPoints });
+        snowballDetailByUid[playerA] = { myHits: r.aHits, oppHits: r.bHits, myPoints: r.aPoints, oppPoints: r.bPoints, absent: false };
+        snowballDetailByUid[playerB] = { myHits: r.bHits, oppHits: r.aHits, myPoints: r.bPoints, oppPoints: r.aPoints, absent: false };
+      } else {
+        const aPts = cA ? SNOW_ABSENT_WIN : 0, bPts = cB ? SNOW_ABSENT_WIN : 0;
+        resultsPerUser.push({ uid: playerA, points: aPts }, { uid: playerB, points: bPts });
+        snowballDetailByUid[playerA] = { myHits: 0, oppHits: 0, myPoints: aPts, oppPoints: bPts, absent: !cB };
+        snowballDetailByUid[playerB] = { myHits: 0, oppHits: 0, myPoints: bPts, oppPoints: aPts, absent: !cA };
+      }
+    });
+    if (byePlayer) resultsPerUser.push({ uid: byePlayer, points: SNOW_ABSENT_WIN });
   } else if (bonusType === BRIDGE_TYPE_ID) {
     // 🌉 Podul de Sticlă: punctele din STAREA scrisă de server (nu de client). Doar cine a încasat
     // sau a traversat primește puncte; neîncasat la termen sau eliminat → 0. Fără joc → 0.
@@ -1265,7 +1292,7 @@ export async function resolveBonus(gameweekId) {
     // aici — se consolidează o singură dată, la finalizeGameweek, exact
     // ca la Main (motivul e identic: evită dublarea la Resolve+Finalize).
     resultsPerUser.forEach((r) => {
-      const extra = penaltyDetailByUid[r.uid] ? { penalty: penaltyDetailByUid[r.uid] } : {};
+      const extra = penaltyDetailByUid[r.uid] ? { penalty: penaltyDetailByUid[r.uid] } : snowballDetailByUid[r.uid] ? { snowball: snowballDetailByUid[r.uid] } : {};
       const treasureExtra = treasureDetailByUid[r.uid] ? { treasure: treasureDetailByUid[r.uid] } : {};
       tx.set(doc(db, "weeklySurprises", gameweekId, "results", r.uid), { uid: r.uid, bonusPoints: r.points, ...extra, ...treasureExtra }, { merge: true });
     });
@@ -1347,6 +1374,29 @@ export async function submitPenaltyChoices(gameweekId, uid, shots, defends) {
     setDoc(doc(db, "weeklySurprises", gameweekId, "penaltyChoices", uid), { uid, shots, defends, createdAt: serverTimestamp() }),
     setDoc(doc(db, "weeklySurprises", gameweekId, "penaltySubmitted", uid), { uid, submittedAt: serverTimestamp() }),
   ]);
+}
+
+// ── ❄️ Bătaia cu bulgări: trimiterea alegerilor (3 runde × 3 ascunzători + 3 aruncări).
+// Se salvează în ACELEAȘI documente ca Penalty (penaltyChoices create-only + penaltySubmitted),
+// codate în shots/defends de câte 5 — regulile existente le acceptă fără nicio schimbare. ──
+export async function submitSnowballChoices(gameweekId, uid, choice) {
+  if (!validateSnowball(choice)) throw new Error("Alegerile nu sunt complete.");
+  const existing = await getDoc(doc(db, "weeklySurprises", gameweekId, "penaltyChoices", uid));
+  if (existing.exists()) throw new Error("Ai trimis deja bulgării pentru duelul ăsta.");
+  const { shots, defends } = encodeSnowball(choice);
+  await Promise.all([
+    setDoc(doc(db, "weeklySurprises", gameweekId, "penaltyChoices", uid), { uid, shots, defends, createdAt: serverTimestamp() }),
+    setDoc(doc(db, "weeklySurprises", gameweekId, "penaltySubmitted", uid), { uid, submittedAt: serverTimestamp() }),
+  ]);
+}
+// Alegerile cuiva (decodate) — null dacă nu există sau încă nu ai voie să le vezi (regulile decid).
+export async function getSnowballChoices(gameweekId, uid) {
+  try {
+    const snap = await getDoc(doc(db, "weeklySurprises", gameweekId, "penaltyChoices", uid));
+    if (!snap.exists()) return null;
+    const c = decodeSnowball(snap.data());
+    return validateSnowball(c) ? c : null;
+  } catch { return null; }
 }
 
 // ── Preview LIVE al duelului — funcționează DOAR după ce AMBII au

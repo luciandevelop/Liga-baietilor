@@ -112,12 +112,13 @@ export async function getUnactionedSurprises(gameweekId, uid) {
     if (secretBonus?.type) {
       const catalogEntry = BONUS_CATALOG.find((c) => c.id === secretBonus.type);
       if (catalogEntry?.active) {
-        if (secretBonus.type === "penalty-pvp") {
+        if (secretBonus.type === "penalty-pvp" || secretBonus.type === "snowball-fight") {
+          const snow = secretBonus.type === "snowball-fight";
           const state = await getPenaltyNotificationState(gameweekId, uid);
           if (state === "not_submitted") {
-            results.push({ kind: "bonus", type: "penalty-pvp", label: catalogEntry.label, subtitle: "Ai un duel Penalty — încă n-ai trimis alegerile" });
+            results.push({ kind: "bonus", type: secretBonus.type, label: catalogEntry.label, subtitle: snow ? "Ai o bătaie cu bulgări — încă n-ai ales unde te ascunzi și unde arunci" : "Ai un duel Penalty — încă n-ai trimis alegerile" });
           } else if (state === "ready") {
-            results.push({ kind: "bonus", type: "penalty-pvp", label: catalogEntry.label, subtitle: "Duelul tău de Penalty e gata — vezi rezultatul" });
+            results.push({ kind: "bonus", type: secretBonus.type, label: catalogEntry.label, subtitle: snow ? "Bătaia ta cu bulgări e gata — vezi cine pe cine a îngropat" : "Duelul tău de Penalty e gata — vezi rezultatul" });
           }
           // "waiting_opponent" — deliberat FĂRĂ notificare: nu-i nimic de
           // acționat din partea userului, doar așteptare; a-l notifica

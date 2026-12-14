@@ -4,7 +4,8 @@ import CompetitionHeaderStrip from "./CompetitionHeaderStrip";
 import FriendsPredictions from "./FriendsPredictions";
 import LiveMatchDetails from "./LiveMatchDetails";
 import { getDisplayMatchState, MATCH_STATUS_LABEL, MATCH_STATUS_TONE } from "../utils/matchStatus";
-import { getCompetitionTheme } from "../competitionThemes";
+import { getCompetitionTheme, resolveCompetitionPreset } from "../competitionThemes";
+import { getCompetitionLogo } from "../assets/lookup";
 import { color, font, radius, shadow } from "../matchdayTheme";
 
 // ── 🐐 Decorativ, pur vizual: Argentina–Benin (referință GOAT / Messi).
@@ -19,6 +20,21 @@ function formatKickoff(match) {
   if (!d) return "";
   return d.toLocaleDateString("ro-RO", { day: "numeric", month: "long" }) + " la " +
     d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+}
+
+// Competiția meciului săptămânii (siglă mică + nume). Meciurile vechi fără
+// competitionId și-o deduc din nume, doar la afișare.
+function FeaturedCompetition({ match }) {
+  const compId = match.competitionId || resolveCompetitionPreset(match.competitionName)?.id || null;
+  const logo = compId ? getCompetitionLogo(compId) : null;
+  const name = match.competitionName || logo?.name;
+  if (!name) return null;
+  return (
+    <span style={s.motwComp}>
+      {logo?.url ? <img src={logo.url} alt="" style={s.motwCompLogo} /> : <span style={{ width: 2 }} />}
+      {name}
+    </span>
+  );
 }
 
 export default function MatchPredictionCard({
@@ -87,7 +103,12 @@ export default function MatchPredictionCard({
 
       <div style={{ padding: "14px 14px 15px" }}>
         <div style={s.headRow}>
-          {isFeatured ? statusTag : <span />}
+          {isFeatured ? (
+            <div style={s.motwMeta}>
+              {statusTag}
+              <FeaturedCompetition match={match} />
+            </div>
+          ) : <span />}
           {isJoker && <span style={s.jokerBadge}>🃏 ×2</span>}
           {isJokerExtra && <span style={s.jokerExtraBadge}>🃏✨ ×2 EXTRA</span>}
         </div>
@@ -241,6 +262,10 @@ const s = {
   motwTag: { fontSize: 13, fontWeight: 800, letterSpacing: "0.02em", color: "#FFE9A8", fontFamily: font.display, textTransform: "uppercase" },
   motwSub: { fontSize: 10.5, fontWeight: 700, color: "rgba(255,233,168,0.75)", fontFamily: font.body },
 
+  // Meciul săptămânii n-are antetul competiției — o arătăm mic, lângă „Programat”.
+  motwMeta: { display: "flex", alignItems: "center", gap: 7, minWidth: 0 },
+  motwComp: { display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0, fontSize: 11, fontWeight: 700, color: "#E6E8EE", fontFamily: font.body, background: "rgba(255,255,255,0.06)", padding: "2px 9px 2px 4px", borderRadius: 999, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+  motwCompLogo: { width: 18, height: 18, objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.85)) drop-shadow(0 0 4px rgba(255,255,255,0.35))" },
   headRow: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 13, marginTop: 2, minHeight: 20 },
   statusBadge: { fontSize: 8.5, fontWeight: 700, letterSpacing: "0.03em", padding: "3px 8px", borderRadius: 999, fontFamily: font.body, flexShrink: 0 },
   jokerBadge: {

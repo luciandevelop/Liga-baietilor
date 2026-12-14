@@ -2,6 +2,9 @@
 
 import belgianProLeague from "./belgian-pro-league.svg";
 import bundesliga from "./bundesliga.svg";
+// Adăugate manual (dec. 2026), din pozele trimise de Lu — nu sunt SVG.
+import coppaItalia from "./coppa-italia.webp";
+import eflCup from "./efl-cup.webp";
 import englishPremierLeague from "./english-premier-league.svg";
 import eredivisie from "./eredivisie.svg";
 import fifaClubWorldCup from "./fifa-club-world-cup.svg";
@@ -24,6 +27,8 @@ import ukrainianPremierLeague from "./ukrainian-premier-league.svg";
 export const COMPETITION_LOGOS = {
   "belgian-pro-league": belgianProLeague,
   "bundesliga": bundesliga,
+  "coppa-italia": coppaItalia,
+  "efl-cup": eflCup,
   "english-premier-league": englishPremierLeague,
   "eredivisie": eredivisie,
   "fifa-club-world-cup": fifaClubWorldCup,
@@ -47,6 +52,8 @@ export const COMPETITION_LOGOS = {
 export const COMPETITION_NAMES = {
   "belgian-pro-league": "Belgian Pro League",
   "bundesliga": "Bundesliga",
+  "coppa-italia": "Coppa Italia",
+  "efl-cup": "EFL Cup",
   "english-premier-league": "Premier League",
   "eredivisie": "Eredivisie",
   "fifa-club-world-cup": "FIFA Club World Cup",
@@ -70,6 +77,9 @@ export const COMPETITION_NAMES = {
 export const COMPETITION_ALIASES = {
   "belgian-pro-league": "belgian-pro-league",
   "bundesliga": "bundesliga",
+  "carabao-cup": "efl-cup",
+  "coppa-italia": "coppa-italia",
+  "efl-cup": "efl-cup",
   "champions-league": "uefa-champions-league",
   "cl": "uefa-champions-league",
   "conference-league": "uefa-conference-league",

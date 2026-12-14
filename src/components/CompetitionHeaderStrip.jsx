@@ -1,5 +1,5 @@
 import { getCompetitionLogo } from "../assets/lookup";
-import { getCompetitionTheme } from "../competitionThemes";
+import { getCompetitionTheme, resolveCompetitionPreset } from "../competitionThemes";
 import { color, font } from "../matchdayTheme";
 
 // Header dedicat al competiției — designul final, aprobat după 3 runde de
@@ -11,8 +11,11 @@ import { color, font } from "../matchdayTheme";
 // randat mic și discret, ca să nu concureze vizual cu competiția.
 export default function CompetitionHeaderStrip({ match, rightSlot, size = "md" }) {
   if (!match?.competitionId && !match?.competitionName) return null;
-  const theme = getCompetitionTheme(match.competitionId);
-  const logo = match.competitionId ? getCompetitionLogo(match.competitionId) : null;
+  // Meci importat înainte să existe tema competiției (competitionId gol):
+  // o deducem din numele salvat, doar la afișare — nu scriem nimic în baza de date.
+  const compId = match.competitionId || resolveCompetitionPreset(match.competitionName)?.id || null;
+  const theme = getCompetitionTheme(compId);
+  const logo = compId ? getCompetitionLogo(compId) : null;
   const logoSize = size === "lg" ? 46 : 30;
   const nameFontSize = size === "lg" ? 20 : 14.5;
 

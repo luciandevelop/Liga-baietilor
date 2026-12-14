@@ -147,6 +147,20 @@ export const COMPETITION_THEMES = {
     badgeTextColor: "#8FB1DC",
     pattern: "diagonal",
   },
+  // Coppa Italia — verde + roșu din tricolorul italian, ca să nu semene
+  // nici cu Serie A (bleumarin), nici cu Conference League (verde neon).
+  "coppa-italia": {
+    name: "Coppa Italia",
+    primaryColor: "#0B5D3B",
+    secondaryColor: "#CE2B37",
+    accentColor: "#FFFFFF",
+    borderColor: "rgba(11,93,59,0.45)",
+    glowColor: "rgba(206,43,55,0.25)",
+    backgroundGradient: "linear-gradient(135deg, rgba(11,93,59,0.2), rgba(206,43,55,0.05))",
+    badgeBackground: "rgba(11,93,59,0.2)",
+    badgeTextColor: "#5CC98E",
+    pattern: "diagonal",
+  },
   "ligue-1": {
     name: "Ligue 1",
     primaryColor: "#DAE000",
@@ -269,6 +283,8 @@ const COMPETITION_NAME_ALIASES = {
   "carabao-cup": "efl-cup",
   "league-cup": "efl-cup",
   "english-league-cup": "efl-cup",
+  "coppa-italia-frecciarossa": "coppa-italia",
+  "cupa-italiei": "coppa-italia",
 };
 
 export function resolveCompetitionPreset(rawName) {

@@ -17,6 +17,23 @@ export function slideUrl({ seasonNumber, etapaNumber, slideIndex }) {
   return `/stories/${folder}/${num}.webp`;
 }
 
+// ── Extra OPȚIONAL pe un anumit story: muzică + durate personalizate
+// pe slide (numărul slide-ului, de la 1 → milisecunde). Cheia = folderul
+// din public/stories/. Story-urile fără intrare aici rămân exact ca
+// înainte (6 s/slide, fără sunet). ──
+export const STORY_EXTRAS = {
+  "sezon-3/sezon": {
+    music: "/stories/sezon-3/sezon/muzica.mp3",
+    durations: { 12: 10000, 13: 10000, 14: 10000, 15: 9000 }, // total 1:45, cât piesa
+    blurFill: true, // fără benzi negre: spațiul liber se umple cu aceeași imagine, estompată
+  },
+};
+
+export function storyExtrasFor(slideUrls) {
+  const m = (slideUrls?.[0] || "").match(/^\/stories\/(.+)\/\d+\.webp$/);
+  return m ? STORY_EXTRAS[m[1]] || null : null;
+}
+
 // ── seasons/{id} NU are un câmp numeric de sezon — numerotarea vine
 // STRICT din poziția cronologică (listSeasons(), deja folosit oricum
 // pentru arhivă/selector, nicio citire nouă). Sezonul cel mai vechi

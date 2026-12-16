@@ -51,7 +51,9 @@ export default function EspnLivePanel({ gameweek, initialMatches }) {
     r.matches.forEach((m) => { info[m.id] = { status: m.status, candidates: m.candidates || [] }; });
     setLinkInfo(info);
     const ok = r.matches.filter((m) => m.status === "linked").length;
-    setMsg(`🔗 ${ok} din ${r.matches.length} meciuri legate de ESPN.${ok < r.matches.length ? " Pe cele ❌ alege-le din listă." : ""}`);
+    const manual = r.matches.filter((m) => m.status === "unsupported").length;
+    const todo = r.matches.length - ok - manual;
+    setMsg(`🔗 ${ok} din ${r.matches.length - manual} meciuri legate de ESPN.${manual ? ` ${manual} din SuperLiga rămân manuale.` : ""}${todo ? " Pe cele ❌ alege-le din listă." : ""}`);
     setOpen(true);
   });
   const handleTick = () => run("tick", async () => {
@@ -102,6 +104,8 @@ export default function EspnLivePanel({ gameweek, initialMatches }) {
                     <button type="button" style={s.linkBtn} disabled={!!busy} onClick={() => handlePickOpen(m)}>Schimbă</button>
                     <button type="button" style={s.linkBtn} disabled={!!busy} onClick={() => handleUnlink(m)}>Dezleagă</button>
                   </div>
+                ) : (info?.status === "unsupported" || m.espn?.unsupported) ? (
+                  <div style={s.faint}>⚪ SuperLiga nu e la zi pe ESPN — meciul ăsta rămâne manual, ca acum.</div>
                 ) : (
                   <div style={s.bad}>
                     ❌ {info?.status === "ambiguous" ? "Mai multe variante — alege tu" : "Negăsit automat"}

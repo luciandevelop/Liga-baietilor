@@ -65,7 +65,13 @@ export const FALLBACK_LEAGUES = [
   "ita.super_cup", "ger.dfb_pokal", "esp.copa_del_rey", "sco.1", "bel.1", "fifa.worldq.uefa", "fifa.friendly",
 ];
 
+// Competiții pe care ESPN NU le are la zi (verificat pe date reale,
+// dec. 2026): rămân pe varianta manuală, nu le mai căutăm deloc.
+export const UNSUPPORTED_COMPETITIONS = ["superliga", "cupa-romaniei", "liga-2-romania"];
+
 export function leagueSlugsFor(match) {
+  if (UNSUPPORTED_COMPETITIONS.includes(match?.competitionId)) return [];
+  if (!match?.competitionId && /superliga|liga 1 romania|cupa romaniei/.test(plain(match?.competitionName || ""))) return [];
   if (match?.competitionId && LEAGUE_BY_COMPETITION[match.competitionId]) return LEAGUE_BY_COMPETITION[match.competitionId];
   const n = plain(match?.competitionName || "");
   for (const [re, slugs] of LEAGUE_BY_NAME) if (re.test(n)) return slugs;
@@ -117,7 +123,8 @@ const ALIASES = {
   "man utd": ["manchester united"], "man city": ["manchester city"],
   psv: ["psv eindhoven", "psv"], nec: ["nec nijmegen", "nec"], az: ["az alkmaar"], feyenoord: ["feyenoord"],
   "steaua rosie belgrad": ["red star belgrade", "crvena zvezda"], "steaua rosie": ["red star belgrade", "crvena zvezda"],
-  "fc copenhagen": ["fc copenhagen", "copenhagen"], copenhaga: ["fc copenhagen", "copenhagen"], shakhtar: ["shakhtar donetsk"],
+  "fc copenhagen": ["fc copenhagen", "copenhagen", "kobenhavn", "fc kobenhavn"], copenhaga: ["fc copenhagen", "copenhagen", "kobenhavn", "fc kobenhavn"],
+  copenhagen: ["fc copenhagen", "kobenhavn", "fc kobenhavn"], shakhtar: ["shakhtar donetsk"],
   "bodo glimt": ["bodo glimt"], besiktas: ["besiktas"], fenerbahce: ["fenerbahce"], galatasaray: ["galatasaray"],
   "union sg": ["union st gilloise", "union saint gilloise", "royale union saint gilloise"], standard: ["standard liege"],
   "club brugge": ["club brugge"], brugge: ["club brugge"], celtic: ["celtic"], rangers: ["rangers"],
@@ -178,8 +185,16 @@ export function findBestEvent(match, events) {
     const swapped = [teamScore(match.homeTeam, away.team), teamScore(match.awayTeam, home.team)];
     const useSwap = Math.min(...swapped) > Math.min(...straight) || (Math.min(...swapped) === Math.min(...straight) && swapped[0] + swapped[1] > straight[0] + straight[1]);
     const [a, b] = useSwap ? swapped : straight;
-    if (a === 0 || b === 0) continue; // ambele echipe trebuie recunoscute
-    const timeBonus = kickoffMs && Number.isFinite(evMs) ? Math.max(0, 1 - Math.abs(evMs - kickoffMs) / (3 * 3600e3)) : 0;
+    const diffMin = kickoffMs && Number.isFinite(evMs) ? Math.abs(evMs - kickoffMs) / 60000 : null;
+    if (a === 0 || b === 0) {
+      // Doar o echipă recunoscută: acceptăm DOAR dacă e recunoscută sigur
+      // (nume identic / echivalență) și ora de start e aceeași (±20 min).
+      // O echipă nu joacă de două ori în aceeași zi, deci nu poate fi alt meci.
+      if (Math.max(a, b) < 3 || diffMin === null || diffMin > 20) continue;
+      scored.push({ ev, swapped: useSwap, score: 3 + 0.5, minTeam: 2, oneSide: true });
+      continue;
+    }
+    const timeBonus = diffMin !== null ? Math.max(0, 1 - diffMin / 180) : 0;
     scored.push({ ev, swapped: useSwap, score: a + b + timeBonus, minTeam: Math.min(a, b) });
   }
   if (!scored.length) return { status: "unmatched" };

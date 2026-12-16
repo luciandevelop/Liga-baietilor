@@ -63,6 +63,8 @@ function brief(ev, league) {
 export async function linkOne(match, scoreboard) {
   const kickoffMs = kickoffMsOf(match);
   if (!kickoffMs) return { status: "no_kickoff", candidates: [] };
+  const leagues = leagueSlugsFor(match);
+  if (!leagues.length) return { status: "unsupported", candidates: [] };
   const date = espnDateFor(kickoffMs);
   const q = { homeTeam: match.homeTeam, awayTeam: match.awayTeam, kickoffAtMs: kickoffMs };
   const tryLeagues = async (leagues) => {
@@ -72,12 +74,13 @@ export async function linkOne(match, scoreboard) {
     const leagueOf = (id) => all.find((x) => String(x.ev.id) === String(id))?.lg;
     return { r, all, leagueOf };
   };
-  let { r, all, leagueOf } = await tryLeagues(leagueSlugsFor(match));
-  if (r.status === "unmatched" && leagueSlugsFor(match) !== FALLBACK_LEAGUES) {
+  let { r, all, leagueOf } = await tryLeagues(leagues);
+  const primary = all; // variantele din liga meciului — cele mai utile la alegerea manuală
+  if (r.status === "unmatched" && leagues !== FALLBACK_LEAGUES) {
     ({ r, all, leagueOf } = await tryLeagues(FALLBACK_LEAGUES));
   }
-  // variante pentru alegerea manuală: cele mai apropiate ca oră
-  const candidates = all
+  // variante pentru alegerea manuală: din liga meciului (dacă are), cele mai apropiate ca oră
+  const candidates = (primary.length ? primary : all)
     .map(({ ev, lg }) => ({ ...brief(ev, lg), diffMin: Math.round(Math.abs(Date.parse(ev.date) - kickoffMs) / 60000) }))
     .sort((x, y) => x.diffMin - y.diffMin).slice(0, 25);
   if (r.status !== "matched") return { status: r.status, candidates };
@@ -107,7 +110,9 @@ export async function runLiveTick(db, { fetchImpl, now = Date.now() } = {}) {
     let link = m.espn?.eventId ? m.espn : null;
     if (!link) {
       if (m.espn?.tried && now - m.espn.tried < 30 * 60000) { missing++; continue; } // nu reîncercăm la fiecare tic
+      if (m.espn?.unsupported) { missing++; continue; }
       const r = await linkOne(m, scoreboard);
+      if (r.status === "unsupported") { await d.ref.update({ espn: { unsupported: true } }); missing++; continue; }
       if (r.status !== "matched") { await d.ref.update({ espn: { tried: now, lastResult: r.status } }); missing++; continue; }
       link = r.link;
       await d.ref.update({ espn: link });

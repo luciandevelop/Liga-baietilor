@@ -27,6 +27,7 @@ export const STORY_EXTRAS = {
     durations: { 12: 10000, 13: 10000, 14: 10000, 15: 9000 }, // total 1:45, cât piesa
     blurFill: true, // fără benzi negre: spațiul liber se umple cu aceeași imagine, estompată
   },
+  "sezon-4/etapa-1": { blurFill: true },
 };
 
 export function storyExtrasFor(slideUrls) {

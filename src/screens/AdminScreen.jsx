@@ -41,6 +41,7 @@ import { COMPETITION_THEMES } from "../competitionThemes";
 import CompetitionLogo from "../components/CompetitionLogo";
 import MatchCard from "../components/MatchCard";
 import MatchResultCard from "../components/MatchResultCard";
+import EspnLivePanel from "../components/EspnLivePanel";
 import PlayerCard from "../components/PlayerCard";
 import PageHeader from "../components/PageHeader";
 import SectionCard from "../components/SectionCard";
@@ -2520,6 +2521,10 @@ export default function AdminScreen({ onBack }) {
                   )}
                 </div>
               </SectionCard>
+            )}
+
+            {tab === "results" && currentGameweek && (
+              <EspnLivePanel gameweek={currentGameweek} initialMatches={matches} />
             )}
 
             {(tab === "results" || tab === "featured") && matches.length > 0 && (

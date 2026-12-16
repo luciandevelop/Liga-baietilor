@@ -25,6 +25,7 @@ import { getAdminDb } from "./_lib/firebaseAdmin.js";
 import { initPush, sendToUser } from "./_lib/pushSend.js";
 import { runPollReminders } from "./_lib/pollLogic.js";
 import { planReminders, LOCK_MIN, SOON_MAX_MIN } from "./_lib/pushLogic.js";
+import { runLiveTick } from "./_lib/liveSync.js";
 
 const MAX_DEVICES = 5;
 
@@ -108,7 +109,9 @@ export default async function handler(req, res) {
       if (!go) return send(res, 200, { ok: true, skipped: "too_soon" });
       const r = await runReminders(db);
       const poll = await runPollReminders(db).catch((e) => ({ error: String(e?.message || e) }));
-      return send(res, 200, { ok: true, ...r, poll });
+      // ⚽ scoruri live ESPN (probă) — orice eroare de aici nu afectează mementourile
+      const live = await runLiveTick(db).catch((e) => ({ error: String(e?.message || e) }));
+      return send(res, 200, { ok: true, ...r, poll, live });
     }
 
     if (req.method !== "POST") return send(res, 405, { ok: false, error: "method" });

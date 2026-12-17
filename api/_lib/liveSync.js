@@ -1,18 +1,20 @@
 // ══════════════════════════════════════════════════════════════════
 // ⚽ SINCRONIZARE LIVE ESPN — partea cu rețea + Firestore.
 //
-// PROBA (etapa 1): scrie DOAR în câmpurile de probă ale meciului:
+// Scrie în meci:
 //   matches/{id}.espn       legătura cu evenimentul ESPN (liga, id, inversat?)
-//   matches/{id}.liveProbe  ce a citit ESPN (stare, minut, scor, marcatori…)
-// NU atinge status / realScore / liveMinute / matchEvents / liveApi*,
-// deci nimic din ce văd jucătorii sau din punctaj nu se schimbă.
+//   matches/{id}.liveProbe  ce a citit ESPN (pentru panoul din Admin)
+//   matches/{id}.liveApi*   ce VĂD jucătorii live (scor, minut, marcatori,
+//                           cornere, cartonașe) — DOAR afișare.
+// NU atinge status / realScore / liveMinute / matchEvents: punctele se dau
+// tot doar când Adminul validează rezultatul final.
 //
 // Cost Firestore: un tic = O singură interogare pe meciurile care încep /
 // se joacă acum. Într-o zi fără meciuri, interogarea e goală = 1 citire.
 // ESPN e întrebat doar când există meciuri în fereastră.
 // ══════════════════════════════════════════════════════════════════
 import { Timestamp } from "firebase-admin/firestore";
-import { leagueSlugsFor, findBestEvent, normalizeEvent, espnDateFor, FALLBACK_LEAGUES } from "./espnLive.js";
+import { leagueSlugsFor, findBestEvent, normalizeEvent, espnDateFor, FALLBACK_LEAGUES, appCardsTotal } from "./espnLive.js";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 const BEFORE_MIN = 10;   // începem să urmărim cu 10 min înainte de start
@@ -96,6 +98,23 @@ function pickNames(ev, swapped) {
   return swapped ? { espnHome: b.away, espnAway: b.home } : { espnHome: b.home, espnAway: b.away };
 }
 
+// ── Ce văd jucătorii: câmpurile liveApi* citite deja de aplicație
+// (getDisplayMatchState). Evenimentele în forma pe care o știe ecranul. ──
+const APP_EVENT = (e) => ({
+  id: e.id, minute: e.minute, extraMinute: e.extraMinute ?? null, player: e.player || null, team: e.team,
+  type: e.type === "red" ? "RED_CARD" : e.type === "yellow" ? "YELLOW_CARD" : e.ownGoal ? "OWN_GOAL" : e.penalty ? "PENALTY_GOAL" : "GOAL",
+});
+export function publicLiveFields(probe, now) {
+  return {
+    liveApiStatus: probe.status, liveApiScoreA: probe.scoreA, liveApiScoreB: probe.scoreB,
+    liveApiMinute: probe.minute ?? null, liveApiExtra: probe.extraMinute ?? null,
+    liveApiEvents: (probe.events || []).map(APP_EVENT),
+    liveApiStats: { corners: probe.corners || null, cornersAt: probe.cornersAt ?? null, yellow: probe.yellow || null, red: probe.red || null,
+      cardsTotal: appCardsTotal(probe.events) },
+    liveApiUpdatedAt: now, liveApiSource: "espn",
+  };
+}
+
 // ── Tic automat (pornit de ceasul de la /api/push?action=remind) ──
 export async function runLiveTick(db, { fetchImpl, now = Date.now() } = {}) {
   const from = Timestamp.fromMillis(now - AFTER_MIN * 60000);
@@ -122,11 +141,22 @@ export async function runLiveTick(db, { fetchImpl, now = Date.now() } = {}) {
     const ev = events.find((e) => String(e.id) === String(link.eventId));
     if (!ev) continue;
     const n = normalizeEvent(ev, link.league, link.swapped);
-    const probe = { status: n.status, state: n.state, clock: n.clock, minute: n.minute, extraMinute: n.extraMinute,
-      scoreA: n.scoreA, scoreB: n.scoreB, events: n.events, corners: n.corners, yellow: n.yellow, red: n.red };
+    // Prelungiri jucate → cornerele ESPN le includ; păstrăm ultima citire
+    // făcută în cele 90 de minute (și minutul ei, ca Adminul să știe).
+    let corners = n.corners;
+    let cornersAt = null;
+    const pv = m.liveProbe;
+    if (n.extraTimePlayed && pv?.corners) {
+      const pvInRegulation = ["1H", "HT", "2H"].includes(pv.espnStatus || pv.status) || (pv.espnStatus === "BT" && !pv.extraTimePlayed);
+      if (pv.cornersAt != null) { corners = pv.corners; cornersAt = pv.cornersAt; }
+      else if (pvInRegulation) { corners = pv.corners; cornersAt = pv.espnStatus === "BT" ? 90 : pv.minute ?? null; }
+    }
+    const probe = { status: n.status, espnStatus: n.espnStatus, extraTimePlayed: n.extraTimePlayed, state: n.state,
+      clock: n.clock, minute: n.minute, extraMinute: n.extraMinute,
+      scoreA: n.scoreA, scoreB: n.scoreB, events: n.events, corners, cornersAt, yellow: n.yellow, red: n.red };
     const prev = m.liveProbe ? stable({ ...m.liveProbe, updatedAt: undefined, firstAt: undefined }) : null;
     if (prev === stable(probe)) continue;
-    await d.ref.update({ liveProbe: { ...probe, updatedAt: now, firstAt: m.liveProbe?.firstAt || now } });
+    await d.ref.update({ liveProbe: { ...probe, updatedAt: now, firstAt: m.liveProbe?.firstAt || now }, ...publicLiveFields(probe, now) });
     updated++;
   }
   return { matches: snap.size, linked, updated, missing };

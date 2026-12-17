@@ -28,6 +28,8 @@ export async function getRevealData(matchId) {
     nickname: profiles[p.userId]?.nickname || p.userId,
     avatarId: profiles[p.userId]?.avatarId ?? null,
     scoreA: p.scoreA, scoreB: p.scoreB,
+    // pentru ecranul LIVE (cine nimerește cornerele/cartonașele) — aceleași documente, zero citiri în plus
+    corners: p.corners ?? null, cards: p.cards ?? null,
   }));
 
   // Joker/Joker Extra — best-effort, ca înainte: dacă eșuează (ex. meci

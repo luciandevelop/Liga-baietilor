@@ -130,6 +130,9 @@ export default function EspnLivePanel({ gameweek, initialMatches }) {
                       {" "}· {STATUS_RO[p.status] || p.status}{p.clock && !["NS", "FT", "AET", "PEN"].includes(p.status) ? ` · ${p.clock}` : ""}
                       <span style={s.faint}> · citit {fmtTime(p.updatedAt)}</span>
                     </div>
+                    {["BT", "ET", "P", "AET", "PEN"].includes(p.espnStatus) && (
+                      <div style={s.faint}>Meciul a continuat cu {p.extraTimePlayed ? "prelungiri" : "penaltiuri"} — aici e doar rezultatul din 90 de minute.</div>
+                    )}
                     {(p.events || []).filter((e) => e.type !== "yellow").map((e) => (
                       <div key={e.id} style={s.ev}>
                         {e.type === "goal" ? "⚽" : "🟥"} {e.minuteLabel || `${e.minute}'`} {e.player || ""}
@@ -138,7 +141,7 @@ export default function EspnLivePanel({ gameweek, initialMatches }) {
                     ))}
                     {(p.corners?.home != null || p.yellow) && (
                       <div style={s.faint}>
-                        Cornere {p.corners?.home ?? "?"}–{p.corners?.away ?? "?"} · Galbene {p.yellow?.home ?? 0}–{p.yellow?.away ?? 0} · Roșii {p.red?.home ?? 0}–{p.red?.away ?? 0}
+                        Cornere {p.corners?.home ?? "?"}–{p.corners?.away ?? "?"}{p.extraTimePlayed ? (p.cornersAt != null ? ` (citite la ${p.cornersAt}', verifică)` : " (includ prelungirile, verifică)") : ""} · Galbene {p.yellow?.home ?? 0}–{p.yellow?.away ?? 0} · Roșii {p.red?.home ?? 0}–{p.red?.away ?? 0}
                       </div>
                     )}
                   </div>

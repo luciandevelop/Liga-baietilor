@@ -451,6 +451,8 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
   // în fața unor meciuri cu mult mai apropiate (Celtic–LASK, 21h).
   const heroMatch = heroPool[0] || allSorted[0] || null;
   const heroStatus = heroMatch ? getMatchStatus(heroMatch, now) : null;
+  // scorul/minutul live afișat (manual de la Admin sau automat, ESPN) — aceeași sursă ca ecranul LIVE
+  const heroLive = heroMatch ? getDisplayMatchState(heroMatch, now) : null;
   const heroTheme = heroMatch ? getCompetitionTheme(heroMatch.competitionId) : null;
   // Meciuri LIVE suplimentare (dincolo de cel din hero) — BUG P0 reparat:
   // înainte dispăreau complet, nu apăreau nici în hero (doar heroPool[0]),
@@ -676,7 +678,9 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
                           ⭐ Meciul Săptămânii · Punctaj Dublu{onOpenFeaturedMatch ? " · VEZI DETALII →" : ""}
                         </span>
                       )}
-                      {heroStatus === "live" && <Pill tone="green">● LIVE{heroMatch.liveMinute != null ? ` · ${heroMatch.liveMinute}'` : ""}</Pill>}
+                      {heroStatus === "live" && (heroLive.isFinalUnofficial
+                        ? <Pill tone="gold">Final · neoficial</Pill>
+                        : <Pill tone="green">● LIVE{heroLive.minute != null ? ` · ${heroLive.minute}'` : ""}</Pill>)}
                       {heroStatus === "paused" && <Pill tone="gold">Pauză</Pill>}
                       {heroStatus === "finished" && <Pill tone="gold">Final</Pill>}
                       {heroStatus === "postponed" && <Pill tone="gold">Amânat</Pill>}
@@ -709,8 +713,8 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
                   )}
                   {heroStatus === "live" && (
                     <>
-                      {heroMatch.realScoreA != null && heroMatch.realScoreB != null ? (
-                        <div style={s.finalScore}>{heroMatch.realScoreA} – {heroMatch.realScoreB}</div>
+                      {heroLive.scoreA != null && heroLive.scoreB != null ? (
+                        <div style={s.finalScore}>{heroLive.scoreA} – {heroLive.scoreB}</div>
                       ) : (
                         <div style={s.liveNote}>LIVE · rezultat neintrodus încă</div>
                       )}
@@ -824,12 +828,19 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
                       <div style={s.otherLiveMid}>
                         <div style={s.otherLiveTeams}>{m.homeTeam} – {m.awayTeam}</div>
                         <div style={s.otherLiveScoreRow}>
-                          {m.realScoreA != null && m.realScoreB != null ? (
-                            <span style={s.otherLiveScore}>{m.realScoreA} – {m.realScoreB}</span>
-                          ) : (
-                            <span style={s.otherLiveScorePending}>rezultat neintrodus</span>
-                          )}
-                          <span style={s.otherLiveMinute}>● LIVE{m.liveMinute != null ? ` ${m.liveMinute}'` : ""}</span>
+                          {(() => {
+                            const d = getDisplayMatchState(m, now);
+                            return (
+                              <>
+                                {d.scoreA != null && d.scoreB != null ? (
+                                  <span style={s.otherLiveScore}>{d.scoreA} – {d.scoreB}</span>
+                                ) : (
+                                  <span style={s.otherLiveScorePending}>rezultat neintrodus</span>
+                                )}
+                                <span style={s.otherLiveMinute}>{d.isFinalUnofficial ? "FINAL · neoficial" : `● LIVE${d.minute != null ? ` ${d.minute}'` : ""}`}</span>
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
                       <ClubLogo teamName={m.awayTeam} size={34} />

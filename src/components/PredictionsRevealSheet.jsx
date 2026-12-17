@@ -4,6 +4,7 @@ import { db } from "../firebase";
 import { getRevealData } from "../services/revealDataCache";
 import { computeMainScore } from "../services/scoringEngine";
 import { tierFor, TIER_ORDER } from "../utils/liveTiers";
+import { getDisplayMatchState } from "../utils/matchStatus";
 import PlayerAvatar from "./PlayerAvatar";
 import ClubLogo from "./ClubLogo";
 import { color, font, radius } from "../matchdayTheme";
@@ -83,7 +84,7 @@ export default function PredictionsRevealSheet({ match, isFeatured, currentUserI
   // Realtime STRICT cât panoul e deschis — doar pentru meciuri LIVE (un
   // meci FINISHED nu-și mai schimbă scorul; SCHEDULED n-are sens aici).
   useEffect(() => {
-    if (match.status !== "live") return;
+    if (getDisplayMatchState(match).status !== "live") return; // live manual SAU automat (ESPN)
     const unsub = onSnapshot(doc(db, "matches", match.id), (snap) => {
       if (snap.exists()) setLiveMatch((prev) => ({ ...prev, ...snap.data() }));
     });
@@ -91,9 +92,11 @@ export default function PredictionsRevealSheet({ match, isFeatured, currentUserI
   }, [match.id, match.status]);
 
   const ownPrediction = rows.find((r) => r.uid === currentUserId) || null;
-  const liveA = liveMatch.realScoreA;
-  const liveB = liveMatch.realScoreB;
-  const isLive = match.status === "live";
+  // Live: scorul afișat peste tot (manual de la Admin sau automat) — aceeași sursă ca ecranul LIVE.
+  const liveDisplay = getDisplayMatchState(liveMatch);
+  const isLive = liveDisplay.status === "live";
+  const liveA = isLive ? liveDisplay.scoreA : liveMatch.realScoreA;
+  const liveB = isLive ? liveDisplay.scoreB : liveMatch.realScoreB;
   const isFinished = match.status === "finished";
 
   const decorated = rows.map((r) => ({

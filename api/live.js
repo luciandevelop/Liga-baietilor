@@ -13,6 +13,10 @@
 // ══════════════════════════════════════════════════════════════════
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue } from "firebase-admin/firestore";
+
+// Legătură schimbată/ștearsă → jucătorii nu mai văd datele vechi.
+const CLEAR_LIVE_API = () => Object.fromEntries(["liveApiStatus", "liveApiScoreA", "liveApiScoreB", "liveApiMinute", "liveApiExtra",
+  "liveApiEvents", "liveApiStats", "liveApiUpdatedAt", "liveApiSource"].map((k) => [k, FieldValue.delete()]));
 import { getAdminDb } from "./_lib/firebaseAdmin.js";
 import { linkOne, makeFetcher, runLiveTick } from "./_lib/liveSync.js";
 import { teamScore, espnDateFor } from "./_lib/espnLive.js";
@@ -71,7 +75,7 @@ export default async function handler(req, res) {
       const link = { league: String(league), eventId: String(eventId), swapped,
         espnHome: swapped ? A.displayName : H.displayName, espnAway: swapped ? H.displayName : A.displayName,
         date: espnDateFor(dateMs), by: "manual", at: Date.now() };
-      await ref.update({ espn: link, liveProbe: FieldValue.delete() });
+      await ref.update({ espn: link, liveProbe: FieldValue.delete(), ...CLEAR_LIVE_API() });
       return send(res, 200, { ok: true, link });
     }
 
@@ -84,7 +88,7 @@ export default async function handler(req, res) {
 
     if (action === "unlink") {
       if (!body.matchId) return send(res, 400, { ok: false, error: "params" });
-      await db.doc(`matches/${body.matchId}`).update({ espn: FieldValue.delete(), liveProbe: FieldValue.delete() });
+      await db.doc(`matches/${body.matchId}`).update({ espn: FieldValue.delete(), liveProbe: FieldValue.delete(), ...CLEAR_LIVE_API() });
       return send(res, 200, { ok: true });
     }
 

@@ -261,9 +261,15 @@ export function normalizeEvent(ev, league, swapped = false) {
   const { minute, extra } = parseClock(status.displayClock);
   const num = (x) => (x === undefined || x === null || x === "" ? null : Number(x));
 
-  const events = (comp.details || []).map((d) => {
+  // Loviturile de departajare (shootout) NU sunt goluri/cartonașe — le
+  // ignorăm complet. Tipul se ia din steagurile ESPN + text exact
+  // („Penalty - Scored” conține „red”, deci nu căutăm litere la întâmplare).
+  const details = comp.details || [];
+  const events = details.filter((d) => !d.shootout).map((d) => {
     const txt = String(d.type?.text || "").toLowerCase();
-    const type = d.redCard || /red/.test(txt) ? "red" : d.yellowCard || /yellow/.test(txt) ? "yellow" : d.scoringPlay || /goal/.test(txt) ? "goal" : null;
+    const type = d.redCard || /\bred card\b|second yellow/.test(txt) ? "red"
+      : d.yellowCard || /\byellow card\b/.test(txt) ? "yellow"
+      : d.scoringPlay || /\bgoal\b/.test(txt) ? "goal" : null;
     if (!type) return null;
     const clock = parseClock(d.clock?.displayValue);
     const player = d.athletesInvolved?.[0]?.displayName || null;
@@ -275,19 +281,53 @@ export function normalizeEvent(ev, league, swapped = false) {
     };
   }).filter(Boolean);
 
-  const count = (type, side) => events.filter((e) => e.type === type && e.team === side).length;
+  // ── Noi punctăm DOAR cele 90 de minute (cu adaosul reprizei a 2-a).
+  // Prelungirile (minutul 91–120) și penaltiurile NU contează: din clipa
+  // în care s-a terminat timpul regulamentar, meciul e „Final” pentru noi,
+  // cu scorul, golurile și cartonașele de până în minutul 90+. ──
+  const afterRegulation = ["BT", "ET", "P", "AET", "PEN"].includes(code);
+  const inRegulation = (e) => e.minute == null || e.minute <= 90;
+  const regEvents = events.filter(inRegulation);
+  const etGoals = (side) => events.filter((e) => e.type === "goal" && e.team === side && !inRegulation(e)).length;
+  // Cornerele vin de la ESPN doar ca total pe meci (cu prelungiri cu tot);
+  // dacă s-au jucat prelungiri, liveSync păstrează ultima citire din 90'.
+  const extraTimePlayed = afterRegulation && code !== "BT" && (["ET", "AET"].includes(code) || (minute ?? 0) > 90 || events.some((e) => !inRegulation(e)));
+  const count = (type, side) => regEvents.filter((e) => e.type === type && e.team === side).length;
+  const total = (c) => (code === "NS" ? null : num(c.score));
+  const sA = total(ourHome);
+  const sB = total(ourAway);
   return {
     eventId: String(ev.id), league, swapped: !!swapped,
     espnHome: ourHome.team?.displayName || null, espnAway: ourAway.team?.displayName || null,
-    state: status.type?.state || "pre", statusName: status.type?.name || null, status: code,
-    clock: status.displayClock || null, minute, extraMinute: extra,
-    scoreA: code === "NS" ? null : num(ourHome.score), scoreB: code === "NS" ? null : num(ourAway.score),
-    events,
+    state: status.type?.state || "pre", statusName: status.type?.name || null,
+    status: afterRegulation ? "FT" : code, espnStatus: code, afterRegulation, extraTimePlayed,
+    clock: afterRegulation ? "90'" : status.displayClock || null,
+    minute: afterRegulation ? 90 : minute, extraMinute: afterRegulation ? null : extra,
+    scoreA: sA == null ? null : afterRegulation ? sA - etGoals("home") : sA,
+    scoreB: sB == null ? null : afterRegulation ? sB - etGoals("away") : sB,
+    events: regEvents,
     corners: { home: statNum(ourHome, "wonCorners"), away: statNum(ourAway, "wonCorners") },
     yellow: { home: count("yellow", "home"), away: count("yellow", "away") },
     red: { home: count("red", "home"), away: count("red", "away") },
     kickoffIso: ev.date || null,
   };
+}
+
+// ── Cartonașe după regula noastră: galben = 1, roșu direct = 2, al doilea
+// galben (roșu după un galben) = încă 1. Pe jucător, ca să nu conteze dacă
+// ESPN trimite la al doilea galben și „Yellow Card”, și „Red Card”. ──
+export function appCardsTotal(events) {
+  const byPlayer = new Map();
+  let total = 0;
+  for (const e of [...(events || [])].sort((a, b) => (a.minute ?? 0) - (b.minute ?? 0))) {
+    if (e.type !== "yellow" && e.type !== "red") continue;
+    const key = `${e.team}|${e.player || e.id}`;
+    const p = byPlayer.get(key) || { y: 0 };
+    if (e.type === "yellow") { if (p.y < 2) { p.y++; total++; } }
+    else { total += p.y >= 2 ? 0 : p.y === 1 ? 1 : 2; p.y = 2; }
+    byPlayer.set(key, p);
+  }
+  return total;
 }
 
 // Ziua ESPN (YYYYMMDD) a unui meci. ESPN grupează pe zile după ora SUA;

@@ -126,8 +126,9 @@ export function SeasonDecor() {
     size();
     // 3 planuri: departe (mici, lenți), mijloc, aproape (mari, moi, puțini)
     const mk = (z, init) => ({ z, x: Math.random() * W, y: init ? Math.random() * H : -20, r: z === 2 ? 5 + Math.random() * 6 : z === 1 ? 1.6 + Math.random() * 1.2 : 0.7 + Math.random() * 0.8,
-      v: z === 2 ? 38 + Math.random() * 20 : z === 1 ? 22 + Math.random() * 12 : 10 + Math.random() * 8, a: z === 2 ? 0.22 + Math.random() * 0.14 : z === 1 ? 0.7 : 0.5, ph: Math.random() * 6.28 });
-    const P = [...Array.from({ length: 18 }, () => mk(0, true)), ...Array.from({ length: 12 }, () => mk(1, true)), ...Array.from({ length: 4 }, () => mk(2, true))];
+      v: z === 2 ? 38 + Math.random() * 20 : z === 1 ? 22 + Math.random() * 12 : 10 + Math.random() * 8, a: z === 2 ? 0.16 + Math.random() * 0.1 : z === 1 ? 0.5 : 0.38, ph: Math.random() * 6.28 });
+    // mai puțini și mai fini (dec 2026: zăpada doar în fundal, nu peste conținut)
+    const P = [...Array.from({ length: 14 }, () => mk(0, true)), ...Array.from({ length: 8 }, () => mk(1, true)), ...Array.from({ length: 2 }, () => mk(2, true))];
     const draw = (t) => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
       ctx.clearRect(0, 0, W, H);
@@ -162,7 +163,8 @@ export function SeasonDecor() {
         ))}
         <Pines />
       </div>
-      <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 41 }} />
+      {/* zăpada stă ÎN SPATELE conținutului (peste fundal, sub carduri și texte) */}
+      <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: -1 }} />
     </>
   );
 }

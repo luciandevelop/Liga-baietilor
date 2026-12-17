@@ -9,6 +9,10 @@ import { color, font } from "../matchdayTheme";
 //
 // `rightSlot` — de regulă badge-ul de status (LIVE/Programat/Final),
 // randat mic și discret, ca să nu concureze vizual cu competiția.
+const STRIP_TONE = {
+  "uefa-conference-league": { secondary: "#1E9E62", primary: "#0B6B3E" },
+};
+
 export default function CompetitionHeaderStrip({ match, rightSlot, size = "md" }) {
   if (!match?.competitionId && !match?.competitionName) return null;
   // Meci importat înainte să existe tema competiției (competitionId gol):
@@ -21,7 +25,11 @@ export default function CompetitionHeaderStrip({ match, rightSlot, size = "md" }
 
   // Gradient radial — mai luminos în colțul stânga-sus, se stinge spre
   // culoarea de bază a cardului la margini. Nu un dreptunghi colorat plin.
-  const headerGradient = `radial-gradient(120% 160% at 30% 15%, ${theme.secondaryColor} 0%, ${theme.primaryColor} 55%, #0d0e14 130%)`;
+  // Doar pe bandă, unele culori de brand sunt prea aprinse (verdele neon de
+  // la Conference League „țipă”) → nuanță mai adâncă, în același stil.
+  // Restul temei (chenar, strălucire, insignă) rămâne neschimbat.
+  const tone = STRIP_TONE[compId] || null;
+  const headerGradient = `radial-gradient(120% 160% at 30% 15%, ${tone?.secondary || theme.secondaryColor} 0%, ${tone?.primary || theme.primaryColor} 55%, #0d0e14 130%)`;
 
   return (
     <div style={{ position: "relative", overflow: "hidden", height: size === "lg" ? 64 : 58 }}>

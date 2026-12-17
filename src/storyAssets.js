@@ -27,7 +27,12 @@ export const STORY_EXTRAS = {
     durations: { 12: 10000, 13: 10000, 14: 10000, 15: 9000 }, // total 1:45, cât piesa
     blurFill: true, // fără benzi negre: spațiul liber se umple cu aceeași imagine, estompată
   },
-  "sezon-4/etapa-1": { blurFill: true },
+  "sezon-4/etapa-1": {
+    music: "/stories/sezon-4/etapa-1/muzica.mp3",
+    // 55 s — piesa se încheie în pauza dintre strofe (stingere 51,4 → 54,8 s)
+    durations: { 1: 8500, 2: 9500, 3: 7500, 4: 7500, 5: 7000, 6: 7500, 7: 7500 },
+    blurFill: true,
+  },
 };
 
 export function storyExtrasFor(slideUrls) {

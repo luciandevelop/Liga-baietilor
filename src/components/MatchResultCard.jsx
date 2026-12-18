@@ -99,22 +99,35 @@ export default function MatchResultCard({ match, onSave, onChangeStatus, disable
       </div>
       {statusError && <div style={s.err}>{statusError}</div>}
 
-      {!hasResult && match.liveApiScoreA != null && match.liveApiScoreB != null && (
-        <div style={s.apiSuggestBox}>
-          <span style={s.apiSuggestText}>
-            API: {match.liveApiScoreA}–{match.liveApiScoreB}
-            {match.liveApiStatus ? ` (${match.liveApiStatus})` : ""}
-          </span>
-          <button
-            type="button"
-            style={s.apiSuggestBtn}
-            disabled={disabled || saving}
-            onClick={() => { setScoreA(match.liveApiScoreA); setScoreB(match.liveApiScoreB); }}
-          >
-            Preia scorul
-          </button>
-        </div>
-      )}
+      {!hasResult && match.liveApiScoreA != null && match.liveApiScoreB != null && (() => {
+        // Cornerele și cartonașele citite automat (ESPN), dacă există.
+        // Cartonașe = regula noastră (galben 1, roșu direct 2), calculată la citire.
+        const st = match.liveApiStats || {};
+        const apiCorners = st.corners && st.corners.home != null && st.corners.away != null ? st.corners.home + st.corners.away : null;
+        const apiCards = st.cardsTotal != null ? st.cardsTotal : null;
+        return (
+          <div style={s.apiSuggestBox}>
+            <span style={s.apiSuggestText}>
+              API: {match.liveApiScoreA}–{match.liveApiScoreB}
+              {apiCorners != null ? ` · 🚩 ${apiCorners}${st.cornersAt != null ? ` (la ${st.cornersAt}')` : ""}` : ""}
+              {apiCards != null ? ` · 🟨 ${apiCards}` : ""}
+              {match.liveApiStatus ? ` (${match.liveApiStatus})` : ""}
+            </span>
+            <button
+              type="button"
+              style={s.apiSuggestBtn}
+              disabled={disabled || saving}
+              onClick={() => {
+                setScoreA(match.liveApiScoreA); setScoreB(match.liveApiScoreB);
+                if (apiCorners != null) setCorners(apiCorners);
+                if (apiCards != null) setCards(apiCards);
+              }}
+            >
+              {apiCorners != null || apiCards != null ? "Preia tot" : "Preia scorul"}
+            </button>
+          </div>
+        );
+      })()}
 
       <div style={s.inputsBox}>
         <div style={s.scoreRow}>

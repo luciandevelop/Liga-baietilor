@@ -17,6 +17,7 @@ import {
   listGameweeks,
   bulkCreateMatches,
   listMatches,
+  listenMatches,
   resetAllTestData, migrateSpecialPointsFromScores,
   setFeaturedMatches,
   deleteMatch,
@@ -1641,6 +1642,15 @@ export default function AdminScreen({ onBack }) {
     if (!selectedSeasonId) return;
     refreshGameweeks(selectedSeasonId);
   }, [selectedSeasonId]);
+
+  // Pe tab-ul Rezultate, meciurile se ascultă în TIMP REAL: altfel datele
+  // ESPN (liveApi*, scrise de server în timpul meciului) nu ajungeau pe
+  // carduri dacă Adminul era deschis dinainte de start → lipsea „Preia tot”.
+  useEffect(() => {
+    if (tab !== "results" || !selectedGameweekId) return undefined;
+    const unsub = listenMatches(selectedGameweekId, (rows) => setMatches(rows));
+    return () => unsub();
+  }, [tab, selectedGameweekId]);
 
   useEffect(() => {
     refreshMatches(selectedGameweekId);

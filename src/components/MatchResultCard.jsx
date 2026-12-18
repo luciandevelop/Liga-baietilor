@@ -99,16 +99,22 @@ export default function MatchResultCard({ match, onSave, onChangeStatus, disable
       </div>
       {statusError && <div style={s.err}>{statusError}</div>}
 
-      {!hasResult && match.liveApiScoreA != null && match.liveApiScoreB != null && (() => {
+      {match.liveApiScoreA != null && match.liveApiScoreB != null && (() => {
         // Cornerele și cartonașele citite automat (ESPN), dacă există.
         // Cartonașe = regula noastră (galben 1, roșu direct 2), calculată la citire.
         const st = match.liveApiStats || {};
         const apiCorners = st.corners && st.corners.home != null && st.corners.away != null ? st.corners.home + st.corners.away : null;
         const apiCards = st.cardsTotal != null ? st.cardsTotal : null;
+        // După o salvare, blocul rămâne vizibil DOAR dacă ce a citit ESPN diferă
+        // de ce e salvat (ex.: s-a salvat din greșeală 0–0 în timpul meciului).
+        const differs = match.realScoreA !== match.liveApiScoreA || match.realScoreB !== match.liveApiScoreB
+          || (apiCorners != null && match.realCorners !== apiCorners)
+          || (apiCards != null && match.realCards !== apiCards);
+        if (hasResult && !differs) return null;
         return (
           <div style={s.apiSuggestBox}>
             <span style={s.apiSuggestText}>
-              API: {match.liveApiScoreA}–{match.liveApiScoreB}
+              {hasResult ? "ESPN diferă de ce e salvat: " : "API: "}{match.liveApiScoreA}–{match.liveApiScoreB}
               {apiCorners != null ? ` · 🚩 ${apiCorners}${st.cornersAt != null ? ` (la ${st.cornersAt}')` : ""}` : ""}
               {apiCards != null ? ` · 🟨 ${apiCards}` : ""}
               {match.liveApiStatus ? ` (${match.liveApiStatus})` : ""}
@@ -121,6 +127,7 @@ export default function MatchResultCard({ match, onSave, onChangeStatus, disable
                 setScoreA(match.liveApiScoreA); setScoreB(match.liveApiScoreB);
                 if (apiCorners != null) setCorners(apiCorners);
                 if (apiCards != null) setCards(apiCards);
+                setStatus("idle"); // butonul revine la „Salvează”, ca să se vadă că mai trebuie salvat
               }}
             >
               {apiCorners != null || apiCards != null ? "Preia tot" : "Preia scorul"}

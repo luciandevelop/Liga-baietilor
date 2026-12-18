@@ -31,6 +31,7 @@ import SplitFlapClock from "../components/SplitFlapClock";
 import MatchRailCard from "../components/MatchRailCard";
 import Pill from "../components/Pill";
 import FeedCard from "../components/FeedCard";
+import TodayCard from "../components/TodayCard";
 import FeedDetailModal from "../components/FeedDetailModal";
 import PredictionsRevealSheet from "../components/PredictionsRevealSheet";
 import LiveMatchDetails from "../components/LiveMatchDetails";
@@ -906,6 +907,7 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
               <div style={s.sectionLabel}>📰 Feed</div>
               {onOpenFeed && <button type="button" style={s.seeAllBtn} onClick={onOpenFeed}>Vezi tot →</button>}
             </div>
+            <TodayCard now={now} />
             <div style={s.feedList}>
               {feedTop.length === 0 && <div style={s.feedEmpty}>Niciun eveniment încă — revino după primele rezultate.</div>}
               {feedTop.map((e) => (

@@ -341,7 +341,101 @@ export async function processLiveRankChanges(gameweekId) {
   const newOnes = budgeted.filter((e) => !baseEvents.some((b) => b.id === e.id)); // baseEvents deja scrise în tranzacție
   if (newOnes.length > 0) await saveFeedEvents(newOnes);
 
-  return { events: budgeted, observability };
+  // rows + prevRanks: folosite de știrea automată de clasament (mai jos), fără citiri în plus.
+  return { events: budgeted, observability, rows, prevRanks: prevState };
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ȘTIREA AUTOMATĂ DE CLASAMENT (cerută de Lu, dec 2026) — publicată
+// direct, fără Admin → Feed, dar DOAR după minim 4 meciuri validate în
+// etapă (înainte clasamentul e prea volatil). Un singur card PE ZI,
+// actualizat pe loc după fiecare validare (id fix pe zi, nu carduri noi):
+// compară clasamentul ETAPEI de acum cu cel de la începutul zilei și
+// spune cea mai mare urcare, cea mai mare cădere și restul mutărilor de
+// minim 3 locuri. Dacă nimeni nu mai are 3+ locuri, cardul zilei dispare.
+// Dacă Adminul l-a ignorat în Admin → Feed, rămâne ignorat.
+// Restul mecanismului (candidații din Admin → Feed) rămâne neatins.
+// ══════════════════════════════════════════════════════════════════
+const RANK_NEWS_MIN_VALIDATED = 4;
+const RANK_NEWS_MIN_MOVE = 3;
+const RANK_NEWS_FRESH_MS = 24 * 3600 * 1000;
+const RANK_NEWS_OLD_PRIORITY = 45;
+
+function locuri(n) { return n === 1 ? "un loc" : `${n} locuri`; }
+function semn(n) { return n > 0 ? `+${n}` : `−${Math.abs(n)}`; }
+
+export function buildDailyRankNewsEvent(id, baseRanks, rows) {
+  if (!baseRanks || !rows || rows.length === 0) return null;
+  const moves = rows
+    .filter((r) => baseRanks[r.uid])
+    .map((r) => ({ uid: r.uid, nickname: r.nickname, from: baseRanks[r.uid].rank, to: r.rank, moved: baseRanks[r.uid].rank - r.rank }))
+    .filter((m) => Math.abs(m.moved) >= RANK_NEWS_MIN_MOVE);
+  if (moves.length === 0) return null;
+
+  const byClimb = [...moves].filter((m) => m.moved > 0).sort((a, b) => (b.moved - a.moved) || (a.to - b.to));
+  const byDrop = [...moves].filter((m) => m.moved < 0).sort((a, b) => (a.moved - b.moved) || (a.to - b.to));
+  const climb = byClimb[0] || null;
+  const drop = byDrop[0] || null;
+  const others = moves.filter((m) => m !== climb && m !== drop).sort((a, b) => b.moved - a.moved);
+
+  // Titlul = mutarea cea mai mare (urcarea câștigă la egalitate sau dacă duce pe locul 1).
+  const headlineIsClimb = !!climb && (!drop || climb.to === 1 || climb.moved >= Math.abs(drop.moved));
+  let title;
+  if (headlineIsClimb) {
+    title = climb.to === 1
+      ? `🚀 ${climb.nickname} urcă ${locuri(climb.moved)} azi și preia conducerea etapei`
+      : `🚀 ${climb.nickname} urcă ${locuri(climb.moved)} azi în clasamentul etapei: de pe ${climb.from} pe ${climb.to}`;
+  } else {
+    title = `📉 ${drop.nickname} coboară ${locuri(Math.abs(drop.moved))} azi în clasamentul etapei: de pe ${drop.from} pe ${drop.to}`;
+  }
+  const lines = [];
+  if (headlineIsClimb && drop) lines.push(`📉 Cea mai mare cădere: ${drop.nickname}, de pe ${drop.from} pe ${drop.to}`);
+  if (!headlineIsClimb && climb) lines.push(`🚀 Cea mai mare urcare: ${climb.nickname}, de pe ${climb.from} pe ${climb.to}`);
+  if (others.length > 0) lines.push(`Alte mutări mari: ${others.map((m) => `${m.nickname} ${semn(m.moved)}`).join(", ")}`);
+
+  const biggest = Math.max(...moves.map((m) => Math.abs(m.moved)));
+  return {
+    id, type: TYPE.RANK, subtype: "daily_rank_news", ts: Date.now(),
+    importance: IMPORTANCE.BIG_CLIMB, priority: IMPORTANCE.BIG_CLIMB, category: "clasament",
+    actors: moves.map((m) => m.uid), version: 2,
+    icon: climb ? "up" : "down", important: biggest >= 5,
+    title, subtitle: lines.length > 0 ? lines.join("\n") : null,
+    detail: { moves },
+  };
+}
+
+async function countValidatedMatches(gameweekId) {
+  const snap = await getDocs(query(collection(db, "matches"), where("gameweekId", "==", gameweekId)));
+  return snap.docs.filter((d) => d.data().status === "finished").length;
+}
+
+async function publishDailyRankNews(gameweekId, rows, prevRanks) {
+  if (!gameweekId || !prevRanks || !rows || rows.length === 0) return null;
+  const validated = await countValidatedMatches(gameweekId);
+  if (validated < RANK_NEWS_MIN_VALIDATED) return null;
+
+  const dateKey = new Date().toISOString().slice(0, 10);
+  // Clasamentul de la începutul zilei = starea de DINAINTEA primei validări de azi.
+  const baseRef = doc(db, "feedState", `rankDayStart_${gameweekId}_${dateKey}`);
+  const baseSnap = await getDoc(baseRef);
+  let baseRanks = baseSnap.exists() ? baseSnap.data().ranks : null;
+  if (!baseRanks) {
+    baseRanks = prevRanks;
+    await setDoc(baseRef, { ranks: prevRanks, gameweekId, capturedAt: serverTimestamp() });
+  }
+
+  const id = `ranknews_${gameweekId}_${dateKey}`;
+  const ref = doc(db, "feedEvents", id);
+  const existing = await getDoc(ref);
+  if (existing.exists() && existing.data().status === "ignored") return null;
+
+  const event = buildDailyRankNewsEvent(id, baseRanks, rows);
+  if (!event) {
+    if (existing.exists()) await deleteDoc(ref);
+    return null;
+  }
+  await setDoc(ref, { ...event, status: "published" });
+  return event;
 }
 
 // ── Wrapper peste processLiveRankChanges — NU e un al doilea motor de
@@ -356,6 +450,8 @@ export async function processLiveRankChanges(gameweekId) {
 // interiorul unuia singur. ──
 export async function processLiveRankChangesCapped(gameweekId) {
   const result = await processLiveRankChanges(gameweekId);
+  await publishDailyRankNews(gameweekId, result.rows, result.prevRanks)
+    .catch((err) => console.error("Eroare la știrea automată de clasament:", err));
   const clasamentIds = result.events.filter((e) => e.category === "clasament").map((e) => e.id);
   if (clasamentIds.length === 0) return result; // nimic nou azi — cardurile de mai devreme rămân valabile, nu le atingem
 
@@ -1146,7 +1242,7 @@ async function getCachedFunItems() {
 // cât timp există citate eligibile), rotative determinist pe zi —
 // folosit ATÂT de FeedScreen (Vezi tot) CÂT ȘI de getHomeFeedTop
 // (Home) — o singură logică, nicio duplicare. ──
-const QUOTE_SAMPLE_SIZE = 2;
+const QUOTE_SAMPLE_SIZE = 1; // un singur citat pe zi (cerut de Lu, dec 2026)
 
 // Citate — rotație proprie, fără autor repetat în ACELAȘI eșantion.
 // Determinist pe zi (nu Firestore) — cost zero suplimentar, spre
@@ -1237,7 +1333,10 @@ export async function getHomeFeedTop(matches = [], { max = 8 } = {}) {
   // sunt vizibile automat, doar după ce Adminul le publică. Evenimentele
   // scrise ÎNAINTE de acest fix (fără câmp status) rămân vizibile —
   // altfel tot istoricul deja publicat ar dispărea retroactiv. ──
-  const liveVisible = live.filter((e) => e.status !== "candidate" && e.status !== "ignored");
+  // Știrea automată de clasament e „știre mare” doar ~24h; după aceea coboară
+  // în listă, ca zilele trecute să nu țină locul celor noi pe Home.
+  const liveVisible = live.filter((e) => e.status !== "candidate" && e.status !== "ignored")
+    .map((e) => (e.subtype === "daily_rank_news" && Date.now() - (e.ts || 0) > RANK_NEWS_FRESH_MS ? { ...e, priority: RANK_NEWS_OLD_PRIORITY } : e));
   const fun = buildSampledFunEvents();
   const matchesById = Object.fromEntries(matches.map((m) => [m.id, m]));
   const merged = mergeFeedEvents(matchesById, liveVisible, fun, manualRaw);

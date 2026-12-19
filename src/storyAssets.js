@@ -35,9 +35,9 @@ export const STORY_EXTRAS = {
   },
   "sezon-4/etapa-2": {
     music: "/stories/sezon-4/etapa-2/muzica.mp3",
-    // piesa are 12 s: muzica până la 6,5 s, apoi țipetele lui Harry (6,75 → 9,8 s) —
-    // slide-ul 1 se oprește la 6,3 s, ca țipetele să cadă pe slide-ul 2 (câștigătorul, Harry)
-    durations: { 1: 6300, 2: 6500 },
+    // 40 s: remixul Home Alone + țipetele lui Harry mixate la 6,4 s (muzica coboară sub ele) —
+    // slide-ul 1 se oprește la 6 s, ca țipetele să cadă pe slide-ul 2 (câștigătorul, Harry)
+    durations: { 1: 6000, 2: 7000, 3: 5500, 4: 5500, 5: 5500, 6: 5500, 7: 5000 },
     blurFill: true,
   },
 };

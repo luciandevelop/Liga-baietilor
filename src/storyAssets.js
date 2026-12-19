@@ -34,7 +34,7 @@ export const STORY_EXTRAS = {
     blurFill: true,
   },
   "sezon-4/etapa-2": {
-    music: "/stories/sezon-4/etapa-2/muzica.mp3",
+    music: "/stories/sezon-4/etapa-2/melodie.mp3", // nume nou: telefonul ținea minte 1 zi vechea piesă
     // 40 s: remixul Home Alone (doar melodia) — cele 7 slide-uri se termină odată cu piesa
     durations: { 1: 6000, 2: 7000, 3: 5500, 4: 5500, 5: 5500, 6: 5500, 7: 5000 },
     blurFill: true,

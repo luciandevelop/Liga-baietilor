@@ -13,6 +13,8 @@ import { drawFormatFor, effectiveDrawMode, officialOrder } from "./drawService";
 import { PG_TYPE_ID } from "./poisonGiftEngine";
 import { SNOWBALL_TYPE_ID, SNOWBALL_NAME, SNOW_ABSENT_WIN, computeSnowballDuel, decodeSnowball, encodeSnowball, validateSnowball } from "./snowballLogic";
 import { pgResolve, pgErrorText } from "./poisonGiftService";
+import { XMAS_MICI_TYPE_ID, XMAS_MICI_NAME } from "./xmasMiciConfig";
+import { getXmasResults } from "./xmasMiciService";
 import {
   BURSA_TYPE_ID, BURSA_PUBLIC_NAME, BURSA_ENABLED, computeBursaResults, normalizePortfolio, rankingUidsFor, summarizeBursaResult,
 } from "./bursaService";
@@ -59,6 +61,8 @@ export const BONUS_CATALOG = [
   { id: HS_TYPE_ID, label: HS_NAME, active: true },
   // ❄️ Bătaia cu bulgări (Sezonul 4) — perechi ca la Penalty, aceleași colecții (penaltyChoices/penaltySubmitted).
   { id: SNOWBALL_TYPE_ID, label: `❄️ ${SNOWBALL_NAME}`, active: true },
+  // 🎄 Jocurile de sărbători (Sezonul 4, Etapa 4) — 4 jocuri pe rând; norocul se trage pe server (api/xmas).
+  { id: XMAS_MICI_TYPE_ID, label: `🎄 ${XMAS_MICI_NAME}`, active: true },
 ];
 
 // 16 segmente, distribuția aprobată. Ordinea de-aici NU e ordinea vizuală
@@ -1145,6 +1149,7 @@ export async function resolveBonus(gameweekId) {
   let treasureDetailByUid = {}; // doar pentru treasure-hunt  { uid: {status,step,lives,total} }
   let penaltyDetailByUid = {}; // doar pentru penalty-pvp — { uid: {myGoals,mySaves,opponentGoals,opponentSaves} }
   const snowballDetailByUid = {}; // doar pentru Bătaia cu bulgări — { uid: {myHits,oppHits,myPoints,oppPoints,absent} }
+  const xmasDetailByUid = {}; // doar pentru Jocurile de sărbători — { uid: {games:{porc:n,…}, teamBonus} }
   if (bonusType === "mystery-box") {
     const boxValues = secretSnap.exists() ? (secretSnap.data().config?.boxValues || []) : [];
     const picksSnap = await getDocs(collection(db, "weeklySurprises", gameweekId, "mysteryBoxPicks"));
@@ -1228,6 +1233,18 @@ export async function resolveBonus(gameweekId) {
       }
     });
     if (byePlayer) resultsPerUser.push({ uid: byePlayer, points: SNOW_ABSENT_WIN });
+  } else if (bonusType === XMAS_MICI_TYPE_ID) {
+    // 🎄 Jocurile de sărbători: punctele vin DE PE SERVER (acolo s-a tras norocul și acolo stau jocurile),
+    // plus bonusul taberei (+20 câștigătorii, +10 toți la egalitate). Doar după termenul ultimului joc.
+    const r = await getXmasResults(gameweekId);
+    if (!r?.ok) throw new Error(`Jocurile de sărbători: serverul nu a răspuns (${r?.error || "eroare"}).`);
+    if ((r.games || []).some((g) => g.phase !== "over")) throw new Error("Jocurile de sărbători: încă se joacă (termenul ultimului joc nu a trecut).");
+    const byUid = Object.fromEntries((r.rows || []).map((x) => [x.uid, x]));
+    resultsPerUser = activeUids.map((uid) => {
+      const x = byUid[uid];
+      xmasDetailByUid[uid] = { games: Object.fromEntries(Object.entries(x?.games || {}).map(([k, g]) => [k, g.points || 0])), teamBonus: x?.teamBonus || 0 };
+      return { uid, points: x?.final ?? 0 };
+    });
   } else if (bonusType === BRIDGE_TYPE_ID) {
     // 🌉 Podul de Sticlă: punctele din STAREA scrisă de server (nu de client). Doar cine a încasat
     // sau a traversat primește puncte; neîncasat la termen sau eliminat → 0. Fără joc → 0.
@@ -1292,7 +1309,7 @@ export async function resolveBonus(gameweekId) {
     // aici — se consolidează o singură dată, la finalizeGameweek, exact
     // ca la Main (motivul e identic: evită dublarea la Resolve+Finalize).
     resultsPerUser.forEach((r) => {
-      const extra = penaltyDetailByUid[r.uid] ? { penalty: penaltyDetailByUid[r.uid] } : snowballDetailByUid[r.uid] ? { snowball: snowballDetailByUid[r.uid] } : {};
+      const extra = penaltyDetailByUid[r.uid] ? { penalty: penaltyDetailByUid[r.uid] } : snowballDetailByUid[r.uid] ? { snowball: snowballDetailByUid[r.uid] } : xmasDetailByUid[r.uid] ? { xmas: xmasDetailByUid[r.uid] } : {};
       const treasureExtra = treasureDetailByUid[r.uid] ? { treasure: treasureDetailByUid[r.uid] } : {};
       tx.set(doc(db, "weeklySurprises", gameweekId, "results", r.uid), { uid: r.uid, bonusPoints: r.points, ...extra, ...treasureExtra }, { merge: true });
     });

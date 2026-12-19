@@ -40,6 +40,8 @@ import SleighRaceScreen from "./SleighRaceScreen";
 import { SEASON_THEME } from "../seasonTheme";
 import BridgeScreen from "./BridgeScreen";
 import { BRIDGE_TYPE_ID } from "../services/bridgeLogic";
+import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
+import XmasMiciHub from "../components/XmasMiciHub";
 import { color, font, radius } from "../matchdayTheme";
 
 function catalogLabel(list, id) {
@@ -513,6 +515,11 @@ export default function SurprisesScreen({ user, onBack }) {
                   {/* ❄️ Bătaia cu bulgări (Sezonul 4) */}
                   {secretBonus?.type === SNOWBALL_TYPE_ID && (
                     <SnowballSurprise gameweekId={gameweek.id} uid={user.uid} resolved={!!pub?.bonusResolved} myResult={myResult} />
+                  )}
+
+                  {/* 🎄 Jocurile de sărbători (Etapa 4) */}
+                  {secretBonus?.type === XMAS_MICI_TYPE_ID && (
+                    <XmasMiciHub gameweekId={gameweek.id} uid={user.uid} resolved={!!pub?.bonusResolved} myResult={myResult} />
                   )}
 
                   {/* 🌉 Podul de Sticlă */}

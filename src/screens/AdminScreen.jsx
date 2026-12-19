@@ -96,6 +96,8 @@ import { runRedLightAfterValidation } from "../services/redLightService";
 const RedLightShow3D = lazy(() => import("../components/RedLightShow3D"));
 import BridgeAdminPanel from "../components/BridgeAdminPanel";
 import HideSeekAdminPanel, { HideSeekDemoButtons } from "../components/HideSeekAdminPanel";
+import XmasMiciAdminPanel, { XmasMiciDemo } from "../components/XmasMiciAdminPanel";
+import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
 import TugOfWarDemo from "../components/TugOfWarDemo";
 import { HS_TYPE_ID } from "../services/hideSeekEngine";
 import BridgeTestLab from "../components/BridgeTestLab";
@@ -3718,6 +3720,10 @@ export default function AdminScreen({ onBack }) {
                         <HideSeekAdminPanel gameweekId={gw.id} />
                       )}
 
+                      {bonusType === XMAS_MICI_TYPE_ID && (
+                        <XmasMiciAdminPanel gameweekId={gw.id} />
+                      )}
+
                       {bonusType === "mystery-box" && bonusRevealed && (
                         <div style={s.triviaBox}>
                           {data.public?.mysteryBoxAllRevealed ? (
@@ -3888,6 +3894,13 @@ export default function AdminScreen({ onBack }) {
                 <button type="button" style={s.smallBtn} onClick={() => setPenaltyPreviewOpen(true)}>
                   👁 Preview Penalty PvP
                 </button>
+              </SectionCard>
+
+              <SectionCard title="🐷 Preview Jocurile de sărbători (Porcul Norocos) — doar în Admin, 100% local">
+                <p style={s.hint}>
+                  Ecranul cu cele 4 jocuri, ca la jucători, și Porcul Norocos jucabil cap-coadă. Nimic salvat, niciun punct.
+                </p>
+                <XmasMiciDemo />
               </SectionCard>
 
               <SectionCard title="❄️ Preview Bătaia cu bulgări — doar în Admin, 100% local">

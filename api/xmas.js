@@ -10,8 +10,18 @@
 //   POST /api/xmas { action:"state",   gameweekId, game:"porc" }        → pornește jocul (o singură dată) și îl arată
 //   POST /api/xmas { action:"sell",    gameweekId, game:"porc", pig, step }
 //   POST /api/xmas { action:"decide",  gameweekId, game:"porc", choice:{accept:true}|{pig}, step }
+//   POST /api/xmas { action:"knock",   gameweekId, game:"colind", house, step }  · { action:"stop", game:"colind", step }
+//   POST /api/xmas { action:"glass",   gameweekId, game:"sampanie", glass, step }
 //   POST /api/xmas { action:"results", gameweekId }                     → doar Admin: punctele tuturor + bonusul taberei
 //   POST /api/xmas { action:"reset",   gameweekId:"test-…" }            → doar Admin, doar jocurile de test
+//
+// 📺 Războiul Sărbătorilor (Surpriza Mare):
+//   POST /api/xmas { action:"show",      gameweekId }                   → edițiile, ferestrele de vot, votul meu, capii aleși
+//   POST /api/xmas { action:"showVote",  gameweekId, n, picks:[uid,uid] } → votul meu (se poate schimba până la închidere)
+//   POST /api/xmas { action:"showAdmin", gameweekId }                   → doar Admin: cine a votat (fără voturi până la închidere)
+//   POST /api/xmas { action:"gate",      gameweekId }                   → ce am de făcut (pop-up + blocarea pronosticurilor)
+// Voturile stau doar pe server (xmasShow/{gw}/votes) până la închidere; capii se aleg o singură
+// dată, la prima cerere după închidere, cu aleatoriu criptografic (xmasShow/{gw}/capi/{n}).
 // Autentificare: „Authorization: Bearer <ID token Firebase>”.
 //
 // Date (doar server):  xmasMici/{gw}/porc/{uid} = { secret, state, team, … }
@@ -26,7 +36,12 @@ import {
   applyDecision, applySell, autoFinishPorc, initialPorcState, makePorcSecret, publicPorcView,
 } from "../src/services/porcNorocosLogic.js";
 import { XMAS_MICI_TYPE_ID, XMAS_GAMES, xmasGame, xmasGamePhase, xmasTeamBonus } from "../src/services/xmasMiciConfig.js";
+import { applyKnock, applyStop, autoFinishColind, initialColindState, makeColindSecret, publicColindView } from "../src/services/colindLogic.js";
+import { applyGlass, autoFinishSampanie, initialSampanieState, makeSampanieSecret, publicSampanieView } from "../src/services/sampanieLogic.js";
 import { SEASON_CASTS } from "../src/services/seasonCast.js";
+import {
+  SHOW_TYPE_ID, EDITIONS, GAME_BLOCK_BEFORE_END_MS, candidatesFor, edition as showEdition, selectCapi, teamOf, validVote, votePhase, voteWindows,
+} from "../src/services/showConfig.js";
 
 const rng = () => randomInt(0, 1_000_000) / 1_000_000;
 const GW_RE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -79,15 +94,39 @@ export default async function handler(req, res) {
       return send(res, 200, { ok: true, games, now: Date.now() });
     }
 
-    if (["state", "sell", "decide"].includes(action)) {
-      if (body.game !== "porc") return send(res, 400, { ok: false, error: "game" });
+    // Jocurile mici: aceeași mecanică de server pentru toate (secret + stare + mutări verificate).
+    const GAMES = {
+      porc: {
+        make: (pool) => makePorcSecret(rng, pool), init: initialPorcState, view: publicPorcView, auto: (st, sec) => autoFinishPorc(st, sec, rng),
+        moves: {
+          sell: (st, sec, b) => applySell(st, sec, String(b.pig || ""), Number(b.step)),
+          decide: (st, sec, b) => applyDecision(st, sec, b.choice?.accept ? { accept: true } : { pig: String(b.choice?.pig || "") }, Number(b.step)),
+        },
+      },
+      colind: {
+        make: (pool) => makeColindSecret(rng, pool), init: initialColindState, view: publicColindView, auto: (st, sec) => autoFinishColind(st, sec),
+        moves: {
+          knock: (st, sec, b) => applyKnock(st, sec, Number(b.house), Number(b.step)),
+          stop: (st, sec, b) => applyStop(st, sec, Number(b.step)),
+        },
+      },
+    };
+    GAMES.sampanie = {
+      make: (pool) => makeSampanieSecret(rng, pool), init: initialSampanieState, view: publicSampanieView, auto: (st, sec) => autoFinishSampanie(st, sec, rng),
+      moves: { glass: (st, sec, b) => applyGlass(st, sec, Number(b.glass), Number(b.step)) },
+    };
+    const MOVES = ["sell", "decide", "knock", "stop", "glass"];
+    if (action === "state" || MOVES.includes(action)) {
+      const gid = String(body.game || "");
+      const G = GAMES[gid];
+      if (!G || !READY.includes(gid) || (action !== "state" && !G.moves[action])) return send(res, 400, { ok: false, error: "game" });
       const bad = await checkGameweek(); if (bad) return send(res, 200, { ok: false, error: bad });
-      const ref = db.doc(`xmasMici/${gameweekId}/porc/${uid}`);
-      const win = windowOf("porc");
+      const ref = db.doc(`xmasMici/${gameweekId}/${gid}/${uid}`);
+      const win = windowOf(gid);
 
       if (action === "state") {
         const existing = await ref.get();
-        if (existing.exists) { const d = existing.data(); return send(res, 200, { ok: true, view: publicPorcView(d.state, d.secret) }); }
+        if (existing.exists) { const d = existing.data(); return send(res, 200, { ok: true, view: G.view(d.state, d.secret) }); }
         if (win !== "open") return send(res, 200, { ok: false, error: win === "soon" ? "too_early" : "closed" });
         const user = await db.doc(`users/${uid}`).get();
         if (!user.exists || (user.data().status || "active") !== "active") return send(res, 200, { ok: false, error: "not_player" });
@@ -95,33 +134,28 @@ export default async function handler(req, res) {
         const mine = cast[uid];
         if (!mine?.team) return send(res, 200, { ok: false, error: "no_team" });
         let pool = [...new Set(Object.values(cast).filter((e) => e && e.team && e.team !== mine.team && e.character).map((e) => e.character))];
-        if (pool.length < 3) pool = S4.characters.filter((c) => c.team !== mine.team).map((c) => c.id);
+        if (pool.length < 4) pool = S4.characters.filter((c) => c.team !== mine.team).map((c) => c.id);
         const out = await db.runTransaction(async (tx) => {
           const cur = await tx.get(ref);
           if (cur.exists) return cur.data();                       // jocul NU se regenerează niciodată
-          const data = { uid, team: mine.team, secret: makePorcSecret(rng, pool), state: initialPorcState(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
+          const data = { uid, team: mine.team, secret: G.make(pool), state: G.init(), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
           tx.set(ref, data);
           return data;
         });
-        return send(res, 200, { ok: true, view: publicPorcView(out.state, out.secret) });
+        return send(res, 200, { ok: true, view: G.view(out.state, out.secret) });
       }
 
       const out = await db.runTransaction(async (tx) => {
         const cur = await tx.get(ref);
         if (!cur.exists) return { ok: false, error: "not_started" };
         const d = cur.data();
-        if (d.state?.phase === "done") return { ok: false, error: "finished", view: publicPorcView(d.state, d.secret) };
-        if (win === "over") return { ok: false, error: "closed", view: publicPorcView(d.state, d.secret) };
+        if (d.state?.phase === "done") return { ok: false, error: "finished", view: G.view(d.state, d.secret) };
+        if (win === "over") return { ok: false, error: "closed", view: G.view(d.state, d.secret) };
         let next;
-        try {
-          next = action === "sell"
-            ? applySell(d.state, d.secret, String(body.pig || ""), Number(body.step))
-            : applyDecision(d.state, d.secret, body.choice?.accept ? { accept: true } : { pig: String(body.choice?.pig || "") }, Number(body.step));
-        } catch (e) {
-          return { ok: false, error: e.code || "move", view: publicPorcView(d.state, d.secret) };
-        }
+        try { next = G.moves[action](d.state, d.secret, body); }
+        catch (e) { return { ok: false, error: e.code || "move", view: G.view(d.state, d.secret) }; }
         tx.update(ref, { state: next, updatedAt: FieldValue.serverTimestamp(), ...(next.phase === "done" ? { finishedAt: FieldValue.serverTimestamp() } : {}) });
-        return { ok: true, view: publicPorcView(next, d.secret) };
+        return { ok: true, view: G.view(next, d.secret) };
       });
       return send(res, 200, out);
     }
@@ -139,11 +173,11 @@ export default async function handler(req, res) {
         const over = windowOf(gid) === "over";
         for (const s of snaps.docs) {
           let d = s.data();
-          if (gid === "porc" && over && d.state?.phase !== "done") {
+          if (GAMES[gid] && over && d.state?.phase !== "done") {
             d = await db.runTransaction(async (tx) => {
               const cur = await tx.get(s.ref); const c = cur.data();
               if (c.state?.phase === "done") return c;
-              const st = autoFinishPorc(c.state, c.secret, rng);
+              const st = GAMES[gid].auto(c.state, c.secret);
               tx.update(s.ref, { state: st, finishedAt: FieldValue.serverTimestamp(), autoFinished: true });
               return { ...c, state: st };
             });
@@ -167,6 +201,107 @@ export default async function handler(req, res) {
       if (!isTest(gameweekId)) return send(res, 400, { ok: false, error: "not_test" });
       await Promise.all(READY.map((gid) => db.doc(`xmasMici/${gameweekId}/${gid}/${uid}`).delete()));
       return send(res, 200, { ok: true, reset: true });
+    }
+
+    // ══════════════ 📺 RĂZBOIUL SĂRBĂTORILOR ══════════════
+    if (["show", "showVote", "showAdmin", "gate"].includes(action)) {
+      const now = Date.now();
+      const rootRef = db.doc(`xmasShow/${gameweekId}`);
+      async function loadShow() {
+        const [pub, sec] = await Promise.all([db.doc(`weeklySurprises/${gameweekId}`).get(), db.doc(`weeklySurprises/${gameweekId}/secret/main`).get()]);
+        if (!sec.exists || sec.data().type !== SHOW_TYPE_ID) return { error: "not_this_show" };
+        if (!pub.exists || !pub.data().mainRevealed) return { error: "not_revealed" };
+        const cfg = sec.data().config || {};
+        if (!Array.isArray(cfg.editions) || cfg.editions.length !== 4 || !Number.isFinite(cfg.configuredAtMs)) return { error: "no_editions" };
+        return { editions: cfg.editions, windows: voteWindows(cfg.editions, cfg.configuredAtMs) };
+      }
+      // Închide (o singură dată) voturile edițiilor al căror termen a trecut și alege capii.
+      async function ensureClosed(show, cast, root) {
+        const capiByN = {};
+        for (const w of show.windows) {
+          const capiRef = db.doc(`xmasShow/${gameweekId}/capi/${w.n}`);
+          if (root?.closed?.[w.n]) { const c = await capiRef.get(); if (c.exists) { capiByN[w.n] = c.data(); continue; } }
+          if (now < w.closes) break;
+          const vs = await db.collection(`xmasShow/${gameweekId}/votes`).get();
+          const votes = vs.docs.map((d) => d.data()).filter((v) => v.n === w.n).map((v) => ({ voter: v.uid, picks: v.picks }));
+          const sel = await db.runTransaction(async (tx) => {
+            const cur = await tx.get(capiRef);
+            if (cur.exists) return cur.data();                      // rezultatul NU se mai schimbă niciodată
+            const out = { ...selectCapi(w.n, votes, cast, capiByN, rng), closedAt: now, gameweekId };
+            tx.set(capiRef, out);
+            tx.set(rootRef, { closed: { [w.n]: true } }, { merge: true });
+            return out;
+          });
+          capiByN[w.n] = sel;
+        }
+        return capiByN;
+      }
+      const publicCapi = (c) => c && ({ n: c.n, santa: c.santa, grinch: c.grinch, tally: c.tally, draws: c.draws, votes: c.votes, vote: c.vote, closedAt: c.closedAt });
+
+      if (action === "gate") {
+        const obligations = [];
+        const [user, cast] = await Promise.all([db.doc(`users/${uid}`).get(), castOf()]);
+        const active = user.exists && (user.data().status || "active") === "active";
+        if (!active || !teamOf(cast, uid)) return send(res, 200, { ok: true, obligations, blocking: false });
+        const show = await loadShow();
+        if (!show.error) {
+          const root = (await rootRef.get()).data() || {};
+          await ensureClosed(show, cast, root);
+          const w = show.windows.find((x) => votePhase(x, now) === "open");
+          if (w && !root.voted?.[w.n]?.[uid]) obligations.push({ kind: "vote", n: w.n, name: showEdition(w.n).name, closes: w.closes, blockFrom: w.blockFrom, blocking: now >= w.blockFrom });
+        }
+        const [bpub, bsec] = await Promise.all([db.doc(`weeklySurprises/${gameweekId}`).get(), db.doc(`weeklySurprises/${gameweekId}/secret/bonus`).get()]);
+        if (bsec.exists && bsec.data().type === XMAS_MICI_TYPE_ID && bpub.exists && bpub.data().bonusRevealed) {
+          for (const g of XMAS_GAMES.filter((x) => x.ready && xmasGamePhase(x, now) === "open")) {
+            const snap = await db.doc(`xmasMici/${gameweekId}/${g.id}/${uid}`).get();
+            if (snap.exists && snap.data().state?.phase === "done") continue;
+            const end = Date.parse(g.end);
+            obligations.push({ kind: "game", game: g.id, name: g.name, end, blockFrom: end - GAME_BLOCK_BEFORE_END_MS, blocking: now >= end - GAME_BLOCK_BEFORE_END_MS });
+          }
+        }
+        return send(res, 200, { ok: true, obligations, blocking: obligations.some((o) => o.blocking), now });
+      }
+
+      const show = await loadShow();
+      if (show.error) return send(res, 200, { ok: false, error: show.error });
+      const cast = await castOf();
+      const root = (await rootRef.get()).data() || {};
+      const capiByN = await ensureClosed(show, cast, root);
+      const counts = Object.fromEntries(EDITIONS.map((e) => [e.n, Object.keys(root.voted?.[e.n] || {}).length]));
+      const open = show.windows.find((x) => votePhase(x, now) === "open") || null;
+
+      if (action === "showVote") {
+        const n = Number(body.n);
+        const w = show.windows.find((x) => x.n === n);
+        if (!w || votePhase(w, now) !== "open") return send(res, 200, { ok: false, error: votePhase(w, now) === "soon" ? "vote_soon" : "vote_closed" });
+        const user = await db.doc(`users/${uid}`).get();
+        if (!user.exists || (user.data().status || "active") !== "active") return send(res, 200, { ok: false, error: "not_player" });
+        if (!teamOf(cast, uid)) return send(res, 200, { ok: false, error: "no_team" });
+        const picks = Array.isArray(body.picks) ? body.picks.map(String) : [];
+        if (!validVote(n, uid, picks, cast, capiByN)) return send(res, 200, { ok: false, error: "vote_invalid" });
+        await db.doc(`xmasShow/${gameweekId}/votes/${n}_${uid}`).set({ uid, n, picks, updatedAt: FieldValue.serverTimestamp() });
+        await rootRef.set({ voted: { [n]: { [uid]: true } } }, { merge: true });
+        return send(res, 200, { ok: true, myVote: picks, count: Object.keys({ ...(root.voted?.[n] || {}), [uid]: true }).length });
+      }
+
+      if (action === "show") {
+        let myVote = null;
+        if (open) { const v = await db.doc(`xmasShow/${gameweekId}/votes/${open.n}_${uid}`).get(); myVote = v.exists ? v.data().picks : null; }
+        return send(res, 200, {
+          ok: true, now, editions: show.editions, windows: show.windows, myTeam: teamOf(cast, uid), counts,
+          open: open ? { n: open.n, myVote, candidates: candidatesFor(open.n, uid, cast, capiByN) } : null,
+          capi: Object.fromEntries(Object.entries(capiByN).map(([n, c]) => [n, publicCapi(c)])),
+        });
+      }
+
+      if (action === "showAdmin") {
+        if (!(await isAdmin())) return send(res, 403, { ok: false, error: "admin_only" });
+        return send(res, 200, {
+          ok: true, now, editions: show.editions, windows: show.windows, counts,
+          voted: Object.fromEntries(EDITIONS.map((e) => [e.n, Object.keys(root.voted?.[e.n] || {})])),
+          capi: Object.fromEntries(Object.entries(capiByN).map(([n, c]) => [n, publicCapi(c)])),
+        });
+      }
     }
 
     return send(res, 400, { ok: false, error: "action" });

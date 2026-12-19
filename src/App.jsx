@@ -40,6 +40,7 @@ import NicknameScreen from "./screens/NicknameScreen";
 import PendingApprovalScreen from "./screens/PendingApprovalScreen";
 import BottomTabBar from "./components/BottomTabBar";
 import { PollGate } from "./components/PollCard";
+import ShowGate, { PredictionsLock } from "./components/ShowGate";
 import SeasonIntro from "./components/SeasonIntro";
 import { SeasonDecor, loadSeasonCast } from "./components/SeasonIdentity";
 import { applySeasonThemeState, SEASON_THEME } from "./seasonTheme";
@@ -106,6 +107,8 @@ export default function App() {
       </Suspense>
       {/* 🗳️ Votul etapei — obligatoriu până votezi (peste orice ecran) */}
       <PollGate enabled={gate.enabled} isAdmin={gate.isAdmin} />
+      {/* 📺🎄 Etapa 4: pop-up-urile surprizelor (votul capilor de afiș, jocul mic) */}
+      <ShowGate enabled={gate.enabled} />
       {/* 🎄 Zăpada + lumina taberelor — doar cu tema Sezonului 4 activă */}
       <SeasonDecor />
       {viewer && <ViewerPill />}
@@ -209,7 +212,10 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
     }
 
     window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    // 📺🎄 Pop-up-urile surprizelor trimit jucătorul direct la surpriză.
+    function handleGateNavigate(event) { if (event.detail?.view === "surprises") navigateTo("surprises"); }
+    window.addEventListener("pl:navigate", handleGateNavigate);
+    return () => { window.removeEventListener("popstate", handlePopState); window.removeEventListener("pl:navigate", handleGateNavigate); };
   }, []);
 
   // Incrementat la fiecare loadProfile() nou și la logout — orice cerere
@@ -393,7 +399,9 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
   if (view === "predictions") {
     return (
       <>
-        <PredictionsScreen user={user} isAdmin={isAdmin} onBack={goBack} scrollToMatchId={predictionsTarget} onOpenFeaturedMatch={openFeaturedMatch} />
+        <PredictionsLock isAdmin={isAdmin}>
+          <PredictionsScreen user={user} isAdmin={isAdmin} onBack={goBack} scrollToMatchId={predictionsTarget} onOpenFeaturedMatch={openFeaturedMatch} />
+        </PredictionsLock>
         <BottomTabBar active="pronosticuri" onChange={handleBottomTabGlobal} />
       </>
     );

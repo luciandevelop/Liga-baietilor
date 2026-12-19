@@ -161,6 +161,20 @@ export const COMPETITION_THEMES = {
     badgeTextColor: "#5CC98E",
     pattern: "diagonal",
   },
+  // Supercoppa Italiana — albastru închis + auriu (trofeul), ca să nu
+  // semene cu Coppa Italia (verde-roșu) sau cu Serie A (bleumarin-gri).
+  "supercoppa-italiana": {
+    name: "Supercoppa Italiana",
+    primaryColor: "#0B2A6B",
+    secondaryColor: "#C9A227",
+    accentColor: "#FFFFFF",
+    borderColor: "rgba(201,162,39,0.4)",
+    glowColor: "rgba(201,162,39,0.28)",
+    backgroundGradient: "linear-gradient(135deg, rgba(11,42,107,0.2), rgba(201,162,39,0.06))",
+    badgeBackground: "rgba(201,162,39,0.18)",
+    badgeTextColor: "#E8C85A",
+    pattern: "diagonal",
+  },
   "ligue-1": {
     name: "Ligue 1",
     primaryColor: "#DAE000",
@@ -183,6 +197,32 @@ export const COMPETITION_THEMES = {
     backgroundGradient: "linear-gradient(135deg, rgba(232,72,12,0.18), rgba(0,61,165,0.06))",
     badgeBackground: "rgba(232,72,12,0.18)",
     badgeTextColor: "#FF8A5C",
+    pattern: "diagonal",
+  },
+  // Scoția și Belgia — sigla există deja în assets/competitions, lipsea
+  // doar tema (fără ea meciurile se importau gri și fără siglă).
+  "scottish-premiership": {
+    name: "Scottish Premiership",
+    primaryColor: "#0F3B5F",
+    secondaryColor: "#1FA2A8",
+    accentColor: "#FFFFFF",
+    borderColor: "rgba(31,162,168,0.4)",
+    glowColor: "rgba(31,162,168,0.28)",
+    backgroundGradient: "linear-gradient(135deg, rgba(15,59,95,0.2), rgba(31,162,168,0.06))",
+    badgeBackground: "rgba(31,162,168,0.18)",
+    badgeTextColor: "#6FD6DA",
+    pattern: "diagonal",
+  },
+  "belgian-pro-league": {
+    name: "Jupiler Pro League",
+    primaryColor: "#1A1A1A",
+    secondaryColor: "#E8B500",
+    accentColor: "#EF3340",
+    borderColor: "rgba(232,181,0,0.38)",
+    glowColor: "rgba(232,181,0,0.26)",
+    backgroundGradient: "linear-gradient(135deg, rgba(232,181,0,0.16), rgba(239,51,64,0.05))",
+    badgeBackground: "rgba(232,181,0,0.18)",
+    badgeTextColor: "#F2CC4D",
     pattern: "diagonal",
   },
   "superliga": {
@@ -285,6 +325,11 @@ const COMPETITION_NAME_ALIASES = {
   "english-league-cup": "efl-cup",
   "coppa-italia-frecciarossa": "coppa-italia",
   "cupa-italiei": "coppa-italia",
+  "supercoppa": "supercoppa-italiana",
+  "supercupa-italiei": "supercoppa-italiana",
+  "spfl": "scottish-premiership",
+  "jupiler-pro-league": "belgian-pro-league",
+  "pro-league": "belgian-pro-league",
 };
 
 export function resolveCompetitionPreset(rawName) {

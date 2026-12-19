@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import PorcNorocosGame from "./PorcNorocosGame";
+import ColindatoriiGame from "./ColindatoriiGame";
+import SampaniaGame from "./SampaniaGame";
 import { getAvatarUrl } from "../assets/avatars";
 import { useSeasonCast } from "./SeasonIdentity";
+import { refreshGate } from "./ShowGate";
 import { XMAS_GAMES, XMAS_GAME_MAX, xmasGamePhase } from "../services/xmasMiciConfig";
-import { getXmasStatus, porcServerAdapter, xmasErrorText } from "../services/xmasMiciService";
+import { colindServerAdapter, getXmasStatus, porcServerAdapter, sampanieServerAdapter, xmasErrorText } from "../services/xmasMiciService";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎄 JOCURILE DE SĂRBĂTORI — ecranul surprizei mici (Etapa 4).
@@ -27,7 +30,7 @@ export function buildGameCast(cfg, cast) {
   return out;
 }
 
-const THUMB = { porc: ["interlop", "lux", "zburator"] };
+const THUMB = { porc: ["/s4/porc/porc_interlop.webp", "/s4/porc/porc_lux.webp", "/s4/porc/porc_zburator.webp"], colind: ["/s4/bulgari/casuta.webp"] };
 
 export function XmasGameOverlay({ children }) {
   useEffect(() => {
@@ -41,11 +44,11 @@ export function XmasGameOverlay({ children }) {
   );
 }
 
-export function XmasGamesStrip({ statusOf, onPlay, now = Date.now() }) {
+export function XmasGamesStrip({ statusOf, onPlay, now = Date.now(), forceOpen = false }) {
   return (
     <div style={st.grid}>
       {XMAS_GAMES.map((g, i) => {
-        const phase = xmasGamePhase(g, now), s = statusOf(g.id) || {};
+        const phase = forceOpen && g.ready ? "open" : xmasGamePhase(g, now), s = statusOf(g.id) || {};
         const live = g.ready && phase === "open";
         const color = g.ready; // jocul curent (gata) e colorat; cele care vin sunt alb-negru
         let label, cta = null;
@@ -58,7 +61,7 @@ export function XmasGamesStrip({ statusOf, onPlay, now = Date.now() }) {
           <div key={g.id} style={{ ...st.card, ...(color ? st.cardOn : st.cardOff), ...(live && !s.done ? st.cardLive : null) }}>
             <div style={st.num}>{i + 1}</div>
             <div style={{ ...st.thumb, filter: color ? "none" : "grayscale(1) brightness(.6)" }}>
-              {THUMB[g.id] ? THUMB[g.id].map((p, k) => <img key={p} src={`/s4/porc/porc_${p}.webp`} alt="" style={{ ...st.thumbImg, zIndex: k === 1 ? 2 : 1, height: k === 1 ? "100%" : "84%" }} />) : <span style={st.emoji}>{g.emoji}</span>}
+              {THUMB[g.id] ? THUMB[g.id].map((p, k, all) => <img key={p} src={p} alt="" style={{ ...st.thumbImg, zIndex: k === 1 ? 2 : 1, height: all.length === 1 || k === 1 ? "100%" : "84%" }} />) : <span style={st.emoji}>{g.emoji}</span>}
             </div>
             <div style={st.body}>
               <div style={st.name}>{g.name}</div>
@@ -90,7 +93,7 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
   const gameCast = useMemo(() => buildGameCast(cfg, cast), [cfg, cast]);
   const mine = cast?.[uid];
   const me = mine ? { figureCode: figureCodeOf(mine.avatarId), team: mine.team } : null;
-  const adapter = useMemo(() => (open === "porc" ? porcServerAdapter(gameweekId) : null), [open, gameweekId]);
+  const adapter = useMemo(() => (open === "porc" ? porcServerAdapter(gameweekId) : open === "colind" ? colindServerAdapter(gameweekId) : open === "sampanie" ? sampanieServerAdapter(gameweekId) : null), [open, gameweekId]);
   const total = status ? Object.values(status).reduce((a, g) => a + (g.done ? g.points || 0 : 0), 0) : 0;
 
   return (
@@ -99,10 +102,22 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
       {!resolved && status && <div style={st.total}>Punctele tale la jocurile de sărbători: <b>{total} PCT</b></div>}
       {err && <div style={st.err}>{err}</div>}
       <XmasGamesStrip statusOf={(id) => status?.[id]} onPlay={(id) => setOpen(id)} />
+      {open === "colind" && adapter && (
+        <XmasGameOverlay>
+          <ColindatoriiGame adapter={adapter} me={me} cast={gameCast}
+            errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => { setTick((t) => t + 1); refreshGate(true); }} />
+        </XmasGameOverlay>
+      )}
+      {open === "sampanie" && adapter && (
+        <XmasGameOverlay>
+          <SampaniaGame adapter={adapter} me={me} cast={gameCast}
+            errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => { setTick((t) => t + 1); refreshGate(true); }} />
+        </XmasGameOverlay>
+      )}
       {open === "porc" && adapter && (
         <XmasGameOverlay>
           <PorcNorocosGame adapter={adapter} me={me} cast={gameCast} layoutSeed={`${gameweekId}_${uid}`}
-            errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => setTick((t) => t + 1)} />
+            errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => { setTick((t) => t + 1); refreshGate(true); }} />
         </XmasGameOverlay>
       )}
     </div>

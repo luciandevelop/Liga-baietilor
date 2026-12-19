@@ -33,6 +33,13 @@ export const STORY_EXTRAS = {
     durations: { 1: 8500, 2: 9500, 3: 7500, 4: 7500, 5: 7000, 6: 7500, 7: 7500 },
     blurFill: true,
   },
+  "sezon-4/etapa-2": {
+    music: "/stories/sezon-4/etapa-2/muzica.mp3",
+    // piesa are 12 s: muzica până la 6,5 s, apoi țipetele lui Harry (6,75 → 9,8 s) —
+    // slide-ul 1 se oprește la 6,3 s, ca țipetele să cadă pe slide-ul 2 (câștigătorul, Harry)
+    durations: { 1: 6300, 2: 6500 },
+    blurFill: true,
+  },
 };
 
 export function storyExtrasFor(slideUrls) {

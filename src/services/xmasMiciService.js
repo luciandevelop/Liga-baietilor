@@ -11,6 +11,7 @@ export const XMAS_ERRORS = {
   too_early: "Jocul nu a început încă.",
   closed: "Termenul jocului a trecut.",
   finished: "Ai terminat deja jocul.",
+  no_pick: "Alege întâi o casă.",
   stale: "Alegerea a fost deja înregistrată.",
   not_started: "Jocul nu a pornit.",
   not_player: "Nu ești jucător activ.",
@@ -58,5 +59,30 @@ export function porcServerAdapter(gameweekId) {
     load: async () => unwrap(await xmasCall("state", { gameweekId, game: "porc" })),
     sell: async (pig, step) => unwrap(await xmasCall("sell", { gameweekId, game: "porc", pig, step })),
     decide: async (choice, step) => unwrap(await xmasCall("decide", { gameweekId, game: "porc", choice, step })),
+  };
+}
+
+// Colindătorii jucat pe server.
+export function colindServerAdapter(gameweekId) {
+  const unwrap = (r) => {
+    if (r?.ok) return r.view;
+    const e = new Error(r?.error || "server"); e.code = r?.error || "server"; e.view = r?.view || null; throw e;
+  };
+  return {
+    load: async () => unwrap(await xmasCall("state", { gameweekId, game: "colind" })),
+    knock: async (house, step) => unwrap(await xmasCall("knock", { gameweekId, game: "colind", house, step })),
+    stop: async (step) => unwrap(await xmasCall("stop", { gameweekId, game: "colind", step })),
+  };
+}
+
+// Șampania jucată pe server.
+export function sampanieServerAdapter(gameweekId) {
+  const unwrap = (r) => {
+    if (r?.ok) return r.view;
+    const e = new Error(r?.error || "server"); e.code = r?.error || "server"; e.view = r?.view || null; throw e;
+  };
+  return {
+    load: async () => unwrap(await xmasCall("state", { gameweekId, game: "sampanie" })),
+    glass: async (glass, step) => unwrap(await xmasCall("glass", { gameweekId, game: "sampanie", glass, step })),
   };
 }

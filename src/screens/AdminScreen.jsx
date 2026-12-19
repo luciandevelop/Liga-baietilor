@@ -97,6 +97,8 @@ const RedLightShow3D = lazy(() => import("../components/RedLightShow3D"));
 import BridgeAdminPanel from "../components/BridgeAdminPanel";
 import HideSeekAdminPanel, { HideSeekDemoButtons } from "../components/HideSeekAdminPanel";
 import XmasMiciAdminPanel, { XmasMiciDemo } from "../components/XmasMiciAdminPanel";
+import RazboiulAdminPanel, { RazboiulDemo } from "../components/RazboiulAdminPanel";
+import { SHOW_TYPE_ID } from "../services/showConfig";
 import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
 import TugOfWarDemo from "../components/TugOfWarDemo";
 import { HS_TYPE_ID } from "../services/hideSeekEngine";
@@ -3342,6 +3344,10 @@ export default function AdminScreen({ onBack }) {
                         <RedLightAdminPanel gameweekId={gw.id} />
                       )}
 
+                      {mainType === SHOW_TYPE_ID && (
+                        <RazboiulAdminPanel gameweekId={gw.id} savedConfig={data.secretMain?.config} />
+                      )}
+
                       {mainType === PG_TYPE_ID && (
                         <PoisonGiftAdmin gameweekId={gw.id} />
                       )}
@@ -3894,6 +3900,13 @@ export default function AdminScreen({ onBack }) {
                 <button type="button" style={s.smallBtn} onClick={() => setPenaltyPreviewOpen(true)}>
                   👁 Preview Penalty PvP
                 </button>
+              </SectionCard>
+
+              <SectionCard title="📺 Preview Războiul Sărbătorilor — doar în Admin, date simulate">
+                <p style={s.hint}>
+                  Emisiunea cu cele 4 ediții, votul capilor de afiș, numerele artistice, bara Santa–Grinch, rezumatul și verdictul — cu personajele reale și punctaje simulate. Nimic salvat.
+                </p>
+                <RazboiulDemo />
               </SectionCard>
 
               <SectionCard title="🐷 Preview Jocurile de sărbători (Porcul Norocos) — doar în Admin, 100% local">

@@ -16,8 +16,8 @@ export const XMAS_TIE_BONUS = 10;
 // Orele sunt ale României (UTC+2). `ready` = jocul e gata în aplicație.
 export const XMAS_GAMES = [
   { id: "porc", name: "Porcul Norocos", emoji: "🐷", days: "21–24 decembrie", unlock: "21 decembrie", start: "2026-12-21T00:00:00+02:00", end: "2026-12-24T23:59:59+02:00", ready: true },
-  { id: "colind", name: "Colindătorii", emoji: "🎤", days: "25–27 decembrie", unlock: "25 decembrie", start: "2026-12-25T00:00:00+02:00", end: "2026-12-27T23:59:59+02:00", ready: false },
-  { id: "sampanie", name: "Șampania", emoji: "🍾", days: "28–31 decembrie", unlock: "28 decembrie", start: "2026-12-28T00:00:00+02:00", end: "2026-12-31T23:59:59+02:00", ready: false },
+  { id: "colind", name: "Colindătorii", emoji: "🎤", days: "25–27 decembrie", unlock: "25 decembrie", start: "2026-12-25T00:00:00+02:00", end: "2026-12-27T23:59:59+02:00", ready: true },
+  { id: "sampanie", name: "Șampania", emoji: "🍾", days: "28–31 decembrie", unlock: "28 decembrie", start: "2026-12-28T00:00:00+02:00", end: "2026-12-31T23:59:59+02:00", ready: true },
   { id: "mahmureala", name: "Mahmureala", emoji: "🤢", days: "1–3 ianuarie", unlock: "1 ianuarie", start: "2027-01-01T00:00:00+02:00", end: "2027-01-03T23:59:59+02:00", ready: false },
 ];
 

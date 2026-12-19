@@ -2,6 +2,10 @@ import { useMemo, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { auth, db } from "../firebase";
 import PorcNorocosGame from "./PorcNorocosGame";
+import ColindatoriiGame from "./ColindatoriiGame";
+import SampaniaGame from "./SampaniaGame";
+import { applyGlass, initialSampanieState, makeSampanieSecret, publicSampanieView } from "../services/sampanieLogic";
+import { applyKnock, applyStop, initialColindState, makeColindSecret, publicColindView } from "../services/colindLogic";
 import { XmasGameOverlay, XmasGamesStrip, buildGameCast, figureCodeOf } from "./XmasMiciHub";
 import { useSeasonCast } from "./SeasonIdentity";
 import { applyDecision, applySell, initialPorcState, makePorcSecret, publicPorcView } from "../services/porcNorocosLogic";
@@ -27,6 +31,29 @@ function localPorcAdapter(gameCast, myTeam) {
   };
 }
 
+function localColindAdapter(gameCast, myTeam) {
+  const pool = Object.keys(gameCast).filter((id) => gameCast[id].team !== myTeam);
+  const secret = makeColindSecret(Math.random, pool.length >= 4 ? pool : Object.keys(gameCast));
+  let st = initialColindState();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  return {
+    async load() { await wait(100); return publicColindView(st, secret); },
+    async knock(house, step) { await wait(150); st = applyKnock(st, secret, house, step); return publicColindView(st, secret); },
+    async stop(step) { await wait(150); st = applyStop(st, secret, step); return publicColindView(st, secret); },
+  };
+}
+
+function localSampanieAdapter(gameCast, myTeam) {
+  const pool = Object.keys(gameCast).filter((id) => gameCast[id].team !== myTeam);
+  const secret = makeSampanieSecret(Math.random, pool.length ? pool : Object.keys(gameCast).length ? Object.keys(gameCast) : ["barman"]);
+  let st = initialSampanieState();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  return {
+    async load() { await wait(100); return publicSampanieView(st, secret); },
+    async glass(glass, step) { await wait(150); st = applyGlass(st, secret, glass, step); return publicSampanieView(st, secret); },
+  };
+}
+
 function useMe() {
   const { cfg, cast } = useSeasonCast();
   const uid = auth.currentUser?.uid;
@@ -42,7 +69,8 @@ export function XmasMiciDemo() {
   const [open, setOpen] = useState(false);
   const [game, setGame] = useState(null);
   const [n, setN] = useState(0);
-  const start = () => { setGame(localPorcAdapter(gameCast, me.team)); setN((x) => x + 1); };
+  const [which, setWhich] = useState("porc");
+  const start = (id = which) => { const g = id === "colind" || id === "sampanie" ? id : "porc"; setWhich(g); setGame(g === "colind" ? localColindAdapter(gameCast, me.team) : g === "sampanie" ? localSampanieAdapter(gameCast, me.team) : localPorcAdapter(gameCast, me.team)); setN((x) => x + 1); };
   // În demo, Porcul apare deschis indiferent de dată.
   const demoNow = Date.parse("2026-12-22T12:00:00+02:00");
   return (
@@ -51,13 +79,15 @@ export function XmasMiciDemo() {
       {open && (
         <XmasGameOverlay>
           <div style={s.demoWrap}>
-            <div style={s.demoBar}><b>DEMO</b> · așa văd jucătorii surpriza mică (Porcul e deschis ca pe 22 decembrie)<button type="button" style={s.x} onClick={() => setOpen(false)}>✕</button></div>
-            <XmasGamesStrip statusOf={() => null} onPlay={start} now={demoNow} />
+            <div style={s.demoBar}><b>DEMO</b> · așa văd jucătorii surpriza mică (în demo, jocurile gata sunt deschise oricând)<button type="button" style={s.x} onClick={() => setOpen(false)}>✕</button></div>
+            <XmasGamesStrip statusOf={() => null} onPlay={(id) => start(id)} now={demoNow} forceOpen />
           </div>
           {game && (
             <div style={{ position: "absolute", inset: 0, zIndex: 2 }}>
-              <PorcNorocosGame key={n} adapter={game} me={me} cast={gameCast} layoutSeed={`demo_${uid}_${n}`}
-                onClose={() => setGame(null)} onReplay={start} />
+              {which === "sampanie" ? <SampaniaGame key={n} adapter={game} me={me} cast={gameCast} onClose={() => setGame(null)} onReplay={() => start("sampanie")} />
+                : which === "colind"
+                ? <ColindatoriiGame key={n} adapter={game} me={me} cast={gameCast} onClose={() => setGame(null)} onReplay={() => start("colind")} />
+                : <PorcNorocosGame key={n} adapter={game} me={me} cast={gameCast} layoutSeed={`demo_${uid}_${n}`} onClose={() => setGame(null)} onReplay={() => start("porc")} />}
             </div>
           )}
         </XmasGameOverlay>
@@ -90,7 +120,7 @@ export default function XmasMiciAdminPanel({ gameweekId }) {
   return (
     <div style={s.box}>
       <div style={s.title}>🎄 Jocurile de sărbători — Porcul Norocos (21–24 dec)</div>
-      <div style={s.hint}>Nu trebuie pornit nimic: după Dezvăluire, fiecare jucător își începe singur jocul (norocul se trage pe server). Colindătorii, Șampania și Mahmureala apar „Vine în curând”.</div>
+      <div style={s.hint}>Nu trebuie pornit nimic: după Dezvăluire, fiecare jucător își începe singur jocul (norocul se trage pe server). Colindătorii (25–27 dec) și Șampania (28–31 dec) se deschid singure la data lor; Mahmureala apare „Vine în curând”.</div>
       <div style={s.row}>
         <XmasMiciDemo />
       </div>

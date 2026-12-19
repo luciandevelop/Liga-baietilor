@@ -15,6 +15,8 @@ import { SNOWBALL_TYPE_ID, SNOWBALL_NAME, SNOW_ABSENT_WIN, computeSnowballDuel, 
 import { pgResolve, pgErrorText } from "./poisonGiftService";
 import { XMAS_MICI_TYPE_ID, XMAS_MICI_NAME } from "./xmasMiciConfig";
 import { getXmasResults } from "./xmasMiciService";
+import { SHOW_TYPE_ID, SHOW_NAME } from "./showConfig";
+import { resolveShowMain } from "./showService";
 import {
   BURSA_TYPE_ID, BURSA_PUBLIC_NAME, BURSA_ENABLED, computeBursaResults, normalizePortfolio, rankingUidsFor, summarizeBursaResult,
 } from "./bursaService";
@@ -48,6 +50,8 @@ export const MAIN_CATALOG = [
   { id: RED_LIGHT_TYPE_ID, label: "🚦 Lumină roșie, lumină verde", active: true },
   // 🎁☠ Cadoul Otrăvit (Sezonul 4) — se PORNEȘTE din panoul lui (tragere + termene), înainte de Dezvăluire.
   { id: PG_TYPE_ID, label: "🎁☠ Cadoul Otrăvit", active: true },
+  // 📺 Războiul Sărbătorilor (Sezonul 4, Etapa 4) — 4 ediții, capi de afiș votați (server), scor pe tabere.
+  { id: SHOW_TYPE_ID, label: `📺 ${SHOW_NAME}`, active: true },
 ];
 
 export const BONUS_CATALOG = [
@@ -814,6 +818,12 @@ export async function resolveMain(gameweekId) {
   // explicit, nu doar "sperăm că Admin apasă la momentul potrivit".
   const ready = await isGameweekReadyToResolve(gameweekId);
   if (!ready) throw new Error("Nu poți rezolva Duelul — mai există meciuri care nu s-au încheiat încă (Programat/Live/Pauză).");
+
+  // 📺 Războiul Sărbătorilor: punctele din ediții + trofeu, cu același motor ca ecranul jucătorilor.
+  {
+    const s = await getDoc(secretRef);
+    if (s.exists() && s.data().type === SHOW_TYPE_ID) { await resolveShowMain(gameweekId); return; }
+  }
 
   // 🎁☠ Cadoul Otrăvit: punctele se calculează PE SERVER (alegerile sunt secrete și aplicația nu le poate citi).
   // Același rezultat ca butonul din panoul jocului; un nou calcul înlocuiește, nu adună.

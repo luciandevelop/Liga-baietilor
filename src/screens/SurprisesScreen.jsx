@@ -42,6 +42,8 @@ import BridgeScreen from "./BridgeScreen";
 import { BRIDGE_TYPE_ID } from "../services/bridgeLogic";
 import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
 import XmasMiciHub from "../components/XmasMiciHub";
+import { SHOW_TYPE_ID } from "../services/showConfig";
+import RazboiulScreen from "../components/RazboiulScreen";
 import { color, font, radius } from "../matchdayTheme";
 
 function catalogLabel(list, id) {
@@ -113,7 +115,12 @@ export default function SurprisesScreen({ user, onBack }) {
   const [spinTick, setSpinTick] = useState(0); // forteaza reimprospatarea listei live de rotiri
   // Surpriza Mare și cea Mică pe pagini separate (tab-uri): se încarcă/rulează DOAR cea deschisă
   // (grafică 3D, sunete, citiri). null = alegere automată după ce e dezvăluit.
-  const [tab, setTab] = useState(null);
+  // Pop-up-urile Etapei 4 pot cere direct tabul „main” (votul) sau „bonus” (jocul mic).
+  const [tab, setTab] = useState(() => { try { const t = sessionStorage.getItem("pl_surprise_tab"); sessionStorage.removeItem("pl_surprise_tab"); return t === "main" || t === "bonus" ? t : null; } catch { return null; } });
+  useEffect(() => {
+    const f = (e) => { if (e.detail?.tab === "main" || e.detail?.tab === "bonus") setTab(e.detail.tab); };
+    window.addEventListener("pl:navigate", f); return () => window.removeEventListener("pl:navigate", f);
+  }, []);
 
   // Numele + avatarele pentru TOȚI din „Toate rezultatele etapei” — unele surprize
   // nu-i listează pe jucători în config, iar atunci apăreau codurile interne (uid).
@@ -447,6 +454,11 @@ export default function SurprisesScreen({ user, onBack }) {
 
                   {secretMain?.type === PG_TYPE_ID && (
                     <PoisonGiftScreen gameweekId={gameweek.id} uid={user.uid} />
+                  )}
+
+                  {/* 📺 Războiul Sărbătorilor (Etapa 4) */}
+                  {secretMain?.type === SHOW_TYPE_ID && (
+                    <RazboiulScreen gameweekId={gameweek.id} uid={user.uid} profiles={profiles} resolved={!!pub?.mainResolved} myResult={myResult} />
                   )}
 
                   {secretMain?.type === "sabotaj" && (

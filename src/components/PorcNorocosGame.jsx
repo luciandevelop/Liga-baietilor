@@ -39,7 +39,7 @@ function rampMusic(target, ms) {
     try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(target, t + ms / 1000); } catch { /* fără sunet */ }
   } else if (MUS.el) { try { MUS.el.volume = Math.max(0, Math.min(1, target)); } catch { /* iOS */ } }
 }
-function musicStart(url, vol = MUSIC_VOL) {
+export function musicStart(url, vol = MUSIC_VOL) {
   const ctx = audioCtx();
   if (!MUS.el || MUS.url !== url) {
     if (MUS.el) { try { MUS.el.pause(); } catch { /* deja oprit */ } }
@@ -51,8 +51,8 @@ function musicStart(url, vol = MUSIC_VOL) {
   try { const p = MUS.el.play(); if (p && p.catch) p.catch(() => {}); } catch { /* fără sunet */ }
   rampMusic(MUS.vol * MUS.level, 1400);
 }
-function musicDuck(level, ms = 400) { MUS.level = level; if (MUS.on) rampMusic(MUS.vol * level, ms); }
-function musicStop(ms = 400) {
+export function musicDuck(level, ms = 400) { MUS.level = level; if (MUS.on) rampMusic(MUS.vol * level, ms); }
+export function musicStop(ms = 400) {
   MUS.on = false; if (!MUS.el) return; rampMusic(0, ms);
   const el = MUS.el; setTimeout(() => { if (!MUS.on) { try { el.pause(); } catch { /* deja oprit */ } } }, ms + 80);
 }
@@ -64,7 +64,7 @@ function seeded(seed) {
 function preload(src) { if (!src) return; const i = new Image(); i.decoding = "async"; i.src = src; }
 
 // ── Ninsoare (canvas, ușoară pentru telefon) ──
-function Snow({ heavy = false }) {
+export function Snow({ heavy = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined; const g = cv.getContext("2d"); if (!g) return undefined;
@@ -597,7 +597,7 @@ function defaultErrorText(code) {
 // Fonturile jocului se încarcă doar aici (nume proprii), ca să nu schimbe nimic în restul aplicației.
 const LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
 const LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
-const fontFaces = (A) => ["oswald", "inter"].map((f) => {
+export const fontFaces = (A) => ["oswald", "inter"].map((f) => {
   const fam = f === "oswald" ? "PNOswald" : "PNInter", w = f === "oswald" ? "200 700" : "100 900";
   return `@font-face{font-family:${fam};font-style:normal;font-weight:${w};font-display:swap;src:url(${A}/fonts/${f}-latin-ext-wght-normal.woff2) format("woff2");unicode-range:${LATIN_EXT}}
 @font-face{font-family:${fam};font-style:normal;font-weight:${w};font-display:swap;src:url(${A}/fonts/${f}-latin-wght-normal.woff2) format("woff2");unicode-range:${LATIN}}`;

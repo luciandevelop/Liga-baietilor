@@ -454,6 +454,342 @@ const harry = {
   },
 };
 
+// ── BUDDY · „Trepak-ul lui Buddy" ──
+// Piesa (33 s, ~150 BPM): intro 0–3,4 · intrarea 3,5 · dansul de la 6,78 (dens 8,5–12) · partea calmă 12,8–23
+// (accente 16,49 / 18,17) · finalul rapid de la 23,59 · ultima lovitură 32,03.
+// Buddy dansează căzăcește, urcă pe podiumul Moșului cu căciula lui, pronosticul 1–0 se face 1–1 în 90+3,
+// Moșul își ia căciula înapoi și râde; Buddy: „MĂ ARDEȚI ȘI DE CRĂCIUN?!" — și îi iau foc pantalonii.
+const BS = 1.12;                                   // mărimea lui Buddy (pozele lui au loc și pentru săritură)
+const B_X = 0.4;                                   // podiumul și Buddy în final
+const B_PB = 0.05;                                 // cât de sus stă pe podium
+const B_HAT = { fig: 1, fx: 0.549, fy: 0.37 };     // căciula Moșului pe capul lui (poza „caciula")
+const B_FACE = { fig: 1, fx: 0.5, fy: 0.42 };
+const buddy = {
+  act: "Trepak-ul lui Buddy · Mă ardeți și de Crăciun?!",
+  dur: 33.0, bpm: 150, poseGap: 400, dance: ["cazacesc", "saritura"], troupeGap: 400, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 28%, #3a0f16 0%, #170709 55%, #060203 100%)", laser: "#FFD66B", smoke: "rgba(255,232,200,A)",
+    beam: "rgba(255,215,140,.34)", rim: "rgba(255,210,140,.4)", rimSolid: "#FFD66B", title: "#FBE3A0", floor: "rgba(24,8,10,.92)",
+    riser: "linear-gradient(180deg,#FFE7A0 0%,#D7A63C 14%,#8A1A22 60%,#2A0608 100%)", riserGlow: "0 -6px 22px rgba(255,200,90,.35)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,236,200,.5), rgba(255,236,200,0) 58%)", confetti: ["#E3262E", "#2F9E3A", "#F7D774", "#ffffff", "#C99A2E"],
+  },
+  troupe(a) {
+    const out = [];
+    (a.team || []).forEach((poses, i) => { const [x, b, h] = GTEAM_POS[i % GTEAM_POS.length]; out.push({ id: "st" + i, poses, x, b, h, z: 3 }); });
+    if (a.podium) out.push({ id: "podium", poses: [a.podium], still: true, x: B_X, b: 0.12, h: 0.12, aspect: "640 / 349", z: 4 });
+    if (a.flacari) out.push({ id: "foc", poses: [a.flacari], still: true, x: B_X, b: 0.19, h: 0.085, aspect: "640 / 347", z: 8, noShadow: true });
+    if (a.mos?.length) out.push({ id: "mos", names: ["neutru", "rade"], poses: a.mos, still: true, x: 0.77, b: 0.12, h: 0.4, z: 6 });
+    return out;
+  },
+  script(at, s, ctx) {
+    const say = (k, t, d, who) => { if (ctx.lines[k]) { at(t, () => s.say(ctx.lines[k], who)); at(t + d, () => s.say(null)); } };
+    const team = ["st0", "st1", "st2", "st3", "st4", "st5"];
+    opening(at, s, ctx, 2.9);
+    at(0, () => { s.stars(true); s.snow(true); s.dark(0.55); s.crowd(0.25); s.beams(true); s.spot(0.5); });
+    at(2.45, () => s.title(false));
+    // 3,5: intră țanțoș, din stânga.
+    at(3.5, () => { s.place(0, BS, true, -0.2); s.performer({ enter: "fade", pose: "intrare", mode: "fixed", flip: 1 }); s.place(0, BS, false, 0.5); s.flash(0.4); s.spot(0.9); s.dark(0.35); s.crowd(0.6); s.sfx("sfx_whoosh", 0.5); });
+    say(0, 4.1, 2.5);
+    at(5.08, () => { s.flash(0.25); s.crowd(0.8); });
+    // 6,78: TREPAK! Dans căzăcesc, intră coechipierii pe praticabile.
+    at(6.78, () => {
+      s.performer({ mode: "beat", pose: "cazacesc" }); s.mirror(true); s.flash(1); s.shake(0.4); s.lasers(true, { n: 7, mode: "fan" }); s.beams(true); s.risers(true);
+      s.dancer(team.slice(0, 3), { enter: "slideL", dur: 0.9, stagger: 0.12 }); s.dancer(team.slice(3), { enter: "slideR", dur: 0.9, stagger: 0.12 }); s.troupeMode("sync");
+      s.confetti(120); s.crowd(1); s.dark(0.2); s.sfx("pg_boom", 0.45);
+    });
+    at(7.2, () => s.shake(0));
+    [8.48, 9.5, 10.29, 11.56].forEach((t) => at(t, () => { s.flash(0.35); s.shake(0.25); }));
+    [8.8, 9.8, 10.6, 11.9].forEach((t) => at(t, () => s.shake(0)));
+    at(11.98, () => { s.big("HOPA!"); s.confetti(80); });
+    at(12.77, () => { s.troupeMode("wave"); s.lasers(true, { mode: "scan", n: 9 }); });
+    // 14,6: se oprește, apare podiumul Moșului.
+    at(14.6, () => { s.mirror(false); s.performer({ mode: "fixed", pose: "intrare", flip: 1 }); s.place(0, BS, false, B_X - 0.22); s.troupeMode("freeze", 1); s.lasers(false); s.dark(0.45); });
+    at(15.2, () => { s.dancer("podium", { enter: "lift", dur: 0.8 }); s.sfx("sfx_bells", 0.6); s.spot(1); });
+    // 16,49: sare pe podium.
+    at(16.49, () => { s.performer({ pose: "saritura", mode: "fixed", flip: 1 }); s.place(B_PB, BS, false, B_X); s.sfx("sfx_whoosh", 0.5); });
+    at(17.24, () => { s.performer({ pose: "soc" }); s.loot("caciula", [0.95, 0.05], B_HAT, { dur: 0.5, h: 0.07, arc: 0.1, hold: 0 }); });
+    at(17.74, () => { s.performer({ pose: "caciula" }); s.flash(0.8); s.big("BUDDY Nr. 1!"); s.confetti(140); s.crowd(1); s.troupeMode("wave"); s.beams(true); s.dark(0.25); s.sfx("pg_coin", 0.6); });
+    at(18.9, () => s.big(null));
+    at(18.95, () => { s.sign("1 – 0", "PRONOSTICUL LUI BUDDY · +120 PCT"); s.sfx("sfx_cash", 0.7); });
+    say(1, 19.39, 2.3);
+    // Vine Moșul. Prelungiri...
+    at(20.26, () => { s.dancer("mos", { enter: "slideR", dur: 0.8 }); s.pose("mos", "neutru"); });
+    at(21.47, () => {
+      s.sign("90+3'", "PRELUNGIRI..."); s.dark(0.65); s.spot(0.6); s.crowd(0.3); s.beams(false); s.risers(false); s.sfx("pg_dark", 0.45);
+      s.dancer(team.slice(0, 3), { exit: "slideL", dur: 0.7 }); s.dancer(team.slice(3), { exit: "slideR", dur: 0.7 });
+    });
+    // 22,70: GOL. 1–1. Căciula zboară la Moș.
+    at(22.7, () => {
+      s.sign("1 – 1", "GOL ÎN 90+3' · 0 PCT"); s.performer({ pose: "soc" }); s.flash(0.9); s.shake(0.6); s.sfx("pg_whistle", 0.6); s.sfx("pg_lose", 0.5);
+      s.loot("caciula", B_HAT, { actor: "mos", fx: 0.52, fy: 0.44 }, { dur: 0.75, h: 0.07, arc: 0.18, hold: 0.1 });
+    });
+    at(23.1, () => s.shake(0));
+    // 23,59: finalul rapid. Moșul râde.
+    at(23.59, () => { s.pose("mos", "rade"); s.fx("mos", "wobble", 1.2); s.dark(0.35); s.spot(0.9); s.crowd(0.8); });
+    say(2, 23.65, 2.5, "Moș Crăciun");
+    // 26,33: POANTA.
+    at(26.33, () => { s.sign(null); s.performer({ pose: "oftica" }); s.big(ctx.lines[3]); s.cam(B_FACE, 1.45, 0.4, 0.5); s.flash(0.6); s.shake(0.4); s.sfx("pg_boom", 0.4); });
+    at(26.7, () => s.shake(0));
+    // 27,04: îi iau foc pantalonii, la propriu.
+    at(27.04, () => { s.dancer("foc", { dur: 0.25 }); s.smoke(true, 1.2, true); s.flash(0.5); s.sfx("sfx_thunder", 0.35); s.fx("foc", "wobble", 5); });
+    at(28.11, () => { s.cam(null); s.dance(["saritura", "oftica"]); s.performer({ mode: "beat", pose: "saritura" }); s.mirror(true); s.lasers(true, { n: 7, mode: "fan" }); s.beams(true); s.crowd(1); s.fx("mos", "wobble", 1.4); });
+    [29.73, 31.2].forEach((t) => at(t, () => { s.fx("mos", "wobble", 1.3); s.fx("foc", "wobble", 2); s.flash(0.3); }));
+    // 32,03: ultima lovitură.
+    at(32.03, () => { s.mirror(false); s.performer({ mode: "fixed", pose: "oftica" }); s.flash(1); s.shake(0.5); s.confetti(160); s.fireworks(3); s.sfx("pg_boom", 0.5); });
+    at(32.4, () => { s.shake(0); s.applause(true); });
+  },
+};
+
+// ── OLAF · „Olaf Topuria · Welcome to Hell" ──
+// Piesa (30,7 s, ~125 BPM): intro cu crainicul 0–3,4 · lovitura 3,52 · strofa până la ~11,2 · refrenul ~11,4–18,9 ·
+// partea a doua 18,9–26,4 (respiră la 23,0) · pauză 26,5 · finalul de la 27,25.
+// Intrare UFC cu eșarfa Galatasaray, combinație pe manechinul-Grinch, KO, centura, baclava... torțele îl topesc.
+const OS = 1.15;                                   // mărimea lui Olaf
+const O_X = 0.36;                                  // poziția de luptă
+const O_BELT = { fig: 1, fx: 0.5, fy: 0.36 };      // centura deasupra capului (poza „centura")
+const O_TRAY = { fig: 1, fx: 0.59, fy: 0.74 };     // tava (poza „baclava")
+const O_FACE = { fig: 1, fx: 0.47, fy: 0.46 };
+const olaf = {
+  act: "Olaf Topuria · Welcome to Hell",
+  dur: 30.7, bpm: 125, poseGap: 480, dance: ["centura", "intrare"], troupeGap: 480, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 28%, #3d0a12 0%, #160407 55%, #060102 100%)", laser: "#FDB912", smoke: "rgba(255,190,150,A)",
+    beam: "rgba(253,185,18,.32)", rim: "rgba(253,185,18,.42)", rimSolid: "#FDB912", title: "#FFD54A", floor: "rgba(26,6,8,.92)",
+    riser: "linear-gradient(180deg,#FFE27A 0%,#FDB912 14%,#A90432 62%,#3A0410 100%)", riserGlow: "0 -6px 22px rgba(253,185,18,.38)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,226,170,.5), rgba(255,226,170,0) 58%)", confetti: ["#FDB912", "#A90432", "#ffffff", "#F7D774"],
+  },
+  troupe(a) {
+    const out = [];
+    (a.team || []).forEach((poses, i) => { const [x, b, h] = GTEAM_POS[i % GTEAM_POS.length]; out.push({ id: "st" + i, poses, x, b, h, z: 3 }); });
+    if (a.manechin) out.push({ id: "manechin", poses: [a.manechin], still: true, x: 0.68, b: 0.12, h: 0.3, aspect: "260 / 647", z: 4 });
+    if (a.manechinJos) out.push({ id: "manJos", poses: [a.manechinJos], still: true, x: 0.72, b: 0.12, h: 0.13, aspect: "520 / 323", z: 4 });
+    return out;
+  },
+  script(at, s, ctx) {
+    const say = (k, t, d, who) => { if (ctx.lines[k]) { at(t, () => s.say(ctx.lines[k], who)); at(t + d, () => s.say(null)); } };
+    const team = ["st0", "st1", "st2", "st3", "st4", "st5"];
+    const hit = (t, pose) => {
+      at(t, () => { s.performer({ pose }); s.fx("manechin", "wobble", 0.5); s.sfx("pg_pow", 0.6); s.flash(0.25); s.shake(0.3); s.crowd(1); });
+      at(t + 0.28, () => { s.performer({ pose: "garda" }); s.shake(0); });
+    };
+    opening(at, s, ctx, 2.9);
+    at(0, () => { s.dark(0.6); s.crowd(0.3); s.beams(true); s.smoke(true, 0.8); s.spot(0.5); });
+    at(2.45, () => s.title(false));
+    // 3,52: intrarea în cușcă.
+    at(3.52, () => {
+      s.place(0, OS, true, -0.2); s.performer({ enter: "fade", pose: "intrare", mode: "fixed", flip: 1 }); s.place(0, OS, false, 0.5);
+      s.flash(1); s.flames(2); s.lasers(true, { n: 7, mode: "fan" }); s.smoke(true, 1.6, true); s.crowd(1); s.dark(0.3); s.spot(0.9); s.big("WELCOME TO HELL"); s.sfx("pg_boom", 0.5);
+    });
+    say(0, 4.7, 2.4);
+    at(5.62, () => s.flames(1)); at(6.44, () => s.flash(0.3));
+    // 7,3: runda 1, manechinul-Grinch.
+    at(7.3, () => { s.dancer("manechin", { enter: "lift", dur: 0.6 }); s.place(0, OS, false, O_X); s.performer({ pose: "garda", flip: 1 }); s.sign("RUNDA 1", "OLAF VS GRINCH"); s.ding(0.7); s.lasers(false); s.smoke(true, 0.6); });
+    hit(8.5, "pumn"); hit(9.46, "pumn"); hit(10.4, "picior");
+    // 11,38: KO.
+    at(11.38, () => {
+      s.performer({ pose: "picior" }); s.dancer("manechin", { hide: true, dur: 0.1 }); s.dancer("manJos", { dur: 0.05 }); s.fx("manJos", "pop", 0.4);
+      s.sign(null); s.big("KO ÎN PRIMA RUNDĂ!"); s.flash(1); s.shake(0.6); s.confetti(160); s.flames(2); s.crowd(1); s.sfx("pg_pow", 0.8); s.sfx("pg_boom", 0.5);
+    });
+    at(11.86, () => { s.shake(0); s.performer({ pose: "intrare" }); s.place(0, OS, false, 0.47); });
+    // Centura vine din cer; refrenul: CIM-BOM-BOM, intră coechipierii.
+    at(12.6, () => s.loot("centura", [0.5, -0.05], O_BELT, { dur: 0.5, h: 0.06, arc: 0.06, hold: 0 }));
+    at(13.12, () => {
+      s.performer({ pose: "centura", mode: "beat" }); s.mirror(true); s.flash(0.8); s.big("CIM-BOM-BOM!"); s.risers(true); s.beams(true); s.lasers(true, { n: 9, mode: "scan" });
+      s.dancer(team.slice(0, 3), { enter: "slideL", dur: 0.9, stagger: 0.12 }); s.dancer(team.slice(3), { enter: "slideR", dur: 0.9, stagger: 0.12 }); s.troupeMode("sync");
+      s.dancer("manJos", { hide: true, dur: 0.4 }); s.sfx("pg_coin", 0.5);
+    });
+    say(1, 15.24, 2.4);
+    at(17.18, () => s.troupeMode("wave")); at(18.14, () => s.flash(0.4));
+    // 18,6: tava cu baclava. Prim-plan.
+    at(18.62, () => { s.mirror(false); s.performer({ mode: "fixed", pose: "intrare" }); s.loot("baclava", [1.05, 0.55], O_TRAY, { dur: 0.48, h: 0.07, arc: 0.08, hold: 0 }); s.troupeMode("freeze", 1); });
+    at(19.1, () => { s.place(-0.07, OS, true, 0.47); s.performer({ pose: "baclava" }); s.cam(O_FACE, 1.6, 0.35, 0.45); s.sfx("pg_coin", 0.5); });
+    say(2, 19.3, 2.2);
+    at(21.02, () => {
+      s.cam(null); s.place(0, OS, true, 0.5); s.performer({ mode: "beat", pose: "centura" }); s.mirror(true); s.troupeMode("wave");
+      s.big("CIM-BOM-BOM!"); s.confetti(140); s.flash(0.6);
+    });
+    // 23,0: fanii aprind torțele... și omul de zăpadă începe să se topească.
+    at(23.0, () => { s.flames(3); s.smoke(true, 2.4, true); s.dark(0.4); s.sfx("pg_boom", 0.4); s.shake(0.3); });
+    at(23.3, () => s.shake(0));
+    at(23.4, () => s.say("Nu! Fără torțe lângă omul de zăpadă!", ctx.hostName)); at(25.6, () => s.say(null));
+    at(24.88, () => { s.flames(2); s.place(0, OS * 0.95, false, 0.5); });
+    at(25.84, () => { s.flames(2); s.place(0, OS * 0.9, false, 0.5); });
+    // 26,5: pauza. S-a topit.
+    at(26.5, () => {
+      s.mirror(false); s.performer({ mode: "fixed", pose: "topit" }); s.place(0, OS, true, 0.5); s.troupeMode("freeze", 1); s.lasers(false); s.beams(false);
+      s.dark(0.6); s.spot(1); s.crowd(0.3); s.sfx("sfx_suck", 0.7); s.cam(O_FACE, 1.4, 0.3, 0.5);
+    });
+    // 27,25: poanta.
+    at(27.25, () => { s.big(ctx.lines[3]); s.flash(1); s.confetti(180); s.fireworks(3); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.dark(0.25); s.crowd(1); s.troupeMode("wave"); s.sfx("pg_boom", 0.5); });
+    at(28.7, () => s.cam(null));
+    at(29.64, () => { s.applause(true); s.confetti(120); });
+  },
+};
+
+// ── HRUȘCĂ · „Florile dalbe, ediția PLAY LEAGUE" ──
+// După replica lui Grinch nu mai punem niciun efect sonor: curge doar melodia (cerința lui Lu).
+// Piesa (33,4 s): intro „Florile dalbe" 0,5–4,5 · strofa cu cor 4,5–16,5 · „Primiți colindătorii?" ~17,6–19,1 ·
+// „NU!" 19,59 · „Ia nuiaua!" 20,1–20,9 · ROCK de la 21,62 · „La anul și la mulți ani... cu puncte!" 29,33–31,5 · lovitura 31,9.
+const HRS = 1.0;                                    // mărimea lui Hrușcă
+const H_DOOR_X = 0.78;
+const HR_FACE = { fig: 1, fx: 0.5, fy: 0.42 };
+const hrusca = {
+  act: "Florile dalbe · ediția PLAY LEAGUE",
+  dur: 33.4, bpm: 120, poseGap: 500, dance: ["rock", "canta"], troupeGap: 900, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 26%, #1d2448 0%, #0b0e22 55%, #03040b 100%)", laser: "#FFD66B", smoke: "rgba(230,236,255,A)",
+    beam: "rgba(255,226,160,.3)", rim: "rgba(255,214,140,.4)", rimSolid: "#FFD66B", title: "#FBE3A0", floor: "rgba(10,12,26,.92)",
+    riser: "linear-gradient(180deg,#FFE7A0 0%,#D7A63C 14%,#7A1A22 60%,#22060A 100%)", riserGlow: "0 -6px 22px rgba(255,200,90,.32)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,236,200,.5), rgba(255,236,200,0) 58%)", confetti: ["#E3262E", "#F7D774", "#ffffff", "#2F9E3A"],
+  },
+  troupe(a) {
+    const out = [];
+    (a.team || []).forEach((poses, i) => { const [x, b, h] = GTEAM_POS[i % GTEAM_POS.length]; out.push({ id: "st" + i, poses, x, b, h, z: 3 }); });
+    if (a.usa?.length) out.push({ id: "usa", names: ["inchisa", "deschisa"], poses: a.usa, still: true, x: H_DOOR_X, b: 0.12, h: 0.42, aspect: "560 / 690", z: 4 });
+    return out;
+  },
+  script(at, s, ctx) {
+    const say = (k, t, d, who) => { if (ctx.lines[k]) { at(t, () => s.say(ctx.lines[k], who)); at(t + d, () => s.say(null)); } };
+    const team = ["st0", "st1", "st2", "st3", "st4", "st5"];
+    opening(at, s, ctx, 4.4);
+    at(0, () => { s.snow(true); s.stars(true); s.dark(0.55); s.crowd(0.2); s.spot(0.4); s.smoke(true, 0.5); });
+    // 1: colinda începe solemn.
+    at(1.0, () => { s.place(0, HRS, true, 0.5); s.performer({ enter: "fade", pose: "canta", mode: "fixed" }); s.spot(0.9); });
+    // 4,5: strofa, intră corul de colindători.
+    at(4.5, () => {
+      s.risers(true); s.beams(true); s.crowd(0.6); s.dark(0.4); s.sfx("sfx_bells", 0.5);
+      s.dancer(team.slice(0, 3), { enter: "slideL", dur: 1.1, stagger: 0.15 }); s.dancer(team.slice(3), { enter: "slideR", dur: 1.1, stagger: 0.15 }); s.troupeMode("wave");
+    });
+    at(5.5, () => s.performer({ pose: "stea" })); at(8.5, () => s.flash(0.25));
+    at(10.5, () => s.performer({ pose: "canta" })); at(12.5, () => s.performer({ pose: "stea" })); at(14.0, () => s.flash(0.25));
+    // 15,5: ușa Grinchilor. Corul pleacă, Hrușcă se duce să colinde.
+    at(15.5, () => {
+      s.dancer("usa", { enter: "lift", dur: 0.7 }); s.pose("usa", "inchisa"); s.risers(false); s.beams(false); s.dark(0.5);
+      s.dancer(team.slice(0, 3), { exit: "slideL", dur: 0.8 }); s.dancer(team.slice(3), { exit: "slideR", dur: 0.8 });
+    });
+    at(16.3, () => { s.performer({ pose: "bate", flip: 1 }); s.place(0, HRS, false, 0.32); });
+    [17.0, 17.3, 17.6].forEach((t) => at(t, () => { s.fx("usa", "shake", 0.18); s.sfx("sfx_tap", 0.9); }));
+    say(0, 17.65, 1.5);
+    // 19,55: NU! Se deschide ușa, iese brațul cu nuiaua.
+    at(19.55, () => { s.pose("usa", "deschisa"); s.say(ctx.lines[2], "Grinch"); s.flash(0.5); s.shake(0.5); });
+    at(19.9, () => s.shake(0));
+    // 20,9: trântește ușa; Hrușcă rămâne cu nuiaua în mână.
+    at(20.9, () => {
+      s.say(null); s.pose("usa", "inchisa"); s.fx("usa", "shake", 0.3);
+      s.place(-0.07, HRS, true, 0.32); s.performer({ pose: "nuia" }); s.cam(HR_FACE, 1.55, 0.3, 0.45);
+    });
+    // 21,62: ROCK.
+    at(21.62, () => {
+      s.cam(null); s.dancer("usa", { hide: true, dur: 0.3 }); s.place(0, HRS, true, 0.5); s.performer({ mode: "beat", pose: "rock" }); s.mirror(true);
+      s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.smoke(true, 1.8, true); s.flash(1); s.shake(0.5); s.dark(0.2); s.crowd(1); s.risers(true);
+      // revin pe praticabile (x explicit: după ieșire, ținta lor rămăsese în afara scenei)
+      s.dancer(team.slice(0, 3), { enter: "slideL", dur: 0.7, stagger: 0.1, x: [0, 1, 2].map((k) => GTEAM_POS[k][0]) });
+      s.dancer(team.slice(3), { enter: "slideR", dur: 0.7, stagger: 0.1, x: [3, 4, 5].map((k) => GTEAM_POS[k][0]) }); s.troupeMode("sync");
+      s.big("ROCK DE CRĂCIUN!");
+    });
+    at(22.0, () => s.shake(0));
+    at(23.8, () => { s.big("VĂ LUĂM PUNCTELE!"); s.flash(0.5); s.lasers(true, { n: 9, mode: "scan" }); });
+    at(25.6, () => { s.flash(0.4); s.confetti(80); s.troupeMode("wave"); });
+    at(27.4, () => { s.big("TEAM SANTA E MEREU SUS!"); s.confetti(140); s.flash(0.5); });
+    // 29: liniște. Urarea.
+    at(29.0, () => { s.mirror(false); s.performer({ mode: "fixed", pose: "final" }); s.troupeMode("freeze", 1); s.lasers(false); s.dark(0.35); s.spot(1); s.crowd(0.5); });
+    at(29.33, () => s.big(ctx.lines[1]));
+    // 31,9: lovitura finală.
+    at(31.9, () => { s.flash(1); s.confetti(220); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.crowd(1); s.troupeMode("wave"); });
+  },
+};
+
+// ── BAD SANTA & MARCUS · „Zero alcool. Doar proteine." ──
+// Același număr pentru amândoi; se schimbă doar finalul: la numărul lui Bad Santa, Marcus cedează și bea;
+// la numărul lui Marcus, Bad Santa face flotări și se prăbușește. Fără efecte sonore: curge doar piesa (minimal).
+// Piesa (35,3 s, 124 BPM): „Ziua a treia... Mai merge unu'?" 0–2,5 · beat de la 3,0 · „Zero alcool. Doar proteine." ~8,1–10,4 ·
+// „Hai, mă... doar un shot!" 16,5–18,75 · „ZECE FLOTĂRI!" 19,5–20,8 · tensiune 21–24,7 · „Noroc, campionule!" ~24,3 ·
+// liniște 24,75 · DROP 25,25 · lovitura finală 33,5.
+const D_BS_X = 0.3, D_MK_X = 0.72, D_H = 0.62;
+function makeDuo(ending) {
+  const bsWins = ending === "bad-santa";
+  return {
+    act: "Zero alcool. Doar proteine.",
+    dur: 35.3, bpm: 124, bubbleTop: true,
+    theme: {
+      bg: "radial-gradient(ellipse at 50% 26%, #2a0e34 0%, #11061a 55%, #050208 100%)", laser: "#FF2D7A", smoke: "rgba(220,180,255,A)",
+      beam: "rgba(255,90,170,.3)", rim: "rgba(255,120,190,.4)", rimSolid: "#FF2D7A", title: "#FFC2E0", floor: "rgba(16,6,20,.92)",
+      spot: "radial-gradient(ellipse at 50% 82%, rgba(255,220,240,.45), rgba(255,220,240,0) 58%)", confetti: ["#FF2D7A", "#7BD957", "#F7D774", "#ffffff"],
+    },
+    troupe(a) {
+      const out = [];
+      if (a.masa) out.push({ id: "masa", poses: [a.masa], still: true, x: 0.13, b: 0.12, h: 0.25, aspect: "560 / 577", z: 2 });
+      if (a.saltea) out.push({ id: "saltea", poses: [a.saltea], still: true, x: 0.72, b: 0.1, h: 0.1, aspect: "700 / 243", z: 2, noShadow: true });
+      if (a.bs?.length) out.push({ id: "bs", names: ["petrece", "obosit", "flotare", "prabusit"], poses: a.bs, still: true, x: D_BS_X, b: 0.12, h: D_H, z: 4 });
+      if (a.mk?.length) out.push({ id: "mk", names: ["stretch", "shake", "scandalizat", "beat", "victorie"], poses: a.mk, still: true, x: D_MK_X, b: 0.12, h: D_H, z: 4 });
+      if (a.shotZoom) out.push({ id: "bsZoom", poses: [a.shotZoom], still: true, x: 0.36, b: -0.02, h: 0.82, z: 6, noShadow: true });
+      return out;
+    },
+    script(at, s, ctx) {
+      const L = ctx.lines;
+      const say = (k, t, d, who) => { if (L[k]) { at(t, () => s.say(L[k], who)); at(t + d, () => s.say(null)); } };
+      // dans pe bătăi: schimbă ipostazele unui personaj din 2 în 2 timpi
+      const groove = (id, names, t0, t1, step = 0.968) => { let k = 0; for (let t = t0; t < t1 - 0.01; t += step, k++) { const nm = names[k % names.length]; at(t, () => s.pose(id, nm)); } };
+      opening(at, s, ctx, 3.0);
+      at(0, () => { s.dark(0.65); s.crowd(0.2); s.smoke(true, 0.8); s.spot(0.4); });
+      at(0.3, () => { s.dancer(["masa", "bs"], { dur: 0.6 }); s.pose("bs", "obosit"); });
+      at(2.4, () => s.title(false));
+      // 3,0: pornește beat-ul. Ziua 3 de chef.
+      at(3.0, () => { s.sign("ZIUA 3", "DE PETRECERE"); s.lasers(true, { n: 7, mode: "fan" }); s.beams(true); s.crowd(0.8); s.dark(0.3); s.flash(0.5); });
+      groove("bs", ["petrece", "obosit"], 3.0, 10.6);
+      say(0, 4.3, 2.6, "Bad Santa");
+      // 7: vine Marcus cu salteaua lui.
+      at(7.0, () => { s.dancer("saltea", { enter: "lift", dur: 0.6 }); s.dancer("mk", { enter: "slideR", dur: 0.8 }); s.pose("mk", "stretch"); });
+      at(8.1, () => { s.pose("mk", "shake"); s.fx("mk", "pop", 0.3); });
+      say(1, 10.6, 2.6, "Marcus");
+      groove("mk", ["stretch", "victorie"], 10.6, 13.2);
+      at(10.6, () => s.pose("bs", "obosit"));
+      say(2, 13.3, 2.9, "Bad Santa");
+      groove("bs", ["petrece", "obosit"], 13.3, 16.4); at(13.3, () => s.pose("mk", "scandalizat"));
+      // 16,5: „Hai, mă... doar un shot!" — prim-plan cu Bad Santa.
+      at(16.5, () => { s.sign(null); s.dancer("bs", { hide: true, dur: 0.2 }); s.dancer("bsZoom", { dur: 0.3 }); s.dark(0.55); s.spot(0.8); s.lasers(false); });
+      at(18.75, () => {
+        s.loot("shot", { actor: "bsZoom", fx: 0.2, fy: 0.55 }, { actor: "mk", fx: 0.62, fy: 0.42 }, { dur: 0.55, h: 0.06, arc: 0.12, hold: 0.3 });
+        s.dancer("bsZoom", { hide: true, dur: 0.25 }); s.dancer("bs", { dur: 0.25 }); s.pose("bs", "petrece"); s.pose("mk", "scandalizat");
+      });
+      // 19,5: „ZECE FLOTĂRI!"
+      at(19.5, () => {
+        s.pose("mk", "victorie"); s.big("ZECE FLOTĂRI!"); s.flash(0.7); s.shake(0.4); s.dark(0.25); s.lasers(true, { n: 9, mode: "scan" });
+        s.loot("smoothie", { actor: "mk", fx: 0.35, fy: 0.42 }, { actor: "bs", fx: 0.6, fy: 0.45 }, { dur: 0.55, h: 0.08, arc: 0.12, hold: 0.3 });
+      });
+      at(19.9, () => s.shake(0));
+      if (bsWins) {
+        // Marcus cedează.
+        at(21.0, () => { s.pose("mk", "scandalizat"); s.pose("bs", "petrece"); s.lasers(false); s.dark(0.5); });
+        say(3, 21.1, 2.3, "Marcus");
+        at(22.6, () => { s.pose("mk", "beat"); s.fx("mk", "pop", 0.4); s.flash(0.4); });
+        say(4, 24.25, 0.6, "Bad Santa");
+        at(24.75, () => { s.dark(0.85); s.spot(0.2); s.crowd(0.1); });
+        at(25.25, () => { s.sign("ZIUA 4", "DE PETRECERE"); s.dark(0.2); s.spot(0.9); s.crowd(1); s.flash(1); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.confetti(160); s.smoke(true, 1.6, true); });
+        groove("bs", ["petrece", "obosit"], 25.25, 33.4); groove("mk", ["beat", "stretch"], 25.25, 33.4);
+        say(5, 27.0, 3.0, "Bad Santa");
+        at(30.3, () => { s.sign(null); s.big("ZIUA 4 DE CHEF!"); s.confetti(120); });
+        at(33.5, () => { s.pose("bs", "petrece"); s.pose("mk", "beat"); s.flash(1); s.shake(0.5); s.confetti(220); });
+      } else {
+        // Bad Santa cedează: flotări pe salteaua lui Marcus.
+        at(21.0, () => { s.dancer("bs", { x: 0.47, dur: 0.6 }); s.pose("bs", "flotare"); s.dancer("mk", { x: 0.8, dur: 0.6 }); s.pose("mk", "victorie"); s.lasers(false); s.dark(0.5); });
+        say(3, 21.2, 2.0, "Marcus");
+        [21.7, 22.4, 23.0].forEach((t) => at(t, () => s.fx("bs", "shake", 0.35)));
+        at(23.5, () => { s.pose("bs", "prabusit"); s.fx("bs", "slump", 0.5); s.pose("mk", "scandalizat"); });
+        say(4, 24.25, 0.6, "Bad Santa");
+        at(24.75, () => { s.dark(0.85); s.spot(0.2); s.crowd(0.1); });
+        at(25.25, () => { s.sign("ZIUA 1", "DIN 150 DE ANI"); s.dark(0.2); s.spot(0.9); s.crowd(1); s.flash(1); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.confetti(160); });
+        groove("mk", ["victorie", "stretch"], 25.25, 33.4);
+        say(5, 26.4, 2.6, "Marcus");
+        say(6, 29.2, 3.6, "Bad Santa");
+        at(33.5, () => { s.pose("mk", "victorie"); s.flash(1); s.shake(0.5); s.confetti(220); });
+      }
+      at(33.9, () => s.shake(0));
+    },
+  };
+}
+const duoBadSanta = makeDuo("bad-santa"), duoMarcus = makeDuo("marcus");
+
 // Numărul de rezervă (până îi fac coregrafia proprie): lumini, confetti, replici, aplauze.
 function generic(act, team) {
   const grinch = team === "grinch";
@@ -475,5 +811,5 @@ function generic(act, team) {
   };
 }
 
-const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry, grinch };
+const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry, grinch, buddy, olaf, hrusca, "bad-santa": duoBadSanta, marcus: duoMarcus };
 export function choreoFor(character, num, team) { return CHOREO[character] || generic(num?.act || "Număr surpriză", team); }

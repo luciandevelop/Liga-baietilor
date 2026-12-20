@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSeasonCast } from "./SeasonIdentity";
 import { figureCodeOf } from "./XmasMiciHub";
 import ShowNumber, { HostBadge, OpeningLines } from "./ShowNumber";
+import { primeShowAudio } from "./ShowStage";
 import { DISTINCTION_LINES, MOMENT_LINES, fillShow, pickStable } from "./showLines";
 import { EDITIONS, HOST_NAME, SHOW_NAME, SHOW_SUB, TROPHY_BONUS, edition as edMeta, votePhase } from "../services/showConfig";
 import { computeShow, editionMoments } from "../services/showEngine";
@@ -191,7 +192,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
                 </div>
               ))}
             </div>
-            <button type="button" style={st.primary} onClick={() => setNumbers({ n: viewN, queue: ["santa", "grinch"].flatMap((t) => (capi[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character }))) })}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
+            <button type="button" style={st.primary} onClick={() => { const queue = ["santa", "grinch"].flatMap((t) => (capi[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character }))); if (queue[0]?.character) primeShowAudio(`/s4/show/numar_${queue[0].character}.mp3`); setNumbers({ n: viewN, queue }); }}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
             <VotesReveal capi={capi} nameOf={nameOf} />
           </>
         )}

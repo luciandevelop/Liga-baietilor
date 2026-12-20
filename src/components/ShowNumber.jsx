@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NUMBERS, EDITION_OPENING, numberText } from "./showLines";
 import { HOST_NAME, edition as editionOf } from "../services/showConfig";
 import { audioCtx, playSnd, unlockAudio, useXmasSound } from "./xmasAudio";
+import ShowStage from "./ShowStage";
+import { choreoFor } from "./showChoreo";
+import { showAssetsFor } from "./showAssets";
+import { fontFaces } from "./PorcNorocosGame";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎭 NUMERELE ARTISTICE ale capilor de afiș (~30 s fiecare, SKIP oricând).
@@ -31,7 +35,38 @@ export function HostBadge({ n, size = 64 }) {
     : <div style={{ width: size, height: size, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #3a2c12, #120d06)", border: "2px solid #D7A63C", display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.45, boxShadow: "0 0 18px rgba(215,166,60,.45)" }}>🎤</div>;
 }
 
+// Coada de numere: personajele cu număr propriu (coregrafie + poze) rulează pe scena animată (ShowStage);
+// celelalte rămân pe numărul simplu de mai jos (ClassicNumber).
 export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, again = {} }) {
+  const [i, setI] = useState(0);
+  const cur = queue[i];
+  if (!cur) return null;
+  const next = () => { if (i + 1 < queue.length) setI(i + 1); else onClose(); };
+  const team = cur.team === "grinch" ? "grinch" : "santa";
+  const stage = showAssetsFor(cur.character, nameOf(cur.uid), team);
+  if (stage) return <StageNumber key={i} cur={cur} team={team} stage={stage} edition={edition} pos={i} total={queue.length} isAgain={!!again[cur.uid]} onNext={next} onClose={onClose} />;
+  return <ClassicNumber key={i} queue={[cur]} pos={i} total={queue.length} edition={edition} figureOf={figureOf} nameOf={nameOf} again={again} onDone={next} onClose={onClose} />;
+}
+
+function StageNumber({ cur, team, stage, edition, pos, total, isAgain, onNext, onClose }) {
+  const { on: soundOn } = useXmasSound();
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const ch = choreoFor(cur.character, NUMBERS[cur.character], team);
+  const txt = numberText(cur.character, editionOf(edition)?.vote);
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 3100, background: "#000" }}>
+      <div style={{ position: "relative", height: "100%", maxWidth: 480, margin: "0 auto", overflow: "hidden" }}>
+        <style>{fontFaces("/s4/porc")}</style>
+        <ShowStage choreo={ch} troupe={ch.troupe ? ch.troupe(stage.troupe) : []} performer={stage.performer} hostName={HOST_NAME} hostImg={`/s4/show/nan_${edition}.webp`}
+          introLine={isAgain && txt.again ? txt.again : txt.intro} lines={txt.lines} music={stage.music} soundOn={soundOn} assets={stage.assets} autoStart counter={`${pos + 1}/${total}`}
+          onEnd={() => { timer.current = setTimeout(onNext, 1800); }} onSkip={onNext} onClose={onClose} />
+      </div>
+    </div>
+  );
+}
+
+function ClassicNumber({ queue, edition, figureOf, nameOf, onClose, onDone, pos = 0, total, again = {} }) {
   // queue: [{ uid, character, team }]
   const [i, setI] = useState(0);
   const [stage, setStage] = useState("intro");
@@ -54,7 +89,7 @@ export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, 
     ts.push(setTimeout(() => next(), t));
     return () => ts.forEach(clearTimeout);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  function next() { if (i + 1 < queue.length) setI(i + 1); else onClose(); }
+  function next() { if (i + 1 < queue.length) setI(i + 1); else (onDone || onClose)(); }
   const fxBits = useMemo(() => Array.from({ length: 26 }, (_, k) => ({ l: (k * 37) % 100, d: (k % 7) * 0.35, s: 4 + (k % 4) * 2 })), []);
   if (!cur) return null;
   const team = cur.team === "grinch" ? "grinch" : "santa";
@@ -63,7 +98,7 @@ export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, 
     <div style={{ ...st.wrap, background: BG[edition] || BG[1] }} onClick={() => unlockAudio()}>
       <style>{KEYF}</style>
       <div style={st.top}>
-        <div style={st.kicker}>NUMĂRUL ARTISTIC · {i + 1}/{queue.length}</div>
+        <div style={st.kicker}>NUMĂRUL ARTISTIC · {pos + i + 1}/{total || queue.length}</div>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" style={st.btn} onClick={next}>SKIP ⏭</button>
           <button type="button" style={st.btn} onClick={onClose}>✕</button>

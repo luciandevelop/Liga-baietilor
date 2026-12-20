@@ -54,18 +54,42 @@ export const NUMBERS = {
     intro: "Lumina se stinge... un singur nas roșu în întuneric... RUDOLF!",
     lines: ["DJ Rudolf în casă! Nasul ăsta nu e de la frig, e de la beat.", "Lasere pe ritm, coarnele sus!", "Când se aprinde nasul, se aprind și punctele."],
     again: "Rudolf, iar? Băi, ăsta a ajuns să aibă rezidență la noi în studio." },
-  buddy: { act: "Musical extravagant cu o trupă de spiriduși", fx: "spiridusi",
-    intro: "Cel mai fericit om din univers, pe un cântec pe care nu-l oprește nimeni... BUDDY!",
-    lines: ["Iubesc Crăciunul! Iubesc studioul! Te iubesc, Nan!", "Spiridușii mei au repetat 400 de ore pentru 30 de secunde!", "Dacă pierdem, nu plâng. Bine, plâng puțin."],
-    again: "Buddy iar! Cineva să-i ia zahărul, că o ia razna." },
-  olaf: { act: "Balet pe gheață cu final comic", fx: "gheata",
-    intro: "Pe gheață, grațios ca un frigider căzut pe scări... OLAF!",
-    lines: ["Ador îmbrățișările calde! Mai puțin reflectoarele astea, mă topesc.", "Piruetă, piruetă... unde mi-e nasul?", "Final spectaculos! Adică am căzut. Dar cu stil."],
-    again: "Olaf din nou! Dați aerul condiționat la maxim, că se scurge pe covor." },
-  hrusca: { act: "Recital de colinde cu orchestră și cor", fx: "cor",
-    intro: "Venit tocmai de peste ocean, cu chitara și cu dorul... ȘTEFAN HRUȘCĂ!",
-    lines: ["Corul, vă rog, încet... că plânge sala.", "Am colindat la toate porțile, dar la Grinch n-a deschis nimeni.", "Colindul ăsta e pentru cei care n-au pus Joker. Trist, ca și ei."],
-    again: "Hrușcă iar? Băi, ăsta își face turneul de iarnă la noi pe gratis." },
+  buddy: { act: "Trepak-ul lui Buddy · Mă ardeți și de Crăciun?!", fx: "spiridusi",
+    intro: "Cel mai încrezător spiriduș din univers, venit să-i ia locul Moșului... BUDDY!",
+    lines: ["Faceți loc, băieți! A venit adevăratul lider al clasamentului!", "Moșule, dă-te la o parte. De azi, eu împart cadourile!", "Ho-ho-ho! Iar în minutul 90, Buddy?", "MĂ ARDEȚI ȘI DE CRĂCIUN?!"],
+    again: "Buddy iar! Cineva să-i ia zahărul, că o ia razna.",
+    // Ales de adversari (Ediția 1–2): l-au ales Grinchii.
+    byRivals: {
+      intro: "Grinchii l-au ales pe el. Zic că știu ei de ce... BUDDY!",
+      lines: ["M-au ales Grinchii? Perfect. Acum vă arăt ce-i ăla un campion!", "Moșule, dă-te la o parte. De azi, eu împart cadourile!", "Ho-ho-ho! Iar în minutul 90, Buddy?", "MĂ ARDEȚI ȘI DE CRĂCIUN?!"],
+    },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: {
+      intro: "Team Santa l-a trimis pe cel mai încrezător spiriduș din univers... BUDDY!",
+      lines: ["Mersi, Team Santa! Știam eu că-s cel mai bun din echipă!", "Moșule, dă-te la o parte. De azi, eu împart cadourile!", "Ho-ho-ho! Iar în minutul 90, Buddy?", "MĂ ARDEȚI ȘI DE CRĂCIUN?!"],
+    } },
+  olaf: { act: "Olaf Topuria · Welcome to Hell", fx: "gheata",
+    intro: "În colțul roșu, direct de la Istanbul... jumătate turc, jumătate om de zăpadă... OLAF!",
+    lines: ["Am zis-o și o repet: KO în prima rundă!", "Topuria, te aștept în cușcă după Revelion!", "Gata antrenamentul. Acum... baclava!", "MĂ TOPESC... DAR MERITĂ! CIMBOM!"],
+    again: "Olaf din nou! Dați aerul condiționat la maxim, că se scurge pe covor.",
+    // Ales de adversari (Ediția 1–2): l-au ales Grinchii.
+    byRivals: {
+      intro: "Grinchii l-au trimis în cușcă, să-l vadă bătut. Mare greșeală... OLAF!",
+      lines: ["M-ați trimis pe mine în cușcă? KO în prima rundă, pentru voi!", "Topuria, te aștept în cușcă după Revelion!", "Gata antrenamentul. Acum... baclava!", "MĂ TOPESC... DAR MERITĂ! CIMBOM!"],
+    },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: {
+      intro: "Team Santa și-a trimis luptătorul. Jumătate turc, jumătate om de zăpadă... OLAF!",
+      lines: ["Pentru Team Santa: KO în prima rundă!", "Topuria, te aștept în cușcă după Revelion!", "Gata antrenamentul. Acum... baclava!", "MĂ TOPESC... DAR MERITĂ! CIMBOM!"],
+    } },
+  hrusca: { act: "Florile dalbe · ediția PLAY LEAGUE", fx: "cor",
+    intro: "Cu chitara, cu steaua și cu dorul... a venit la colindat... HRUȘCĂ!",
+    lines: ["Primiți colindătorii?", "LA ANUL ȘI LA MULȚI ANI... CU PUNCTE!", "NU! Ia nuiaua!"],
+    again: "Hrușcă iar? Băi, ăsta își face turneul de iarnă la noi pe gratis.",
+    // Ales de adversari (Ediția 1–2): l-au ales Grinchii.
+    byRivals: { intro: "Grinchii l-au ales pe el. N-au știut că o să vină să colinde chiar la ușa lor... HRUȘCĂ!", lines: ["Primiți colindătorii?", "LA ANUL ȘI LA MULȚI ANI... CU PUNCTE!", "NU! Ia nuiaua!"] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Team Santa și-a trimis colindătorul-șef. Deschideți ușile... HRUȘCĂ!", lines: ["Primiți colindătorii?", "LA ANUL ȘI LA MULȚI ANI... CU PUNCTE!", "NU! Ia nuiaua!"] } },
   fuego: { act: "Recital și coregrafie în jurul bradului", fx: "brad",
     intro: "Cel mai iubit de bunici, cel mai temut de vecini... FUEGO!",
     lines: ["Bradul ăsta l-am împodobit personal, fiecare glob e un fan.", "Dansatorii în jurul bradului! Nu mă călcați pe pantofi, sunt din colecție.", "Cânt pentru cei care pierd. Adică pentru jumătate din sală."],
@@ -101,10 +125,14 @@ export const NUMBERS = {
     intro: "Omul care plătește bacșiș în sfaturi... SCROOGE!",
     lines: ["Punctele nu se dau, se strâng. Și se ascund sub saltea.", "Orchestra a cerut onorariu. I-am dat aplauze.", "Crăciunul e scump, dar votul vostru a fost gratis. Mulțumesc."],
     again: "Scrooge din nou! Dacă iese a doua oară, cere și drepturi de autor." },
-  "bad-santa": { act: "Stand-up pentru adulți", fx: "standup",
-    intro: "Moșul pe care nu-l lăsați lângă copii și nici lângă bar... BAD SANTA!",
-    lines: ["Bună seara! Am venit direct de la cârciumă, deci sunt sincer.", "Am văzut pronosticurile voastre. Și eu beau, dar măcar recunosc.", "Craciunul ăsta vă doresc ce vă doresc și eu: să nu vă sune nevasta."],
-    again: "Bad Santa iar! Pentru siguranța tuturor, scoateți sticlele din decor." },
+  "bad-santa": { act: "Zero alcool. Doar proteine.", fx: "standup",
+    intro: "Trei zile de chef, zero ore de somn, direct de la club la muncă... BAD SANTA!",
+    lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"],
+    again: "Bad Santa iar! Pentru siguranța tuturor, scoateți sticlele din decor.",
+    // Ales de adversari (Ediția 1–2): l-a ales Team Santa.
+    byRivals: { intro: "Team Santa l-a ales pe el. N-au știut că vine cu tot barul după el... BAD SANTA!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Grinchii și-au trimis petrecărețul-șef. Ascundeți paharele... BAD SANTA!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"] } },
   cheloo: { act: "Concert rap cu fum, lasere și public", fx: "rap",
     intro: "Fum, lasere, bass în piept... pe scenă urcă CHELOO!",
     lines: ["Microfonul e al meu, scena e a mea, punctele... vedem.", "Toată sala sus cu mâinile! Și voi, ăia din Santa, voi stați jos.", "Strofa asta e pentru cei care m-au votat crezând că sunt slab. Mulțumesc pentru puncte."],
@@ -113,10 +141,14 @@ export const NUMBERS = {
     intro: "Ediție specială de știri, cu cel mai acru om din televiziune... RADU BANCIU!",
     lines: ["Știrea serii: în PLAY LEAGUE, oamenii pun Joker pe meciuri de 0–0. Analiză: dezastru.", "Meteo: ninsori de scoruri exacte în tabăra adversă, secetă la noi.", "Sport: Santa conduce. Comentariu: mă doare capul."],
     again: "Banciu iar! Ediția de știri de la ora două noaptea, pentru insomniaci." },
-  marcus: { act: "Comedie și dans alături de Bad Santa", fx: "dans",
-    intro: "Spiridușul cu cele mai lungi degete din branșă... MARCUS!",
-    lines: ["Eu și Bad Santa: el bea, eu dansez, voi plătiți.", "Pașii ăștia i-am învățat fugind de pază.", "Votați-mă iar și vă fac un dans gratuit. Gratuit pentru mine."],
-    again: "Marcus din nou! Verificați-vă buzunarele după dans." },
+  marcus: { act: "Zero alcool. Doar proteine.", fx: "dans",
+    intro: "Zero zahăr, zero bere, o sută cincizeci de ani în plan... MARCUS!",
+    lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Hai! Unu... doi...", "Noroc, campionule!", "Ziua 1 din 150 de ani!", "Gata, am făcut sport... mă duc direct la muncă."],
+    again: "Marcus din nou! Verificați-vă buzunarele după dans.",
+    // Ales de adversari (Ediția 1–2): l-a ales Team Santa.
+    byRivals: { intro: "Team Santa l-a ales pe el. Pregătiți saltelele... MARCUS!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Hai! Unu... doi...", "Noroc, campionule!", "Ziua 1 din 150 de ani!", "Gata, am făcut sport... mă duc direct la muncă."] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Grinchii și-au trimis antrenorul personal. Zece flotări pentru toată lumea... MARCUS!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Hai! Unu... doi...", "Noroc, campionule!", "Ziua 1 din 150 de ani!", "Gata, am făcut sport... mă duc direct la muncă."] } },
 };
 
 // Momentele emisiunii (REZUMATUL). Se alege una la întâmplare, stabil per moment.

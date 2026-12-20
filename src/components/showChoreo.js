@@ -277,6 +277,87 @@ const marv = {
   },
 };
 
+// ── GRINCH · „Ursu Grinchy" ──
+// Piesa lui (33,6 s): șoaptă 0–3,2 · lovitura 3,27 · strofa 6–19,7 (4 versuri, ~3,3 s) · REFREN 20–27,2 (bătăi la 0,42 s)
+// · pauză 27,25 (muzica tace, replica) · râsul + lovitura finală 30,79 · ultima lovitură 32,46.
+// Grinch fură pe rând tot Crăciunul de pe scenă, apoi și sania Moșului; Moșul vine și se prinde.
+const GS = 0.86;
+const G_SACK = { fig: 1, fx: 0.3, fy: 0.33 };                      // sacul din spatele lui (poza „sac")
+const G_HANDS = { fig: 1, fx: 0.5, fy: 0.08 };                     // mâinile ridicate (poza „stea")
+const at_ = (id, fx = 0.5, fy = 0.5) => ({ actor: id, fx, fy });
+const GTEAM_POS = [[0.08, 0.3, 0.2], [0.2, 0.3, 0.2], [0.32, 0.3, 0.2], [0.68, 0.3, 0.2], [0.8, 0.3, 0.2], [0.92, 0.3, 0.2], [0.5, 0.36, 0.17]];
+const grinch = {
+  act: "Ursu Grinchy · Hoțul de Crăciun",
+  dur: 33.56, bpm: 143, poseGap: 420, dance: ["microfon", "stea", "maini"], troupeGap: 420, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 30%, #0f2a14 0%, #07140a 55%, #020603 100%)", laser: "#5DFF7A", smoke: "rgba(170,255,180,A)",
+    beam: "rgba(120,255,140,.3)", rim: "rgba(140,255,150,.4)", rimSolid: "#7CFF8E", title: "#B8FF9E", floor: "rgba(6,18,8,.92)", riser: "linear-gradient(180deg,#B9FFC2 0%,#3FA34D 14%,#17572A 60%,#06200F 100%)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(200,255,200,.45), rgba(200,255,200,0) 58%)", confetti: ["#3FD45A", "#7CFF8E", "#F7C948", "#1E7A30", "#ffffff"],
+  },
+  troupe(a) {
+    const out = [];
+    if (a.brad) out.push({ id: "brad", poses: [a.brad], still: true, x: 0.76, b: 0.14, h: 0.52, aspect: a.bradAspect, z: 3 });
+    if (a.stea) out.push({ id: "steaB", poses: [a.stea], still: true, x: 0.76, b: 0.62, h: 0.08, aspect: "254 / 360", z: 3 });
+    if (a.beculete) out.push({ id: "beculete", poses: [a.beculete], still: true, x: 0.27, b: 0.6, h: 0.13, aspect: "329 / 360", z: 2 });
+    if (a.cadouri) out.push({ id: "cadouri", poses: [a.cadouri], still: true, x: 0.56, b: 0.14, h: 0.17, aspect: "258 / 360", z: 4 });
+    if (a.caciula) out.push({ id: "caciula", poses: [a.caciula], still: true, x: 0.14, b: 0.14, h: 0.08, aspect: "360 / 347", z: 4 });
+    (a.gteam || []).forEach((poses, i) => { const [x, b, h] = GTEAM_POS[i % GTEAM_POS.length]; out.push({ id: "gt" + i, group: "gteam", poses, x, b, h, z: i === 6 ? 2 : 3 }); });
+    if (a.mos?.length) out.push({ id: "mos", names: ["soc", "neutru"], poses: a.mos, still: true, x: 0.17, b: 0.12, h: 0.44, z: 6 });
+    if (a.sanie) out.push({ id: "sanie", poses: [a.sanie], still: true, x: 0.55, b: 0.12, h: 0.2, aspect: "1400 / 560", z: 7 });
+    return out;
+  },
+  script(at, s, ctx) {
+    const say = (k, t, d, who) => { at(t, () => s.say(ctx.lines[k], who)); at(t + d, () => s.say(null)); };
+    let got = 0;
+    const steal = (t, id, key, o = {}) => {
+      at(t - 0.35, () => { s.performer({ mode: "fixed", pose: "sac" }); if (o.walk != null) s.place(0, GS, false, o.walk); });
+      at(t, () => { s.loot(key, at_(id), G_SACK, { dur: o.dur ?? 0.6, h: o.h ?? 0.08, arc: o.arc ?? 0.16 }); s.dancer(id, { hide: true, dur: 0.15 }); s.sfx("sfx_sneak", 0.55); s.fx(id, "pop", 0.2); });
+      at(t + (o.dur ?? 0.6), () => { got++; s.sfx("sfx_drop", 0.35); s.dark(Math.min(0.88, 0.62 + got * 0.08)); s.shake(0.15); });
+      at(t + (o.dur ?? 0.6) + 0.25, () => s.shake(0));
+    };
+    opening(at, s, ctx, 2.9);
+    // Scena e plină de Crăciun: brad cu stea, beculețe, sacul cu cadouri, căciula Moșului.
+    at(0, () => { s.stars(true); s.moon(true); s.snow(true); s.dark(0.3); s.crowd(0.15); s.beams(true); s.spot(0.7); ["brad", "steaB", "beculete", "cadouri", "caciula"].forEach((id) => s.dancer(id, { dur: 0.01 })); });
+    at(2.45, () => s.title(false));
+    // 3,27: se sting luminile, Grinch intră pe vârfuri.
+    at(3.27, () => { s.dark(0.62); s.beams(false); s.moon(false); s.place(0, GS, true, -0.25); s.performer({ enter: "fade", pose: "sac", mode: "fixed", flip: 1 }); s.place(0, GS, false, 0.32); s.sfx("sfx_sneak", 0.6); s.flash(0.25); });
+    say(0, 3.7, 2.2);
+    // STROFA: fură câte ceva pe fiecare vers; scena se întunecă la fiecare furt.
+    steal(7.0, "beculete", "beculete", { h: 0.09 });
+    at(8.0, () => s.performer({ mode: "fixed", pose: "maini" }));
+    steal(10.2, "caciula", "caciula", { walk: 0.3, h: 0.07 });
+    at(11.2, () => s.performer({ mode: "fixed", pose: "maini" }));
+    steal(13.5, "cadouri", "cadouri", { walk: 0.42, h: 0.12, arc: 0.2 });
+    // Mai e steaua: ținta, camera se apropie încet.
+    at(16.4, () => { s.performer({ mode: "fixed", pose: "maini" }); s.place(0, GS, false, 0.4); const [x, y] = s.pt(at_("steaB")); s.target({ x, y, r: 0.11, label: "STEAUA" }); s.cam(at_("steaB"), 1.7, 3.2, 0.4); s.spot(0.4); s.sfx("pg_dark", 0.35); });
+    at(19.7, () => s.cam(null));
+    // REFRENUL: ia steaua, explodează scena, apare TEAM GRINCH.
+    at(20.06, () => { s.target(null); s.loot("stea", at_("steaB"), G_HANDS, { dur: 0.55, h: 0.08, arc: 0.12 }); s.dancer("steaB", { hide: true, dur: 0.15 }); s.sfx("sfx_whoosh", 0.5); });
+    at(20.64, () => {
+      s.performer({ mode: "fixed", pose: "stea" }); s.flash(1); s.shake(0.4); s.big("GRINCHY!"); s.lasers(true); s.smoke(true, 0.7); s.beams(true); s.dark(0.2); s.spot(0.9); s.crowd(1);
+      s.confetti(160); s.sfx("pg_boom", 0.5); s.risers(true);
+      s.dancer(["gt0", "gt1", "gt2"], { enter: "slideL", dur: 0.9, stagger: 0.12 }); s.dancer(["gt3", "gt4", "gt5"], { enter: "slideR", dur: 0.9, stagger: 0.12 }); s.dancer("gt6", { enter: "lift", dur: 0.7 }); s.troupeMode("sync");
+    });
+    at(21.1, () => { s.shake(0); s.performer({ mode: "beat" }); s.mirror(true); });
+    // „Tot Crăciunul l-a golit!" — intră și bradul în sac.
+    at(22.31, () => { s.loot("brad", at_("brad", 0.5, 0.45), G_SACK, { dur: 0.7, h: 0.3, arc: 0.1, spin: 0.5 }); s.dancer("brad", { hide: true, dur: 0.2 }); s.sfx("sfx_suck", 0.5); });
+    at(23.59, () => { s.big("TEAM GRINCH!"); s.fireworks(3); s.flash(0.4); s.troupeMode("wave"); });
+    at(25.29, () => { s.troupeMode("waveBack"); s.confetti(120); });
+    // Ultima bătaie: sare din scenă... și aterizează în sania Moșului.
+    at(26.54, () => { s.mirror(false); s.performer({ exit: "up" }); s.puff(0.45); s.flash(0.6); s.troupeMode("freeze", 1); });
+    at(26.96, () => { s.dancer(["gt0", "gt1", "gt2"], { exit: "slideL", dur: 0.6 }); s.dancer(["gt3", "gt4", "gt5"], { exit: "slideR", dur: 0.6 }); s.dancer("gt6", { exit: "lift", dur: 0.6 }); s.dancer("sanie", { enter: "slideR", dur: 0.7 }); s.sfx("sfx_bells", 0.7); s.risers(false); });
+    // PAUZA: muzica tace. Vine Moșul și se prinde.
+    at(27.25, () => { s.clearFx(); s.lasers(false); s.smoke(false); s.beams(false); s.dark(0.5); s.spot(0.8); s.crowd(0.3); s.dancer("mos", { enter: "slideL", dur: 0.6 }); s.pose("mos", "soc"); });
+    at(27.7, () => { s.fx("mos", "shake", 0.7); s.cam(at_("mos", 0.5, 0.14), 2.0, 0, 0.36); });
+    say(1, 27.75, 2.95, null);
+    at(28.7, () => s.cam(at_("sanie", 0.83, 0.4), 2.4, 0, 0.42));
+    // Râsul: Grinch zboară cu sania peste lună.
+    at(30.79, () => { s.cam(null); s.dancer("sanie", { x: 1.45, b: 0.8, dur: 1.4 }); s.flash(0.7); s.big("HA! HA! HAAA!"); s.moon(true); s.sfx("pg_whistle", 0.5); s.spot(0.5); });
+    at(31.6, () => s.sleigh(2.2));
+    at(32.46, () => { s.applause(true); s.crowd(0.8); s.confetti(100); });
+  },
+};
+
 // ── HARRY · „Portofele, portofele" ──
 // Piesa lăutărească „Portofele" (34,9 s, ~132 BPM): voce de la 2,6 · strofa a doua de la ~15 · refrenul de la 22,2
 // (pe „portofele, portofele": 22,2 și 23,1) · pauză 28,75 → lovitura de la 28,96 · finalul 32,6 / 33,5.
@@ -394,5 +475,5 @@ function generic(act, team) {
   };
 }
 
-const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry };
+const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry, grinch };
 export function choreoFor(character, num, team) { return CHOREO[character] || generic(num?.act || "Număr surpriză", team); }

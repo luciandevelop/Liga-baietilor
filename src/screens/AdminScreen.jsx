@@ -1735,14 +1735,14 @@ export default function AdminScreen({ onBack }) {
     }
   }
 
-  async function handleCreateNextGameweek() {
+  async function handleCreateNextGameweek(_e, weekOffset = 0) {
     if (!selectedSeasonId) return;
     setLoading(true);
     setMessage("");
 
     let result;
     try {
-      result = await createOrGetWeeklyGameweek(selectedSeasonId);
+      result = await createOrGetWeeklyGameweek(selectedSeasonId, weekOffset);
     } catch (err) {
       console.error("Eroare la crearea/deschiderea etapei:", err);
       setMessage("Eroare la crearea etapei: " + (err.message || err.code));
@@ -1753,7 +1753,9 @@ export default function AdminScreen({ onBack }) {
     const { id, number, existed } = result;
     setSelectedGameweekId(id);
     setMessage(
-      existed
+      weekOffset
+        ? (existed ? `Etapa săptămânii viitoare există deja — Etapa ${number}, deschisă.` : `Etapa ${number} pregătită pentru săptămâna viitoare. Jucătorii o văd abia de luni; poți importa meciurile și pune votul de acum.`)
+        : existed
         ? `Etapa acestei săptămâni există deja — Etapa ${number}, deschisă.`
         : `Etapa ${number} creată pentru săptămâna curentă.`
     );
@@ -2436,6 +2438,12 @@ export default function AdminScreen({ onBack }) {
             {selectedSeasonId && (
               <button style={s.btn} disabled={loading} onClick={handleCreateNextGameweek} type="button">
                 Creează / deschide etapa săptămânii
+              </button>
+            )}
+            {selectedSeasonId && (
+              <button style={{ ...s.btn, marginTop: 8 }} disabled={loading} type="button"
+                onClick={() => { if (window.confirm("Pregătești din timp etapa de săptămâna viitoare?\n\nJucătorii o văd abia de luni. Până atunci poți importa meciurile și pune votul.")) handleCreateNextGameweek(null, 1); }}>
+                📅 Pregătește etapa de săptămâna viitoare
               </button>
             )}
 

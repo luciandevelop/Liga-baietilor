@@ -74,10 +74,21 @@ export const NUMBERS = {
     intro: "Elegantă, periculoasă, cu tocuri de 12 centimetri prin zăpadă... CRĂCIUNIȚA!",
     lines: ["Băieți, reflectorul pe mine. Pe mine, am zis!", "La cabaretul meu intrarea e cu pronostic bun.", "Pe Grinch îl las la garderobă. Pentru totdeauna."],
     again: "Crăciunița iar! Cine a votat-o de două ori să-și ascundă nevasta." },
-  grinch: { act: "Musical în care sabotează decorul de Crăciun", fx: "sabotaj",
-    intro: "Atenție, păziți-vă portofelele și beculețele... GRINCH!",
-    lines: ["Brăduțul? Tăiat. Cadourile? Vândute. Cozonacul? Mâncat.", "Cântecul ăsta se numește „Fac ce vreau” și durează cât vreau.", "Votați-mă iar, că-mi place cum vă strică mutrele."],
-    again: "Grinch iar pe scenă! Securitatea, numărați cadourile!" },
+  grinch: { act: "Ursu Grinchy · Hoțul de Crăciun", fx: "sabotaj",
+    intro: "Ascundeți beculețele, cadourile și sania... URSU GRINCHY!",
+    lines: ["Șșșt... nimeni nu mișcă. Eu doar fac curățenie de Crăciun.", "Moșule, ce te uiți așa? Sugi pula, că-i sania mea!"],
+    again: "Grinch iar pe scenă! Securitatea, numărați cadourile!",
+    // Ales de adversari (Ediția 1–2): Santa l-a trimis în față.
+    byRivals: {
+      intro: "Team Santa l-a ales pe el... și o să regrete până la Revelion. URSU GRINCHY!",
+      lines: ["M-a ales Team Santa? Mulțumesc pentru cadou, fraierilor.", "Moșule, ce te uiți așa? Sugi pula, că-i sania mea!"],
+    },
+    // Ales de echipa lui (Ediția 3–4): șeful Grinchilor.
+    byTeam: {
+      intro: "Grinchii l-au trimis pe șef să golească scena. URSU GRINCHY!",
+      lines: ["Frații mei Grinchi, mersi de încredere. În seara asta furăm tot!", "Moșule, ce te uiți așa? Sugi pula, că-i sania mea!"],
+    },
+  },
   harry: { act: "Portofele, portofele · Recital de buzunar", fx: "magie",
     intro: "Aplaudați-l cu amândouă mâinile... ca să știți unde le aveți. HARRY!",
     lines: ["Viața mea e ciordeala, fraților! Voi vă uitați la mine, eu mă uit la buzunarele voastre.", "Liniștește-te, Degrule. Ți-i țin eu, să nu ți-i fure altcineva.", "L-am lăsat pe Degru în pula goală!"],

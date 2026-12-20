@@ -125,10 +125,11 @@ function pad(n) { return String(n).padStart(2, "0"); }
 // Calculează granițele săptămânii calendaristice CURENTE (Europe/Bucharest):
 // luni 00:00:00.000 până duminică 23:59:59.999, indiferent de fusul
 // dispozitivului care rulează codul.
-function getCurrentWeekBounds() {
+// weekOffset = 1 → săptămâna viitoare (pentru pregătirea etapei din timp).
+function getCurrentWeekBounds(weekOffset = 0) {
   const now = getZonedParts(new Date(), BUCHAREST_TZ);
   const dow = dowOf(now.year, now.month, now.day);
-  const diffToMonday = dow === 0 ? -6 : 1 - dow;
+  const diffToMonday = (dow === 0 ? -6 : 1 - dow) + 7 * weekOffset;
   const monday = addDaysYMD(now.year, now.month, now.day, diffToMonday);
   const sunday = addDaysYMD(monday.year, monday.month, monday.day, 6);
 
@@ -153,8 +154,10 @@ function weekIdFromYMD({ year, month, day }) {
 // 3) Numărul etapei vine dintr-un contor atomic (seasons/{id}.gameweekCount),
 //    incrementat în aceeași tranzacție — nu dintr-un query separat "ultimul+1",
 //    care ar avea propriul risc de race condition.
-export async function createOrGetWeeklyGameweek(seasonId) {
-  const { weekStart, weekEnd, mondayYMD } = getCurrentWeekBounds();
+// weekOffset = 1: pregătește din timp etapa săptămânii viitoare (jucătorii o văd abia de luni,
+// pentru că etapa curentă se alege după date — vezi resolveCurrentGameweek).
+export async function createOrGetWeeklyGameweek(seasonId, weekOffset = 0) {
+  const { weekStart, weekEnd, mondayYMD } = getCurrentWeekBounds(weekOffset);
   const weekId = weekIdFromYMD(mondayYMD);
   const gameweekId = `${seasonId}_${weekId}`;
   const gwRef = doc(db, "gameweeks", gameweekId);

@@ -554,6 +554,7 @@ export default function ShowStage({ choreo, performer, hostName, hostImg, introL
   }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const team = performer.team === "grinch" ? "grinch" : "santa";
+  const riserStyle = theme.riser ? { background: theme.riser, boxShadow: theme.riserGlow || "0 -6px 22px rgba(90,255,120,.35)" } : undefined;
   return (
     <div ref={rootRef} style={{ ...st.root, background: theme.bg }} onClick={() => unlockAudio()}>
       <style>{CSS}</style>
@@ -583,7 +584,7 @@ export default function ShowStage({ choreo, performer, hostName, hostImg, introL
         {ui.vip && <div className="ss-vipDeck" style={{ bottom: `${ui.vip.deck * 100}%` }}><span>BACKSTAGE · SANTA VIP</span></div>}
         {ui.rope && <div className="ss-rope" style={{ left: `${ui.rope.l * 100}%`, right: `${ui.rope.r * 100}%`, bottom: `${ui.rope.b * 100}%`, height: `${ui.rope.h * 100}%` }}><i className="p1" /><i className="p2" /><b /></div>}
         <div ref={podiumRef} className="ss-podium" />
-        <div className={`ss-riser l ${ui.risers ? "on" : ""}`} /><div className={`ss-riser r ${ui.risers ? "on" : ""}`} />
+        <div className={`ss-riser l ${ui.risers ? "on" : ""}`} style={riserStyle} /><div className={`ss-riser r ${ui.risers ? "on" : ""}`} style={riserStyle} />
         <div ref={figRef} style={st.fig}>
           {poses.map((p, i) => <img key={p} ref={(el) => (poseRefs.current[i] = el)} src={p} alt={performer.name} style={{ ...st.pose, opacity: i === 0 ? 1 : 0 }} />)}
         </div>

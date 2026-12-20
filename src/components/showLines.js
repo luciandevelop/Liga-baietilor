@@ -90,14 +90,22 @@ export const NUMBERS = {
     byRivals: { intro: "Grinchii l-au ales pe el. N-au știut că o să vină să colinde chiar la ușa lor... HRUȘCĂ!", lines: ["Primiți colindătorii?", "LA ANUL ȘI LA MULȚI ANI... CU PUNCTE!", "NU! Ia nuiaua!"] },
     // Ales de echipa lui (Ediția 3–4).
     byTeam: { intro: "Team Santa și-a trimis colindătorul-șef. Deschideți ușile... HRUȘCĂ!", lines: ["Primiți colindătorii?", "LA ANUL ȘI LA MULȚI ANI... CU PUNCTE!", "NU! Ia nuiaua!"] } },
-  fuego: { act: "Recital și coregrafie în jurul bradului", fx: "brad",
-    intro: "Cel mai iubit de bunici, cel mai temut de vecini... FUEGO!",
-    lines: ["Bradul ăsta l-am împodobit personal, fiecare glob e un fan.", "Dansatorii în jurul bradului! Nu mă călcați pe pantofi, sunt din colecție.", "Cânt pentru cei care pierd. Adică pentru jumătate din sală."],
-    again: "Fuego din nou! Mai aduceți un brad, că ăla vechi l-a dansat de tot." },
-  craciunita: { act: "Cabaret elegant cu dansatori și reflectoare", fx: "cabaret",
+  fuego: { act: "Împodobim bradul... la păcănele", fx: "brad",
+    intro: "Cel mai iubit de bunici, alături de doamna Irina Logout... FUEGO!",
+    lines: ["Hai, Fuego, să împodobim bradul!", "Irina... auzi? Mă strigă păcănelele.", "Fuego, NU! Lasă globurile!", "Totul pe roșu! Globuri, beculețe, tot!", "Am pus tot pe roșu...", "Gata, Fuego. Eu dau... LOGOUT."],
+    again: "Fuego din nou! Ascundeți globurile și scoateți păcănelele din priză.",
+    // Ales de adversari (Ediția 1–2): l-au ales Grinchii.
+    byRivals: { intro: "Grinchii l-au ales pe el. Știu ei că nu rezistă la o păcănea... FUEGO!", lines: ["Hai, Fuego, să împodobim bradul!", "Irina... auzi? Mă strigă păcănelele.", "Fuego, NU! Lasă globurile!", "Totul pe roșu! Globuri, beculețe, tot!", "Am pus tot pe roșu...", "Gata, Fuego. Eu dau... LOGOUT."] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Team Santa l-a trimis să împodobească bradul. Ce-ar putea să meargă prost?... FUEGO!", lines: ["Hai, Fuego, să împodobim bradul!", "Irina... auzi? Mă strigă păcănelele.", "Fuego, NU! Lasă globurile!", "Totul pe roșu! Globuri, beculețe, tot!", "Am pus tot pe roșu...", "Gata, Fuego. Eu dau... LOGOUT."] } },
+  craciunita: { act: "Cabaret can-can · Eu țin cu cine câștigă", fx: "cabaret",
     intro: "Elegantă, periculoasă, cu tocuri de 12 centimetri prin zăpadă... CRĂCIUNIȚA!",
-    lines: ["Băieți, reflectorul pe mine. Pe mine, am zis!", "La cabaretul meu intrarea e cu pronostic bun.", "Pe Grinch îl las la garderobă. Pentru totdeauna."],
-    again: "Crăciunița iar! Cine a votat-o de două ori să-și ascundă nevasta." },
+    lines: ["Bună seara, băieți... ambele tabere!", "Moșule, pupicul ăsta e doar pentru tine...", "Grinchule, și ăsta e doar pentru tine...", "Eu nu-s trădătoare. Sunt... flexibilă.", "Am două fulare și zero remușcări.", "Nu vă certați, băieți. Vă iubesc pe amândoi... în funcție de clasament.", "Hai Steaua!", "Eu? Am ținut mereu cu FCSB!"],
+    again: "Crăciunița iar! Cine a votat-o de două ori să-și ascundă nevasta.",
+    // Ales de adversari (Ediția 1–2): au ales-o Grinchii.
+    byRivals: { intro: "Grinchii au ales-o pe ea. Habar n-au că face cu ochiul și Moșului... CRĂCIUNIȚA!", lines: ["Bună seara, băieți... ambele tabere!", "Moșule, pupicul ăsta e doar pentru tine...", "Grinchule, și ăsta e doar pentru tine...", "Eu nu-s trădătoare. Sunt... flexibilă.", "Am două fulare și zero remușcări.", "Nu vă certați, băieți. Vă iubesc pe amândoi... în funcție de clasament.", "Hai Steaua!", "Eu? Am ținut mereu cu FCSB!"] },
+    // Aleasă de echipa ei (Ediția 3–4).
+    byTeam: { intro: "Team Santa și-a trimis vedeta. Doar că ea ține cu cine câștigă... CRĂCIUNIȚA!", lines: ["Bună seara, băieți... ambele tabere!", "Moșule, pupicul ăsta e doar pentru tine...", "Grinchule, și ăsta e doar pentru tine...", "Eu nu-s trădătoare. Sunt... flexibilă.", "Am două fulare și zero remușcări.", "Nu vă certați, băieți. Vă iubesc pe amândoi... în funcție de clasament.", "Hai Steaua!", "Eu? Am ținut mereu cu FCSB!"] } },
   grinch: { act: "Ursu Grinchy · Hoțul de Crăciun", fx: "sabotaj",
     intro: "Ascundeți beculețele, cadourile și sania... URSU GRINCHY!",
     lines: ["Șșșt... nimeni nu mișcă. Eu doar fac curățenie de Crăciun.", "Moșule, ce te uiți așa? Sugi pula, că-i sania mea!"],
@@ -121,10 +129,14 @@ export const NUMBERS = {
     intro: "Omul care a încasat mai multe lovituri decât un sac de box... MARV!",
     lines: ["Am semnat un singur act înainte de spectacol: că nu dau pe nimeni în judecată.", "...Băieți? E normal să miroasă a ars aici?", "Băga-mi-aș pula, am ratat ținta!"],
     again: "Marv iar? Chemați salvarea din timp, să nu mai așteptăm." },
-  scrooge: { act: "Musical despre bani, zgârcenie și puncte", fx: "bani",
+  scrooge: { act: "Maratonul de la Amsterdam", fx: "bani",
     intro: "Omul care plătește bacșiș în sfaturi... SCROOGE!",
-    lines: ["Punctele nu se dau, se strâng. Și se ascund sub saltea.", "Orchestra a cerut onorariu. I-am dat aplauze.", "Crăciunul e scump, dar votul vostru a fost gratis. Mulțumesc."],
-    again: "Scrooge din nou! Dacă iese a doua oară, cere și drepturi de autor." },
+    lines: ["Taxa de participare: 50 de euro. Am negociat-o la 5.", "Alerg cu sacul după mine. Banii nu stau singuri acasă.", "Pauză de hidratare. Două minute.", "Gata, alerg... în mintea mea.", "Record personal: zero kilometri, zero lei cheltuiți.", "Dacă eu nu vin la finish... vine finishul la mine.", "E de aur? Stai să verific...", "Și premiul în bani... când îl primesc?"],
+    again: "Scrooge din nou! Dacă iese a doua oară, cere și drepturi de autor.",
+    // Ales de adversari (Ediția 1–2): l-a ales Team Santa.
+    byRivals: { intro: "Team Santa l-a ales pe el. Speră să nu ajungă la finish... SCROOGE!", lines: ["Taxa de participare: 50 de euro. Am negociat-o la 5.", "Alerg cu sacul după mine. Banii nu stau singuri acasă.", "Pauză de hidratare. Două minute.", "Gata, alerg... în mintea mea.", "Record personal: zero kilometri, zero lei cheltuiți.", "Dacă eu nu vin la finish... vine finishul la mine.", "E de aur? Stai să verific...", "Și premiul în bani... când îl primesc?"] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Grinchii și-au trimis maratonistul. Numărul 001, cu sacul de bani după el... SCROOGE!", lines: ["Taxa de participare: 50 de euro. Am negociat-o la 5.", "Alerg cu sacul după mine. Banii nu stau singuri acasă.", "Pauză de hidratare. Două minute.", "Gata, alerg... în mintea mea.", "Record personal: zero kilometri, zero lei cheltuiți.", "Dacă eu nu vin la finish... vine finishul la mine.", "E de aur? Stai să verific...", "Și premiul în bani... când îl primesc?"] } },
   "bad-santa": { act: "Zero alcool. Doar proteine.", fx: "standup",
     intro: "Trei zile de chef, zero ore de somn, direct de la club la muncă... BAD SANTA!",
     lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"],
@@ -133,14 +145,22 @@ export const NUMBERS = {
     byRivals: { intro: "Team Santa l-a ales pe el. N-au știut că vine cu tot barul după el... BAD SANTA!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"] },
     // Ales de echipa lui (Ediția 3–4).
     byTeam: { intro: "Grinchii și-au trimis petrecărețul-șef. Ascundeți paharele... BAD SANTA!", lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Bine, mă... dar doar unu\u2019!", "Noroc, campionule!", "150 de ani? Eu îi trăiesc pe toți într-un weekend!"] } },
-  cheloo: { act: "Concert rap cu fum, lasere și public", fx: "rap",
-    intro: "Fum, lasere, bass în piept... pe scenă urcă CHELOO!",
-    lines: ["Microfonul e al meu, scena e a mea, punctele... vedem.", "Toată sala sus cu mâinile! Și voi, ăia din Santa, voi stați jos.", "Strofa asta e pentru cei care m-au votat crezând că sunt slab. Mulțumesc pentru puncte."],
-    again: "Cheloo din nou! Lăsați fumul pornit, oricum nu se mai vede nimic." },
-  banciu: { act: "Buletin de știri satiric despre PLAY LEAGUE", fx: "stiri",
-    intro: "Ediție specială de știri, cu cel mai acru om din televiziune... RADU BANCIU!",
-    lines: ["Știrea serii: în PLAY LEAGUE, oamenii pun Joker pe meciuri de 0–0. Analiză: dezastru.", "Meteo: ninsori de scoruri exacte în tabăra adversă, secetă la noi.", "Sport: Santa conduce. Comentariu: mă doare capul."],
-    again: "Banciu iar! Ediția de știri de la ora două noaptea, pentru insomniaci." },
+  cheloo: { act: "Hater de serviciu · Berile din 10 în 10", fx: "rap",
+    intro: "A venit doar pentru bani și pentru bere... CHELOO!",
+    lines: ["Iar emisiunea asta? Cine m-a votat, mă?", "Pronosticuri? Eu număr doar berile. Din 10 în 10.", "Team Santa, Team Grinch... Eu sunt Team Bere.", "Hai, lăsați-vă, pula mea, de emisiunea asta!", "Hai să terminăm mai repede. Dați-mi banii!", "Clasamentul vostru? Mi se rupe... inima.", "Gata. Am luat banii, am luat berile. Vreau acasă."],
+    again: "Cheloo din nou! Puneți încă o ladă de bere, că altfel nu urcă.",
+    // Ales de adversari (Ediția 1–2): l-a ales Team Santa.
+    byRivals: { intro: "Team Santa l-a ales pe el. Acum stați și ascultați cum vă înjură... CHELOO!", lines: ["Iar emisiunea asta? Cine m-a votat, mă?", "Pronosticuri? Eu număr doar berile. Din 10 în 10.", "Team Santa, Team Grinch... Eu sunt Team Bere.", "Hai, lăsați-vă, pula mea, de emisiunea asta!", "Hai să terminăm mai repede. Dați-mi banii!", "Clasamentul vostru? Mi se rupe... inima.", "Gata. Am luat banii, am luat berile. Vreau acasă."] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Grinchii și-au trimis haterul de serviciu. Cu berea în mână... CHELOO!", lines: ["Iar emisiunea asta? Cine m-a votat, mă?", "Pronosticuri? Eu număr doar berile. Din 10 în 10.", "Team Santa, Team Grinch... Eu sunt Team Bere.", "Hai, lăsați-vă, pula mea, de emisiunea asta!", "Hai să terminăm mai repede. Dați-mi banii!", "Clasamentul vostru? Mi se rupe... inima.", "Gata. Am luat banii, am luat berile. Vreau acasă."] } },
+  banciu: { act: "Stand-up · PLAY LEAGUE la control", fx: "stiri",
+    intro: "Cel mai acru om din televiziune, în seara asta la Comedy Club... RADU BANCIU!",
+    lines: ["Bună seara, PLAY LEAGUE! 18 experți în fotbal... și niciun scor exact.", "Luck87 e și admin, și jucător. Adică arbitru și jucător. Ca la FRF.", "Bogdan B e mereu sus în clasament. Normal, e Harry. Punctele alea erau în buzunarele voastre.", "Utzy și Lauren au pus Jokerul pe meciul dublat. Băieți, aia nu-i strategie, e evaziune fiscală.", "Cristian pune pronosticurile vineri noaptea. Luni dimineață află și el ce-a pus.", "Sammy vrea să trăiască 150 de ani. Exact cât îi trebuie ca să nimerească un scor exact.", "Grupul de WhatsApp: 400 de mesaje pe zi. Toate scrise după meci.", "Eu sunt Doctoru\u2019. V-am pus diagnosticul la pronosticuri: incurabil.", "Mulțumesc, ați fost un public minunat. La pronosticuri... mai puțin."],
+    again: "Banciu iar! Ascundeți-vă, că acum vă ia la mișto pe fiecare.",
+    // Ales de adversari (Ediția 1–2): l-a ales Team Santa.
+    byRivals: { intro: "Team Santa l-a ales pe el. Mare greșeală: acum vă ia la mișto pe toți... RADU BANCIU!", lines: ["Bună seara, PLAY LEAGUE! 18 experți în fotbal... și niciun scor exact.", "Luck87 e și admin, și jucător. Adică arbitru și jucător. Ca la FRF.", "Bogdan B e mereu sus în clasament. Normal, e Harry. Punctele alea erau în buzunarele voastre.", "Utzy și Lauren au pus Jokerul pe meciul dublat. Băieți, aia nu-i strategie, e evaziune fiscală.", "Cristian pune pronosticurile vineri noaptea. Luni dimineață află și el ce-a pus.", "Sammy vrea să trăiască 150 de ani. Exact cât îi trebuie ca să nimerească un scor exact.", "Grupul de WhatsApp: 400 de mesaje pe zi. Toate scrise după meci.", "Eu sunt Doctoru\u2019. V-am pus diagnosticul la pronosticuri: incurabil.", "Mulțumesc, ați fost un public minunat. La pronosticuri... mai puțin."] },
+    // Ales de echipa lui (Ediția 3–4).
+    byTeam: { intro: "Grinchii și-au trimis omul cu microfonul. Nu scapă nimeni... RADU BANCIU!", lines: ["Bună seara, PLAY LEAGUE! 18 experți în fotbal... și niciun scor exact.", "Luck87 e și admin, și jucător. Adică arbitru și jucător. Ca la FRF.", "Bogdan B e mereu sus în clasament. Normal, e Harry. Punctele alea erau în buzunarele voastre.", "Utzy și Lauren au pus Jokerul pe meciul dublat. Băieți, aia nu-i strategie, e evaziune fiscală.", "Cristian pune pronosticurile vineri noaptea. Luni dimineață află și el ce-a pus.", "Sammy vrea să trăiască 150 de ani. Exact cât îi trebuie ca să nimerească un scor exact.", "Grupul de WhatsApp: 400 de mesaje pe zi. Toate scrise după meci.", "Eu sunt Doctoru\u2019. V-am pus diagnosticul la pronosticuri: incurabil.", "Mulțumesc, ați fost un public minunat. La pronosticuri... mai puțin."] } },
   marcus: { act: "Zero alcool. Doar proteine.", fx: "dans",
     intro: "Zero zahăr, zero bere, o sută cincizeci de ani în plan... MARCUS!",
     lines: ["N-am mai fost acasă de vineri. De aici mă duc direct la muncă!", "Eu vreau să trăiesc 150 de ani. Tu nu apuci nici Revelionul!", "150 de ani fără bere? Și ce să faci cu atâția ani?!", "Hai! Unu... doi...", "Noroc, campionule!", "Ziua 1 din 150 de ani!", "Gata, am făcut sport... mă duc direct la muncă."],

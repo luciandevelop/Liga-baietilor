@@ -8,13 +8,17 @@ const SH = (f, R = "") => `${R}/s4/show/${f}.webp`;
 // personaj → codul jucătorului (folderul de avatare)
 export const SHOW_CODE = {
   cheloo: "vladinhuu", "mos-craciun": "ghioca", rudolf: "luck87", kevin: "utzy", marv: "adireal", harry: "bogdanb",
-  grinch: "ursuleo", buddy: "pannnnn", olaf: "rzvn", hrusca: "bona", "bad-santa": "cristian", marcus: "sammy20",
+  grinch: "ursuleo", buddy: "pannnnn", olaf: "rzvn", hrusca: "bona", "bad-santa": "cristian", marcus: "sammy20", fuego: "alex-nicoara", craciunita: "sexu-ciobanu", scrooge: "vikigbt", banciu: "doctoru",
 };
 const NAMES = ["neutru", "victorie", "infrangere"];
 const EXTRA = {
   ghioca: ["balet", "cadou"], luck87: ["coregraf", "dj", "maini", "sare"], utzy: ["detonator", "tipat", "deget", "tada"], adireal: ["salut", "incalcit"],
   bogdanb: ["mana", "umar", "prada", "microfon"], ursuleo: ["sac", "maini", "microfon", "stea"], pannnnn: ["intrare", "cazacesc", "saritura", "caciula", "soc", "oftica"],
-  rzvn: ["intrare", "garda", "pumn", "picior", "centura", "baclava", "topit"], bona: ["canta", "stea", "bate", "nuia", "rock", "final"],
+  rzvn: ["intrare", "garda", "pumn", "picior", "centura", "baclava", "topit"], bona: ["canta", "stea", "bate", "nuia", "rock", "final"], "alex-nicoara": ["canta", "glob", "hipnotizat", "maneta", "disperat"],
+  "sexu-ciobanu": ["cancan", "evantai", "pupic", "steaua", "fcsb", "doua_fulare", "reverenta"],
+  vikigbt: ["alearga", "monede", "fumeaza", "medalie"],
+  doctoru: ["acru", "arata", "ridica", "rade", "micdrop"],
+  vladinhuu: ["intrare", "bea", "rap", "lasati", "bani", "inima", "pleaca"],
 };
 const SANTA = [["mos", "ghioca"], ["kevin", "utzy"], ["hrusca", "bona"], ["craciunita", "sexu-ciobanu"], ["buddy", "pannnnn"], ["fuego", "alex-nicoara"], ["olaf", "rzvn"]];
 const GRINCH = [["marv", "adireal"], ["banciu", "doctoru"], ["scrooge", "vikigbt"], ["harry", "bogdanb"], ["marcus", "sammy20"], ["bad-santa", "cristian"], ["cheloo", "vladinhuu"], ["grinch", "ursuleo"]];
@@ -41,6 +45,11 @@ function troupeAssets(id, R) {
       bs: ["petrece", "obosit", "flotare", "prabusit"].map((n) => sh("cristian_" + n)), mk: ["stretch", "shake", "scandalizat", "beat", "victorie"].map((n) => sh("sammy20_" + n)),
       masa: sh("chef_masa"), saltea: sh("chef_saltea"), shotZoom: sh("cristian_shot"),
     };
+    case "fuego": return { brad: [sh("fuego_brad_gol"), `${R}/s4/bulgari/brad.webp`], irina: [sh("fuego_irina_canta"), sh("fuego_irina_scandalizata")], pacanea: sh("fuego_pacanea"), ruleta: sh("fuego_ruleta") };
+    case "craciunita": return { mos: [p("ghioca", "neutru"), sh("ghioca_rade"), p("ghioca", "infrangere")], grinch: [p("ursuleo", "neutru"), p("ursuleo", "victorie"), p("ursuleo", "infrangere")] };
+    case "scrooge": return { shop: sh("scrooge_coffeeshop"), nor: sh("scrooge_nor"), dormit: sh("vikigbt_intins"), finish: sh("scrooge_finish") };
+    case "banciu": return { comedy: sh("banciu_comedy") };
+    case "cheloo": return { lada: sh("cheloo_lada") };
     default: return {};
   }
 }
@@ -50,6 +59,10 @@ function propsOf(id, R) {
     case "bad-santa": case "marcus": return { shot: sh("chef_shot"), smoothie: sh("chef_smoothie") };
     case "olaf": return { centura: sh("olaf_centura"), baclava: sh("olaf_baclava") };
     case "buddy": return { caciula: sh("buddy_caciula") };
+    case "fuego": return { glob: sh("fuego_glob") };
+    case "craciunita": return { inima: sh("craciunita_inima") };
+    case "scrooge": return { moneda: sh("scrooge_moneda") };
+    case "cheloo": return { bere: sh("cheloo_bere"), bani: sh("cheloo_bani") };
     case "grinch": return { beculete: sh("grinch_beculete"), caciula: sh("grinch_caciula"), cadouri: sh("grinch_sac"), stea: sh("grinch_stea"), brad: `${R}/s4/bulgari/brad.webp` };
     case "harry": return { mic: sh("harry_mic"), ceas: sh("harry_ceas"), telefon: sh("harry_telefon"), cheie: sh("harry_cheie"), portofel: sh("harry_portofel"), papion: sh("harry_papion") };
     case "marv": return { fly: sh("adireal_zbor"), tumble: sh("adireal_rostogolire"), tangled: sh("adireal_incalcit"), tree: `${R}/s4/bulgari/brad.webp`, treeDown: sh("marv_brad_cazut"), cannonFull: sh("marv_tun"), net: sh("marv_plasa") };

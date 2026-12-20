@@ -17,30 +17,68 @@ function sayLines(at, s, ctx, times = [9.5, 15.8, 22]) {
   times.forEach((t, k) => { if (ctx.lines[k]) { at(t, () => s.say(ctx.lines[k])); at(t + 5.2, () => s.say(null)); } });
 }
 
+// ── CHELOO · „Hater de serviciu" ──
+// Piesa (34 s, beat hip-hop constant ~91 BPM, măsura 2,64 s de la 0,5). Vine plictisit, cu berea în mână,
+// berile vin din 10 în 10 (contorul de pe firmă), cere banii și pleacă acasă cu banii și cu lada.
+// Cadre largi + prim-planuri („bani", „inima" sunt tăiate la genunchi). Fără efecte sonore.
+const CH_WIDE = [0, 1], CH_CLOSE = [-0.08, 1.35];
+const CH_MOUTH = { fig: 1, fx: 0.44, fy: 0.13 }, CH_HAND = { fig: 1, fx: 0.82, fy: 0.33 }, CH_PALM = { fig: 1, fx: 0.37, fy: 0.45 };
+const CH_LADA = { actor: "lada", fx: 0.5, fy: 0.2 };
 const cheloo = {
-  act: "Concert rap cu fum, lasere și public",
-  bpm: 92, poseGap: 620,
+  act: "Hater de serviciu · Berile din 10 în 10",
+  dur: 34, bpm: 91, bubbleTop: true,
   theme: {
-    bg: "radial-gradient(ellipse at 50% 30%, #0f1a12 0%, #040605 70%)", laser: "#3BFF6A", smoke: "rgba(150,190,165,A)",
-    beam: "rgba(110,255,150,.35)", rim: "rgba(120,255,140,.45)", rimSolid: "#3BFF6A", title: "#9BFFB0",
-    spot: "radial-gradient(ellipse at 50% 100%, rgba(200,255,215,.5), rgba(200,255,215,0) 62%)", confetti: ["#3BFF6A", "#ffffff", "#0b0b0b", "#C8FF3B"],
+    bg: "radial-gradient(ellipse at 50% 30%, #1d1410 0%, #0a0705 70%)", laser: "#FF3B30", smoke: "rgba(200,190,180,A)",
+    beam: "rgba(255,190,120,.32)", rim: "rgba(255,170,110,.4)", rimSolid: "#FF7A2F", title: "#FFD2A8", floor: "rgba(16,10,8,.92)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,230,200,.5), rgba(255,230,200,0) 58%)", confetti: ["#C77A1E", "#F7D774", "#ffffff", "#FF3B30"],
   },
-  onBeat(s, n) { if (n % 8 === 0) s.flash(0.16); },
+  troupe(a) {
+    return a.lada ? [{ id: "lada", poses: [a.lada], still: true, x: 0.15, b: 0.12, h: 0.16, aspect: "520 / 433", z: 7 }] : [];
+  },
   script(at, s, ctx) {
-    opening(at, s, ctx);
-    at(0, () => { s.dark(0.85); s.crowd(0.15); s.smoke(true, 2.8, true); });
-    at(1.2, () => s.lasers(true, { n: 5, mode: "fan" }));
-    at(3.0, () => { s.performer({ visible: true, silhouette: true, pose: "neutru" }); s.spot(0.25); s.crowd(0.4); });
-    at(5.0, () => { s.flash(1); s.flames(2); s.performer({ silhouette: false, mode: "beat" }); s.shake(0.6); s.lasers(true, { n: 9 }); s.beams(true); s.screens(true); s.crowd(0.8); s.spot(0.9); s.dark(0.45); s.sfx("sfx_thunder", 0.5); });
-    at(7.5, () => s.shake(0.3));
-    sayLines(at, s, ctx);
-    at(12.2, () => { s.flames(1); s.flash(0.5); });
-    at(15.8, () => { s.crowd(1); s.big("SUS MÂINILE!"); });
-    at(19.0, () => { s.flames(2); s.lasers(true, { mode: "scan", n: 11 }); s.shake(0.5); });
-    at(21.0, () => s.shake(0.3));
-    at(25.6, () => { s.performer({ mode: "fixed", pose: "victorie" }); s.lasers(false); s.beams(false); s.dark(0.85); s.spot(1); s.shake(0); s.crowd(0.3); });
-    at(26.3, () => s.micDrop());
-    at(27.4, () => { s.flames(2); s.flash(1); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.dark(0.45); s.confetti(160); s.applause(true); s.crowd(1); s.big("MIC DROP!"); });
+    const L = ctx.lines;
+    const say = (k, t, d) => { if (L[k]) { at(t, () => s.say(L[k])); at(t + d, () => s.say(null)); } };
+    const shot = (pose, [b, sc], x = 0.5) => { s.place(b, sc, true, x); s.performer({ pose }); };
+    const bere = (t, to) => at(t, () => s.loot("bere", CH_LADA, to, { dur: 0.5, h: 0.07, arc: 0.1, hold: 0 }));
+    const beri = (t, n) => at(t, () => { s.sign("BERI: " + n, "DIN 10 ÎN 10"); s.flash(0.2); });
+    opening(at, s, ctx, 3.0);
+    at(0, () => { s.dark(0.6); s.crowd(0.3); s.spot(0.4); s.smoke(true, 1.2); });
+    at(2.4, () => s.title(false));
+    // 2,7: intră plictisit
+    at(2.7, () => { s.place(0, 1, true, -0.25); s.performer({ enter: "fade", pose: "intrare", mode: "fixed", flip: 1 }); s.spot(0.9); s.beams(true); s.dark(0.45); });
+    at(2.8, () => s.place(0, 1, false, 0.5));
+    say(0, 3.2, 2.4);
+    // 5,8: vine lada; berile din 10 în 10
+    at(5.78, () => { s.dancer("lada", { enter: "lift", dur: 0.5 }); shot("bea", CH_WIDE, 0.55); });
+    beri(5.78, 10); bere(6.0, CH_MOUTH);
+    say(1, 6.2, 2.4);
+    // 8,4: rap
+    at(8.42, () => { shot("rap", CH_WIDE, 0.55); s.flash(0.7); s.lasers(true, { n: 7, mode: "fan" }); s.crowd(0.8); s.dark(0.3); });
+    beri(8.42, 20); [8.6, 9.9].forEach((t) => bere(t, CH_HAND));
+    say(2, 8.6, 2.3);
+    at(11.06, () => shot("bea", CH_WIDE, 0.55)); beri(11.06, 30); bere(11.1, CH_MOUTH);
+    at(12.4, () => shot("rap", CH_WIDE, 0.55)); beri(12.4, 40); bere(12.6, CH_HAND);
+    // 13,7: „Lăsați-vă de emisiunea asta!"
+    at(13.7, () => { shot("lasati", CH_WIDE, 0.55); s.sign(null); s.lasers(false); s.dark(0.45); s.crowd(0.4); });
+    say(3, 13.8, 2.5);
+    // 16,3: „Dați-mi banii!"
+    at(16.34, () => { shot("bani", CH_CLOSE); s.spot(1); });
+    say(4, 16.4, 2.5);
+    at(17.6, () => s.loot("bani", [1.1, 0.25], CH_PALM, { dur: 0.6, h: 0.07, arc: 0.12, hold: 0.5 }));
+    // 19: refrenul — DIN 10 ÎN 10
+    at(18.98, () => { shot("rap", CH_WIDE, 0.55); s.big("DIN 10 ÎN 10!"); s.flash(1); s.shake(0.4); s.lasers(true, { n: 9, mode: "scan" }); s.crowd(1); s.dark(0.25); s.smoke(true, 2.4, true); });
+    at(19.4, () => s.shake(0));
+    [19.3, 20.0, 20.6].forEach((t) => bere(t, CH_HAND));
+    at(21.62, () => { s.big(null); shot("bea", CH_WIDE, 0.55); }); beri(21.62, 50); bere(21.7, CH_MOUTH);
+    // 24,3: „Mi se rupe... inima."
+    at(24.26, () => { shot("inima", CH_CLOSE); s.lasers(false); s.dark(0.6); s.spot(1); s.crowd(0.3); s.sign(null); });
+    say(5, 24.3, 2.6);
+    at(26.9, () => { shot("rap", CH_WIDE, 0.55); s.lasers(true, { n: 7, mode: "fan" }); s.dark(0.3); s.crowd(0.8); }); beri(26.9, 60); bere(27.1, CH_HAND);
+    // 29,5: pleacă acasă, cu banii și cu lada
+    at(29.54, () => { s.sign(null); shot("pleaca", CH_WIDE, 0.5); s.lasers(false); s.dark(0.45); });
+    say(6, 29.6, 2.2);
+    at(30.6, () => { s.place(0, 1, false, -0.35); s.dancer("lada", { exit: "slideL", dur: 1.6 }); });
+    at(32.0, () => { s.sign("A PLECAT", "CU BANII ȘI CU BERILE"); s.crowd(0.5); s.spot(0.5); });
   },
 };
 
@@ -790,6 +828,273 @@ function makeDuo(ending) {
 }
 const duoBadSanta = makeDuo("bad-santa"), duoMarcus = makeDuo("marcus");
 
+// ── FUEGO · „Împodobim bradul... la păcănele" ──
+// Piesa (30,9 s, colind, 4 fraze): 3–9,5 · 11–16,5 · 18–24,5 (vârf la 19,2) · 26–30,9; respiră la 10, 17, 25.
+// Fuego și Irina Logout împodobesc bradul; păcăneaua îl cheamă, pune globurile pe roșu la ruletă, iese verde.
+// Sunete puține și încete, cerute de Lu: rolele păcănelei, bila ruletei.
+const FS = 0.8, F_X = 0.7;
+const F_TREE = { actor: "brad", fx: 0.5, fy: 0.45 };
+const fuego = {
+  act: "Împodobim bradul... la păcănele",
+  dur: 30.9, bpm: 125, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 26%, #3a1410 0%, #170808 55%, #060203 100%)", laser: "#FFC94A", smoke: "rgba(255,226,190,A)",
+    beam: "rgba(255,210,140,.3)", rim: "rgba(255,200,120,.4)", rimSolid: "#FFC94A", title: "#FBE3A0", floor: "rgba(22,8,8,.92)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,236,200,.5), rgba(255,236,200,0) 58%)", confetti: ["#E3262E", "#F7D774", "#ffffff", "#2F9E3A"],
+  },
+  troupe(a) {
+    const out = [];
+    if (a.brad?.length) out.push({ id: "brad", names: ["gol", "plin"], poses: a.brad, still: true, x: 0.36, b: 0.12, h: 0.34, aspect: "701 / 900", z: 3 });
+    if (a.irina?.length) out.push({ id: "irina", names: ["canta", "scandalizata"], poses: a.irina, still: true, x: 0.15, b: 0.12, h: 0.42, z: 4 });
+    if (a.pacanea) out.push({ id: "pacanea", poses: [a.pacanea], still: true, x: 0.88, b: 0.12, h: 0.3, aspect: "420 / 629", z: 3 });
+    if (a.ruleta) out.push({ id: "ruleta", poses: [a.ruleta], still: true, x: 0.48, b: 0.1, h: 0.15, aspect: "480 / 428", z: 7, noShadow: true });
+    return out;
+  },
+  script(at, s, ctx) {
+    const L = ctx.lines;
+    const say = (k, t, d, who) => { if (L[k]) { at(t, () => s.say(L[k], who)); at(t + d, () => s.say(null)); } };
+    opening(at, s, ctx, 3.0);
+    at(0, () => { s.snow(true); s.dark(0.55); s.crowd(0.2); s.spot(0.5); s.dancer("brad", { dur: 0.01 }); s.pose("brad", "gol"); });
+    at(2.4, () => s.title(false));
+    // 3: intră Fuego și Irina Logout.
+    at(3.0, () => {
+      s.place(0, FS, true, F_X); s.performer({ enter: "fade", pose: "canta", mode: "fixed" }); s.dancer("irina", { enter: "slideL", dur: 0.9 }); s.pose("irina", "canta");
+      s.beams(true); s.dark(0.35); s.crowd(0.6); s.spot(0.9);
+    });
+    say(0, 3.3, 2.4, "Irina Logout");
+    // împodobesc bradul: globurile zboară în brad
+    [4.84, 7.56, 8.74].forEach((t) => {
+      at(t, () => { s.performer({ pose: "glob", flip: -1 }); s.loot("glob", { fig: 1, fx: 0.65, fy: 0.22 }, F_TREE, { dur: 0.6, h: 0.05, arc: 0.12, hold: 0 }); s.flash(0.15); });
+      at(t + 0.9, () => s.performer({ pose: "canta" }));
+    });
+    // 10: bradul e gata
+    at(10.0, () => { s.pose("brad", "plin"); s.fx("brad", "pop", 0.4); s.flash(0.5); s.confetti(90); s.crowd(1); s.performer({ pose: "canta", flip: 1 }); });
+    // 13,5: se aprinde păcăneaua
+    at(13.52, () => { s.dancer("pacanea", { enter: "lift", dur: 0.6 }); s.performer({ pose: "hipnotizat", flip: 1 }); s.place(0, FS, false, 0.56); s.ding(0.22); s.dark(0.5); s.spot(0.7); });
+    say(1, 13.7, 2.4, "Fuego");
+    // 15,4: trage de manetă — se învârt rolele... 777!
+    at(15.4, () => { s.performer({ pose: "maneta" }); s.fx("pacanea", "shake", 1.2); });
+    for (let k = 0; k < 10; k++) at(15.45 + k * 0.12, () => s.sfx("sfx_click", 0.22));
+    at(16.75, () => { s.big("777!"); s.sfx("pg_coin", 0.3); s.flash(0.4); s.confetti(60, ["#F7D774", "#FFC94A", "#ffffff"]); });
+    // 17: Irina vede ce urmează
+    at(17.0, () => s.pose("irina", "scandalizata"));
+    say(2, 17.05, 2.0, "Irina Logout");
+    // 18: apare ruleta; globurile pleacă din brad pe roșu
+    at(18.0, () => { s.dancer("ruleta", { enter: "lift", dur: 0.5 }); s.performer({ pose: "hipnotizat" }); });
+    [18.2, 18.5, 18.8].forEach((t) => at(t, () => s.loot("glob", F_TREE, { actor: "ruleta", fx: 0.5, fy: 0.4 }, { dur: 0.45, h: 0.045, arc: 0.1, hold: 0 })));
+    at(19.0, () => { s.pose("brad", "gol"); s.fx("brad", "shake", 0.3); });
+    say(3, 19.22, 2.2, "Fuego");
+    // 19,3: se învârte ruleta; bila încetinește
+    at(19.3, () => { s.fx("ruleta", "wobble", 3.6); s.dark(0.6); s.spot(0.5); });
+    { let t = 19.3, dt = 0.08; while (t < 22.85) { const tt = t; at(tt, () => s.sfx("sfx_tap", 0.25)); t += dt; dt *= 1.12; } }
+    // 23: VERDE.
+    at(23.0, () => {
+      s.say(L[4], "Fuego"); s.big("A IEȘIT VERDE!"); s.performer({ pose: "disperat" }); s.flash(0.8); s.shake(0.4); s.sfx("pg_lose", 0.3);
+      s.lasers(true, { n: 5, mode: "fan" });
+    });
+    at(23.4, () => s.shake(0));
+    at(25.5, () => { s.say(null); s.sign("0 · VERDE", "CASA CÂȘTIGĂ"); });
+    // 25,6: Irina dă... logout.
+    say(5, 25.6, 2.8, "Irina Logout");
+    at(28.6, () => s.dancer("irina", { exit: "slideL", dur: 0.9 }));
+    at(29.14, () => { s.sign(null); s.dark(0.45); s.spot(1); });
+    at(30.2, () => { s.flash(0.6); s.confetti(140); });
+  },
+};
+
+// ── CRĂCIUNIȚA · „Cabaret can-can · Eu țin cu cine câștigă" ──
+// Piesa (33,5 s, can-can ~158 BPM, măsura 1,52 s): intro vorbit 0,3–4,9 · build 5–7,1 · strofa 7,4–18 ·
+// pauză (fără bas) 18–19,2 · refren 19,3–25,4 · refren 2 25,4–31,4 · „Eu țin cu cine câștigă!" · final 32,6.
+// Moșul în stânga, Grinch în dreapta: pupic unuia, ochiul celuilalt; fularele după scor. Fără efecte sonore.
+const CS = 1.0;
+const CR_KISS = { fig: 1, fx: 0.21, fy: 0.41 };     // mâna cu pupicul (poza „pupic")
+const craciunita = {
+  act: "Cabaret can-can · Eu țin cu cine câștigă",
+  dur: 33.5, bpm: 158, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 26%, #3d0a1f 0%, #19050d 55%, #070205 100%)", laser: "#FF4F8B", smoke: "rgba(255,210,230,A)",
+    beam: "rgba(255,120,170,.32)", rim: "rgba(255,150,190,.42)", rimSolid: "#FF4F8B", title: "#FFD0E2", floor: "rgba(26,6,14,.92)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,226,238,.55), rgba(255,226,238,0) 58%)", confetti: ["#E3262E", "#F7D774", "#ffffff", "#FF4F8B", "#1E3D9B"],
+  },
+  troupe(a) {
+    const out = [];
+    if (a.mos?.length) out.push({ id: "mos", names: ["neutru", "rade", "infrangere"], poses: a.mos, still: true, x: 0.12, b: 0.2, h: 0.33, z: 3 });
+    if (a.grinch?.length) out.push({ id: "grinch", names: ["neutru", "victorie", "infrangere"], poses: a.grinch, still: true, x: 0.88, b: 0.2, h: 0.33, z: 3 });
+    return out;
+  },
+  script(at, s, ctx) {
+    const L = ctx.lines;
+    const say = (k, t, d) => { if (L[k]) { at(t, () => s.say(L[k], "Crăciunița")); at(t + d, () => s.say(null)); } };
+    const kicks = (t0, t1) => { let k = 0; for (let t = t0; t < t1 - 0.01; t += 0.76, k++) { const f = k % 2 ? -1 : 1; at(t, () => s.performer({ pose: "cancan", flip: f })); } };
+    const groove = (id, names, t0, t1) => { let k = 0; for (let t = t0; t < t1 - 0.01; t += 0.76, k++) { const nm = names[k % names.length]; at(t, () => s.pose(id, nm)); } };
+    opening(at, s, ctx, 3.0);
+    at(0, () => { s.dark(0.7); s.crowd(0.2); s.spot(0.3); s.dancer(["mos", "grinch"], { dur: 0.01 }); s.pose("mos", "neutru"); s.pose("grinch", "neutru"); });
+    at(2.4, () => s.title(false));
+    // 3: intră vedeta.
+    at(3.0, () => { s.place(0, CS, true, 0.5); s.performer({ enter: "fade", pose: "evantai", mode: "fixed", flip: 1 }); s.sign("CABARET", "CRĂCIUNIȚA"); s.beams(true); s.spot(1); s.dark(0.4); s.crowd(0.6); });
+    say(0, 3.2, 2.6);
+    at(5.0, () => { s.performer({ pose: "reverenta" }); s.flash(0.3); s.crowd(0.8); });
+    at(6.3, () => s.performer({ pose: "evantai" }));
+    // 7,4: „Pentru Moș un pupic..."
+    at(7.4, () => { s.sign(null); s.place(0, CS, false, 0.4); s.performer({ pose: "pupic", flip: 1 }); s.lasers(true, { n: 5, mode: "fan" }); s.dark(0.3); });
+    [7.55, 7.9, 8.25].forEach((t) => at(t, () => s.loot("inima", CR_KISS, { actor: "mos", fx: 0.5, fy: 0.22 }, { dur: 0.6, h: 0.045, arc: 0.08, hold: 0.1 })));
+    at(8.3, () => { s.pose("mos", "rade"); s.fx("mos", "pop", 0.4); });
+    say(1, 7.5, 1.45);
+    // 8,9: „...pentru Grinch un zâmbet"
+    at(8.94, () => { s.place(0, CS, false, 0.6); s.performer({ pose: "pupic", flip: -1 }); });
+    [9.05, 9.4].forEach((t) => at(t, () => s.loot("inima", CR_KISS, { actor: "grinch", fx: 0.5, fy: 0.22 }, { dur: 0.6, h: 0.045, arc: 0.08, hold: 0.1 })));
+    at(9.7, () => { s.pose("grinch", "victorie"); s.fx("grinch", "pop", 0.4); s.performer({ pose: "evantai", flip: -1 }); });
+    say(2, 9.0, 1.4);
+    // 10,4: can-can la mijloc
+    at(10.44, () => { s.place(0, CS, false, 0.5); s.flash(0.4); s.beams(true); });
+    kicks(10.44, 13.4);
+    say(3, 10.6, 2.7);
+    // 13,4: Steaua dimineața, FCSB la cină
+    at(13.48, () => { s.place(0, CS, false, 0.42); s.performer({ pose: "steaua", flip: 1 }); s.sign("STEAUA", "DIMINEAȚA"); s.flash(0.3); });
+    at(15.0, () => { s.place(0, CS, false, 0.58); s.performer({ pose: "fcsb", flip: 1 }); s.sign("FCSB", "LA CINĂ"); s.flash(0.3); });
+    say(4, 13.6, 2.7);
+    // 16,4: amândouă fularele; amândoi cred că-i a lor
+    at(16.52, () => { s.sign(null); s.place(0, CS, false, 0.5); s.performer({ pose: "doua_fulare" }); s.pose("mos", "rade"); s.pose("grinch", "victorie"); s.confetti(60); });
+    say(5, 16.5, 2.75);
+    // 18: pauza din piesă
+    at(18.0, () => { s.performer({ pose: "evantai", flip: 1 }); s.lasers(false); s.dark(0.8); s.spot(1); s.crowd(0.3); s.pose("mos", "neutru"); s.pose("grinch", "neutru"); });
+    // 19,3: REFRENUL — Hop, hop, can-can!
+    at(19.3, () => { s.big("HOP, HOP, CAN-CAN!"); s.flash(1); s.shake(0.4); s.dark(0.2); s.crowd(1); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); s.confetti(140); s.smoke(true, 1.2); });
+    at(19.7, () => s.shake(0));
+    kicks(19.3, 25.3);
+    at(19.3, () => s.dancer(["mos", "grinch"], { x: [0.15, 0.85], dur: 0.8 }));
+    groove("mos", ["rade", "neutru"], 19.3, 25.3); groove("grinch", ["victorie", "neutru"], 19.3, 25.3);
+    at(22.34, () => { s.sign("UNDE-I SCORUL", "ACOLO-I DORUL"); s.flash(0.5); s.lasers(true, { n: 11, mode: "scan" }); });
+    // 25,4: refrenul 2 — fularele după scor
+    at(25.4, () => { s.sign("1 – 0", "STEAUA · FCSB · LIVE"); s.place(0, CS, false, 0.45); s.performer({ pose: "steaua", flip: 1 }); s.pose("mos", "neutru"); s.pose("grinch", "neutru"); s.lasers(true, { n: 7, mode: "fan" }); });
+    say(6, 25.5, 1.4);
+    at(26.92, () => { s.sign("1 – 1", "STEAUA · FCSB · LIVE"); s.place(0, CS, false, 0.5); s.performer({ pose: "evantai", flip: -1 }); s.fx("mos", "pop", 0.3); s.fx("grinch", "pop", 0.3); });
+    at(28.44, () => { s.sign("1 – 2", "STEAUA · FCSB · LIVE"); s.place(0, CS, false, 0.56); s.performer({ pose: "fcsb", flip: 1 }); s.flash(0.6); s.shake(0.3); });
+    at(28.8, () => s.shake(0));
+    say(7, 28.6, 2.3);
+    kicks(29.96, 31.0);
+    // 31: EU ȚIN CU CINE CÂȘTIGĂ!
+    at(31.0, () => { s.sign(null); s.place(0, CS, false, 0.5); s.performer({ pose: "doua_fulare", flip: 1 }); s.big("EU ȚIN CU CINE CÂȘTIGĂ!"); s.flash(1); s.confetti(180); s.pose("mos", "infrangere"); s.pose("grinch", "infrangere"); s.fx("mos", "slump", 0.5); s.fx("grinch", "slump", 0.5); });
+    at(32.6, () => { s.performer({ pose: "reverenta" }); s.dark(0.45); s.spot(1); s.confetti(200); s.lasers(false); });
+  },
+};
+
+// ── SCROOGE · „Maratonul de la Amsterdam" ──
+// Piesa (26,9 s, ~158 BPM): intro liniștit 0,5–7,9 · beat de la 7,95 · pauză 17,5–19,4 · vârf 19,5–24,9 · final fără bas 25–26,9.
+// Pleacă la maraton cu sacul de bani, intră „două minute" în coffeeshop, iese fumând, adoarme pe un nor;
+// finishul vine singur la el. Locul 1 din 1. Fără efecte sonore.
+const SC_MOUTH = { fig: 1, fx: 0.57, fy: 0.37 };   // moneda din gură (poza „medalie")
+const scrooge = {
+  act: "Maratonul de la Amsterdam",
+  dur: 26.9, bpm: 158, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 24%, #1c2a3a 0%, #0b121c 55%, #04070b 100%)", laser: "#5BE37A", smoke: "rgba(160,235,170,A)",
+    beam: "rgba(255,190,110,.3)", rim: "rgba(255,200,120,.4)", rimSolid: "#FFB347", title: "#FFE0A8", floor: "rgba(8,12,18,.92)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,232,200,.5), rgba(255,232,200,0) 58%)", confetti: ["#F7D774", "#FF8C1A", "#ffffff", "#5BE37A"],
+  },
+  troupe(a) {
+    const out = [];
+    if (a.finish) out.push({ id: "finish", poses: [a.finish], still: true, x: 0.5, b: 0.2, h: 0.38, aspect: "900 / 383", z: 2, noShadow: true });
+    if (a.shop) out.push({ id: "shop", poses: [a.shop], still: true, x: 0.78, b: 0.12, h: 0.42, aspect: "520 / 806", z: 3 });
+    if (a.nor) out.push({ id: "nor", poses: [a.nor], still: true, x: 0.5, b: 0.3, h: 0.11, aspect: "900 / 227", z: 6, noShadow: true });
+    if (a.dormit) out.push({ id: "dormit", poses: [a.dormit], still: true, x: 0.5, b: 0.35, h: 0.085, aspect: "900 / 223", z: 7, noShadow: true });
+    return out;
+  },
+  script(at, s, ctx) {
+    const L = ctx.lines;
+    const say = (k, t, d) => { if (L[k]) { at(t, () => s.say(L[k])); at(t + d, () => s.say(null)); } };
+    opening(at, s, ctx, 3.0);
+    at(0, () => { s.dark(0.55); s.crowd(0.2); s.spot(0.4); s.stars(true); });
+    at(2.4, () => s.title(false));
+    // 2,8: la start, își numără banii
+    at(2.8, () => { s.place(-0.03, 1, true, 0.5); s.performer({ enter: "fade", pose: "monede", mode: "fixed", flip: 1 }); s.sign("MARATONUL", "AMSTERDAM · START"); s.spot(0.9); s.beams(true); s.dark(0.4); s.crowd(0.5); });
+    say(0, 3.0, 2.6);
+    at(5.7, () => { s.place(0, 1, false, 0.4); s.performer({ pose: "alearga" }); });
+    // 7,95: START! Aleargă; coffeeshopul vine din dreapta.
+    at(7.95, () => { s.sign(null); s.flash(0.8); s.dark(0.25); s.crowd(0.9); s.lasers(true, { n: 5, mode: "fan" }); s.confetti(60); s.dancer("shop", { enter: "slideR", dur: 2.2 }); });
+    say(1, 8.2, 2.3);
+    // 10,6: se oprește la coffeeshop
+    at(10.6, () => { s.place(-0.03, 1, false, 0.55); s.performer({ pose: "monede" }); s.fx("shop", "pop", 0.4); });
+    say(2, 10.6, 1.8);
+    at(12.2, () => { s.place(-0.03, 1, false, 0.74); });
+    at(12.5, () => { s.performer({ visible: false }); s.smoke(true, 2.4, true); s.lasers(true, { n: 7, mode: "scan" }); s.fx("shop", "wobble", 1.0); });
+    // 13,6: iese fumând
+    at(13.6, () => { s.place(-0.03, 1, true, 0.5); s.performer({ enter: "fade", pose: "fumeaza" }); s.dark(0.5); s.spot(0.8); });
+    say(3, 13.8, 2.6);
+    at(16.4, () => { s.lasers(false); s.dancer("shop", { exit: "slideL", dur: 1.4 }); });
+    // 17,5: pauza — adoarme pe un nor
+    at(17.5, () => { s.performer({ visible: false }); s.dancer(["nor", "dormit"], { enter: "lift", dur: 0.9 }); s.dark(0.7); s.spot(0.5); s.smoke(true, 1.2, true); });
+    at(18.4, () => { s.fx("nor", "wobble", 3); s.fx("dormit", "wobble", 3); });
+    say(4, 17.7, 1.75);
+    // 19,5: finishul vine singur la el
+    at(19.5, () => { s.dancer("finish", { enter: "slideR", dur: 0.9 }); s.dark(0.3); s.crowd(1); s.lasers(true, { n: 9, mode: "fan" }); s.beams(true); });
+    say(5, 19.55, 1.9);
+    at(20.2, () => s.loot("moneda", [0.5, -0.05], SC_MOUTH, { dur: 0.5, h: 0.05, arc: 0.04, hold: 0 }));
+    at(20.6, () => {
+      s.dancer(["nor", "dormit"], { hide: true, dur: 0.3 }); s.smoke(false);
+      s.place(-0.03, 0.68, true, 0.5); s.performer({ enter: "drop", pose: "medalie" }); s.big("LOCUL 1!"); s.flash(1); s.shake(0.4); s.confetti(160);
+    });
+    at(21.0, () => s.shake(0));
+    say(6, 21.3, 1.8);
+    // 23: locul 1... din 1. Și banii?
+    at(23.1, () => { s.big(null); s.sign("LOCUL 1", "DIN 1 PARTICIPANT"); s.performer({ pose: "monede" }); s.confetti(80, ["#F7D774", "#FFC94A", "#ffffff"]); });
+    say(7, 23.2, 2.0);
+    // 25: fuge cu premiul
+    at(25.3, () => { s.sign(null); s.performer({ pose: "alearga" }); s.place(0, 0.68, false, 1.3); s.dark(0.45); s.spot(0.6); s.lasers(false); });
+    at(26.2, () => { s.flash(0.5); s.confetti(120); });
+  },
+};
+
+// ── RADU BANCIU · „Stand-up · PLAY LEAGUE la control" ──
+// Piesa (31,8 s, beat constant ~94 BPM): pauze scurte la 8,0 și 28,3–29,9 · final ~31.
+// Stand-up la Comedy Club: ia la mișto grupul, replică cu replică. Cadre largi (tot corpul) și prim-planuri
+// (pozele tăiate la coapse), ca la TV. Fără efecte sonore.
+const BC_WIDE = [0, 0.85], BC_CLOSE = [-0.08, 1.7];
+const banciu = {
+  act: "Stand-up · PLAY LEAGUE la control",
+  dur: 31.8, bpm: 94, bubbleTop: true,
+  theme: {
+    bg: "radial-gradient(ellipse at 50% 30%, #2a0d0d 0%, #120606 55%, #050202 100%)", laser: "#FF3B3B", smoke: "rgba(230,210,210,A)",
+    beam: "rgba(255,170,120,.3)", rim: "rgba(255,170,140,.4)", rimSolid: "#FF5A3C", title: "#FFD9C2", floor: "rgba(20,8,8,.92)",
+    spot: "radial-gradient(ellipse at 50% 82%, rgba(255,236,220,.55), rgba(255,236,220,0) 58%)", confetti: ["#FF3B3B", "#2F8FFF", "#ffffff", "#F7D774"],
+  },
+  troupe(a) {
+    return a.comedy ? [{ id: "comedy", poses: [a.comedy], still: true, x: 0.5, b: 0.64, h: 0.16, aspect: "800 / 358", z: 1, noShadow: true }] : [];
+  },
+  script(at, s, ctx) {
+    const L = ctx.lines;
+    const shot = (pose, [b, sc]) => { s.place(b, sc, true, 0.5); s.performer({ pose }); };
+    const say = (k, t, d) => { if (L[k]) { at(t, () => s.say(L[k])); at(t + d, () => s.say(null)); } };
+    // râsul sălii după poantă
+    const laugh = (t) => { at(t, () => { s.crowd(1); s.flash(0.25); }); at(t + 1.2, () => s.crowd(0.5)); };
+    opening(at, s, ctx, 3.0);
+    at(0, () => { s.dark(0.55); s.crowd(0.3); s.spot(0.4); s.dancer("comedy", { dur: 0.01 }); s.smoke(true, 0.6); });
+    at(2.4, () => s.title(false));
+    at(2.6, () => { s.place(...BC_WIDE, true, 0.5); s.performer({ enter: "fade", pose: "acru", mode: "fixed", flip: 1 }); s.spot(1); s.dark(0.4); s.beams(true); });
+    say(0, 3.1, 2.8); laugh(5.4);
+    at(6.0, () => shot("arata", BC_CLOSE));
+    say(1, 6.1, 3.2); laugh(8.9);
+    at(8.9, () => shot("rade", BC_CLOSE));
+    at(9.4, () => shot("acru", BC_WIDE));
+    say(2, 9.5, 3.4); laugh(12.5);
+    at(12.9, () => shot("ridica", BC_CLOSE));
+    say(3, 13.0, 3.4); laugh(16.0);
+    at(16.4, () => shot("arata", BC_CLOSE));
+    say(4, 16.5, 2.9); laugh(19.1);
+    at(19.4, () => shot("rade", BC_CLOSE));
+    say(5, 19.5, 3.2); laugh(22.3);
+    at(22.7, () => shot("acru", BC_WIDE));
+    say(6, 22.8, 2.6); laugh(25.0);
+    at(25.4, () => shot("ridica", BC_CLOSE));
+    say(7, 25.5, 2.7);
+    at(28.3, () => { shot("acru", BC_WIDE); s.dark(0.6); });
+    say(8, 28.3, 1.9);
+    // 30,2: MIC DROP
+    at(30.2, () => { s.performer({ pose: "micdrop" }); s.big("MIC DROP."); s.flash(1); s.shake(0.4); s.crowd(1); s.dark(0.3); s.confetti(160); s.lasers(true, { n: 7, mode: "fan" }); });
+    at(30.6, () => s.shake(0));
+  },
+};
+
 // Numărul de rezervă (până îi fac coregrafia proprie): lumini, confetti, replici, aplauze.
 function generic(act, team) {
   const grinch = team === "grinch";
@@ -811,5 +1116,5 @@ function generic(act, team) {
   };
 }
 
-const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry, grinch, buddy, olaf, hrusca, "bad-santa": duoBadSanta, marcus: duoMarcus };
+const CHOREO = { cheloo, "mos-craciun": mosCraciun, rudolf, kevin, marv, harry, grinch, buddy, olaf, hrusca, "bad-santa": duoBadSanta, marcus: duoMarcus, fuego, craciunita, scrooge, banciu };
 export function choreoFor(character, num, team) { return CHOREO[character] || generic(num?.act || "Număr surpriză", team); }

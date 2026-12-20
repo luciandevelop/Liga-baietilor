@@ -37,7 +37,7 @@ import {
 } from "../services/adminService";
 import { getUserPublicProfiles, updateOwnAvatar } from "../services/profilesService";
 import { claimNickname } from "../services/authService";
-import { getCurrentSeason, getCurrentGameweek } from "../services/predictionsService";
+import { getCurrentSeason, getCurrentGameweek, deleteJoker } from "../services/predictionsService";
 import { COMPETITION_THEMES } from "../competitionThemes";
 import CompetitionLogo from "../components/CompetitionLogo";
 import MatchCard from "../components/MatchCard";
@@ -3781,11 +3781,25 @@ export default function AdminScreen({ onBack }) {
                           {used.map((u) => {
                             const j = jokerByUid[u.uid];
                             const m = matchByIdLocal[j.matchId];
+                            // Joker pus pe un meci care a devenit ulterior Meci al Săptămânii (votul aplicat după).
+                            const onFeatured = (currentGameweek?.featuredMatchIds || []).includes(j.matchId);
                             return (
-                              <div key={u.uid} style={s.jokerRow}>
+                              <div key={u.uid} style={{ ...s.jokerRow, flexWrap: "wrap" }}>
                                 <span style={s.jokerName}>{u.nickname || u.uid}</span>
                                 <span style={s.jokerArrow}>→</span>
                                 <span style={s.jokerMatch}>{m ? `${m.homeTeam} – ${m.awayTeam}` : "meci necunoscut"}</span>
+                                {onFeatured && (
+                                  <>
+                                    <span style={{ color: "#F0930C", fontWeight: 700 }}>⚠️ meci dublat</span>
+                                    <button type="button" style={s.smallBtn} onClick={async () => {
+                                      if (!window.confirm(`Eliberezi Jokerul lui ${u.nickname || u.uid}? Își poate pune Jokerul pe alt meci care n-a început.`)) return;
+                                      try {
+                                        await deleteJoker(selectedGameweekId, u.uid);
+                                        setWeeklyJokers(await listJokersForGameweek(selectedGameweekId));
+                                      } catch (err) { window.alert("Eroare: " + (err.message || err.code)); }
+                                    }}>↩️ Eliberează Jokerul</button>
+                                  </>
+                                )}
                               </div>
                             );
                           })}

@@ -30,7 +30,7 @@ import {
   listAllMatches,
   runMatchHealthCheck,
   updateMatch,
-  listAllUsers, getPlayerStatus, listJokersForGameweek,
+  listAllUsers, getPlayerStatus, listJokersForGameweek, setGameweekPlayersHidden,
   getPlayerCardStats,
   republishAllMatchPointsForGameweek,
   listGameweekScoresForStats,
@@ -1612,7 +1612,7 @@ export default function AdminScreen({ onBack }) {
         if (current) {
           setSelectedSeasonId(current.id);
           await refreshGameweeks(current.id);
-          const currentGw = await getCurrentGameweek(current.id);
+          const currentGw = await getCurrentGameweek(current.id, { includeHidden: true });
           if (currentGw) {
             setSelectedGameweekId(currentGw.id);
             setAutoDetectedLabel(`${current.name} · ${currentGw.title}`);
@@ -2445,6 +2445,27 @@ export default function AdminScreen({ onBack }) {
                 onClick={() => { if (window.confirm("Pregătești din timp etapa de săptămâna viitoare?\n\nJucătorii o văd abia de luni. Până atunci poți importa meciurile și pune votul.")) handleCreateNextGameweek(null, 1); }}>
                 📅 Pregătește etapa de săptămâna viitoare
               </button>
+            )}
+            {/* Pornirea etapei pentru jucători: până o pornește Adminul, ei rămân pe etapa de dinainte. */}
+            {currentGameweek && (
+              <div style={{ marginTop: 10, padding: 10, borderRadius: 12, background: currentGameweek.playersHidden ? "rgba(240,147,12,.12)" : "rgba(47,158,58,.12)", border: `1px solid ${currentGameweek.playersHidden ? "#F0930C" : "#2F9E3A"}` }}>
+                <p style={{ ...s.hint, margin: "0 0 8px" }}>
+                  {currentGameweek.playersHidden
+                    ? `🔒 ${currentGameweek.title} e ASCUNSĂ: jucătorii încă văd etapa de dinainte.`
+                    : `✅ ${currentGameweek.title} e pornită: jucătorii o văd.`}
+                </p>
+                <button style={s.btn} disabled={loading} type="button" onClick={async () => {
+                  const hide = !currentGameweek.playersHidden;
+                  const msg = hide
+                    ? `Ascunzi ${currentGameweek.title} de jucători?\n\nEi vor vedea etapa de dinainte până o pornești tu.`
+                    : `Pornești ${currentGameweek.title} pentru jucători?\n\nDin acest moment o văd toți (pronosticuri, clasament, surprize).`;
+                  if (!window.confirm(msg)) return;
+                  try { await setGameweekPlayersHidden(currentGameweek.id, hide); await refreshGameweeks(selectedSeasonId); }
+                  catch (err) { window.alert("Eroare: " + (err.message || err.code)); }
+                }}>
+                  {currentGameweek.playersHidden ? `▶️ Pornește ${currentGameweek.title} pentru jucători` : `🔒 Ascunde ${currentGameweek.title} de jucători`}
+                </button>
+              </div>
             )}
 
             <form onSubmit={handleCreateSeason} style={{ ...s.form, marginTop: 14 }}>

@@ -156,6 +156,11 @@ function weekIdFromYMD({ year, month, day }) {
 //    care ar avea propriul risc de race condition.
 // weekOffset = 1: pregătește din timp etapa săptămânii viitoare (jucătorii o văd abia de luni,
 // pentru că etapa curentă se alege după date — vezi resolveCurrentGameweek).
+// Pornește / ascunde o etapă pentru jucători (Admin). Ascunsă = jucătorii rămân pe etapa de dinainte.
+export async function setGameweekPlayersHidden(gameweekId, hidden) {
+  await updateDoc(doc(db, "gameweeks", gameweekId), { playersHidden: !!hidden });
+}
+
 export async function createOrGetWeeklyGameweek(seasonId, weekOffset = 0) {
   const { weekStart, weekEnd, mondayYMD } = getCurrentWeekBounds(weekOffset);
   const weekId = weekIdFromYMD(mondayYMD);
@@ -189,6 +194,8 @@ export async function createOrGetWeeklyGameweek(seasonId, weekOffset = 0) {
         status: "draft",
         weekStart: Timestamp.fromDate(weekStart),
         weekEnd: Timestamp.fromDate(weekEnd),
+        // pregătită din timp → ascunsă de jucători până o pornește Adminul
+        ...(weekOffset > 0 ? { playersHidden: true } : {}),
         createdAt: serverTimestamp(),
       });
 

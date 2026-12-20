@@ -56,9 +56,12 @@ async function resolveCurrentSeason() {
 // NU schimbă în niciun fel regulile de deadline pentru pronosticuri
 // (isBeforeLock/isAfterLock, complet separate, neatinse) — doar CE
 // etapă se consideră "curentă" pentru afișare.
-async function resolveCurrentGameweek(seasonId) {
+// playersHidden: etapa pregătită din timp, pe care Adminul n-a pornit-o încă pentru jucători
+// (butonul „▶️ Pornește etapa pentru jucători"). Până atunci jucătorii rămân pe etapa de dinainte.
+async function resolveCurrentGameweek(seasonId, { includeHidden = false } = {}) {
   const snap = await getDocs(query(collection(db, "gameweeks"), where("seasonId", "==", seasonId)));
-  const gameweeks = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const gameweeks = includeHidden ? all : all.filter((g) => g.playersHidden !== true);
   if (gameweeks.length === 0) return null;
 
   const now = Date.now();
@@ -81,6 +84,14 @@ async function resolveCurrentGameweek(seasonId) {
     .sort((a, b) => bounds(b).start - bounds(a).start);
   if (startedNotCompleted.length > 0) return startedNotCompleted[0];
 
+  // O etapă ascunsă a ajuns la data ei, dar Adminul n-a pornit-o: rămâne vizibilă ultima etapă pornită.
+  if (gameweeks.length < all.length) {
+    const lastStarted = gameweeks
+      .filter((g) => { const { start } = bounds(g); return start !== null && start <= now; })
+      .sort((a, b) => bounds(b).start - bounds(a).start)[0];
+    if (lastStarted) return lastStarted;
+  }
+
   return null;
 }
 
@@ -88,8 +99,8 @@ export async function getCurrentSeason() {
   return resolveCurrentSeason();
 }
 
-export async function getCurrentGameweek(seasonId) {
-  return resolveCurrentGameweek(seasonId);
+export async function getCurrentGameweek(seasonId, opts) {
+  return resolveCurrentGameweek(seasonId, opts);
 }
 
 // Predicțiile existente ale userului pentru un set de meciuri — citire

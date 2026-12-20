@@ -479,7 +479,102 @@ export default function RulesScreen({ onBack }) {
           ]} />
         </Section>
 
+        <Section icon="📺" title="Războiul Sărbătorilor (Surpriză Mare)" sub="🎄 Etapa 4 (Crăciun + Revelion) · TEAM SANTA vs TEAM GRINCH">
+          <P>
+            <B>Pe scurt:</B> o emisiune TV de sărbători cu <B>4 ediții</B>. În fiecare ediție se luptă tabăra contra tabără, pe meciurile
+            ediției. Tabăra câștigătoare ia puncte <B>pentru fiecare membru</B>, iar la final tabăra cu mai multe puncte din ediții ia și <B>Trofeul</B>.
+          </P>
+
+          <MiniHeading>1. Cele 4 ediții</MiniHeading>
+          <P small>
+            Meciurile etapei se împart pe zile în 4 grupuri cât mai egale: <B>Marea Deschidere</B>, <B>Crăciun sub Asediu</B>,
+            <B> Revelion Exploziv</B> și <B>Bătălia Finală</B>.
+          </P>
+
+          <MiniHeading>2. Capii de afiș (votul)</MiniHeading>
+          <P small>
+            În fiecare ediție, fiecare tabără are <B>2 capi de afiș</B>, aleși prin vot. Votezi câte 2 jucători; nu te poți vota pe tine.
+            Punctele capilor de afiș contează <B>dublu</B> pentru tabăra lor.
+          </P>
+          <Table rows={[
+            ["Edițiile 1 și 2", "votezi 2 ADVERSARI, pe cei în care ai cea mai mică încredere"],
+            ["Edițiile 3 și 4", "votezi 2 COECHIPIERI, pe cei în care ai cea mai mare încredere"],
+            ["Ediția 2", "nu pot fi aleși capii din Ediția 1"],
+            ["Ediția 4", "nu pot fi aleși capii din Ediția 3"],
+            ["Egalitate sau fără voturi", "tragere la sorți pe server, dintre cei eligibili"],
+          ]} />
+          <P small>
+            Votul unei ediții se deschide când se închide votul ediției dinainte (la Ediția 1, când Adminul împarte meciurile) și se închide
+            cu <B>o oră</B> înainte de primul meci al ediției. Cu <B>48 de ore</B> înainte de ediție, pronosticurile se blochează până votezi.
+          </P>
+
+          <MiniHeading>3. Scorul taberei</MiniHeading>
+          <P small>
+            Scorul taberei într-o ediție = (punctele tuturor membrilor + încă o dată punctele celor 2 capi) / numărul membrilor taberei.
+            Se folosesc punctele reale pe meci (cu Meciul Săptămânii, Joker și Lupul Singuratic) și contează doar meciurile validate.
+          </P>
+          <Table rows={[
+            ["Ediția 1 câștigată", "+25p pentru fiecare membru (egal: +13p)"],
+            ["Ediția 2 câștigată", "+35p pentru fiecare membru (egal: +18p)"],
+            ["Ediția 3 câștigată", "+35p pentru fiecare membru (egal: +18p)"],
+            ["Ediția 4 câștigată", "+45p pentru fiecare membru (egal: +23p)"],
+          ]} />
+
+          <MiniHeading>4. Generalul și Trofeul</MiniHeading>
+          <P small>
+            <B>Generalul</B> = punctele adunate de tabără din edițiile câștigate. Tabăra cu generalul mai mare ia <B>Trofeul: +60p</B> pentru
+            fiecare membru. La egalitate decide media scorurilor pe meci validat; dacă e tot egal, +30p fiecare. Maxim de persoană: <B>200p</B>.
+          </P>
+
+          <MiniHeading>5. Spectacolul</MiniHeading>
+          <P small>
+            Înaintea fiecărei ediții intri în studioul lui Nan Degru: tabelele electronice arată scorul ediției și generalul, iar capii de afiș
+            urcă pe scenă, pe rând, cu numerele lor artistice. Numerele sunt doar spectacol și nu schimbă punctele.
+          </P>
+          <GameFaq items={[
+            ["Primesc puncte și dacă n-am fost cap de afiș?", "Da. Bonusul ediției și Trofeul se dau tuturor membrilor taberei câștigătoare."],
+            ["Pot schimba votul?", "Da, până se închide votul ediției."],
+            ["Pot fi cap de afiș de mai multe ori?", "Da, de maximum 2 ori: cei aleși în Ediția 1 nu pot fi aleși în Ediția 2, iar cei din Ediția 3 nu pot fi aleși în Ediția 4."],
+          ]} />
+        </Section>
+
         <SectionLabel text="Surprize Mici (max 100p)" />
+
+        <Section icon="🎄" title="Jocurile de sărbători (Surpriză Mică)" sub="🎄 Etapa 4 · patru jocuri scurte, câte unul pe rând">
+          <P>
+            <B>Pe scurt:</B> 4 jocuri scurte, fiecare în zilele lui. Fiecare joc se joacă <B>o singură dată</B> și aduce <B>0–20p</B>.
+            La final, tabăra cu mai multe puncte în total ia <B>+20p pentru toți membrii</B> (și pentru cei care n-au jucat); la egalitate, +10p pentru toți.
+          </P>
+          <Table rows={[
+            ["🐷 Porcul Norocos", "21–24 decembrie"],
+            ["🎤 Colindătorii", "25–27 decembrie"],
+            ["🍾 Șampania", "28–31 decembrie"],
+            ["🤢 Mahmureala", "1–3 ianuarie"],
+          ]} />
+          <P small>În ultimele 48 de ore ale fiecărui joc, pronosticurile se blochează până îl joci.</P>
+
+          <MiniHeading>🐷 Porcul Norocos</MiniHeading>
+          <P small>
+            5 porci cu valori ascunse: 0, 5, 10, 15 și 20 (câte una fiecare). Vinzi pe rând 3 porci; la fiecare vânzare vezi cât valora,
+            dar valoarea nu ți se adună. Rămân 2 porci: știi cele 2 valori, dar nu știi care e a cui. Dacă apare o ofertă (media celor două,
+            rotunjită în jos la 5), o accepți și iei punctele sigure, sau riști și alegi un porc.
+          </P>
+
+          <MiniHeading>🎤 Colindătorii</MiniHeading>
+          <P small>
+            Ulița are 5 rânduri a câte 4 case; pe fiecare rând bați la o casă. Te primește: +5p. Te gonește: pierzi o viață. Ai 2 vieți;
+            dacă le pierzi pe amândouă, iei 0p. Te poți opri oricând după prima casă, cu ce ai strâns. La 20p jocul se termină singur.
+          </P>
+
+          <MiniHeading>🍾 Șampania</MiniHeading>
+          <P small>
+            4 runde (22:00, 23:00, 23:59, 00:00), câte 4 pahare. Pe rând sunt 3, 2, 2 și apoi 1 pahar cu șampanie; restul sunt oțet sau sparte.
+            Alegi un pahar pe rundă: șampanie +5p, altfel 0p. Se joacă toate cele 4 runde, maxim 20p.
+          </P>
+
+          <MiniHeading>🤢 Mahmureala</MiniHeading>
+          <P small>Regulile apar aici când se deblochează jocul.</P>
+        </Section>
         <Section icon="🎰" title="Ruletă (Surpriză Mică)">
           <P>O singură învârtire, cu 16 segmente posibile. Poți învârti a doua oară, dar pierzi definitiv primul rezultat dacă o faci.</P>
           <Table rows={[["0p", "4 din 16 segmente"], ["25p", "5 din 16"], ["50p", "4 din 16"], ["75p", "2 din 16"], ["100p", "1 din 16"]]} />

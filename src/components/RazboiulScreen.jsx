@@ -4,7 +4,7 @@ import { figureCodeOf } from "./XmasMiciHub";
 import ShowNumber, { HostBadge, OpeningLines } from "./ShowNumber";
 import { primeShowAudio } from "./ShowStage";
 import { DISTINCTION_LINES, MOMENT_LINES, fillShow, pickStable } from "./showLines";
-import { EDITIONS, HOST_NAME, SHOW_NAME, SHOW_SUB, TROPHY_BONUS, edition as edMeta, votePhase } from "../services/showConfig";
+import { EDITIONS, HOST_NAME, SHOW_NAME, SHOW_SUB, TROPHY_BONUS, edition as edMeta, membersOf, votePhase } from "../services/showConfig";
 import { computeShow, editionMoments } from "../services/showEngine";
 import { getShow, loadShowData, sendShowVote, showErrorText } from "../services/showService";
 import { refreshGate } from "./ShowGate";
@@ -192,7 +192,14 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
                 </div>
               ))}
             </div>
-            <button type="button" style={st.primary} onClick={() => { const queue = ["santa", "grinch"].flatMap((t) => (capi[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character }))); if (queue[0]?.character) primeShowAudio(`/s4/show/numar_${queue[0].character}.mp3`); setNumbers({ n: viewN, queue }); }}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
+            <button type="button" style={st.primary} onClick={() => {
+              const queue = ["santa", "grinch"].flatMap((t) => (capi[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character })));
+              primeShowAudio("/s4/show/studio.mp3"); // pornește studioul (telefonul cere apăsarea pentru sunet)
+              // studioul: taberele la pupitre (capii în față), scorul ediției și generalul spre Trofeu
+              const teams = Object.fromEntries(["santa", "grinch"].map((t) => [t, membersOf(cast, t).map((u) => ({ uid: u, name: nameOf(u), img: figureOf(u), cap: (capi[t] || []).includes(u) }))]));
+              const studio = { teams, score: { santa: ed.team.santa.score, grinch: ed.team.grinch.score }, totals: show.totals, status: ed.finished ? "FINAL" : `LIVE · ${ed.validated}/${ed.matchCount}` };
+              setNumbers({ n: viewN, queue, studio });
+            }}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
             <VotesReveal capi={capi} nameOf={nameOf} />
           </>
         )}
@@ -210,7 +217,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
 
       {myTeam && <div style={st.teamNote}>Joci pentru <b style={{ color: TEAM[myTeam].c }}>{TEAM[myTeam].label}</b>. Ediția câștigată aduce puncte tuturor membrilor taberei; trofeul: +{TROPHY_BONUS} pentru fiecare.</div>}
 
-      {numbers && <ShowNumber queue={numbers.queue} edition={numbers.n} figureOf={figureOf} nameOf={nameOf} again={Object.fromEntries(numbers.queue.map((q) => [q.uid, twice(q.uid)]))} onClose={() => setNumbers(null)} />}
+      {numbers && <ShowNumber queue={numbers.queue} edition={numbers.n} studio={numbers.studio} figureOf={figureOf} nameOf={nameOf} again={Object.fromEntries(numbers.queue.map((q) => [q.uid, twice(q.uid)]))} onClose={() => setNumbers(null)} />}
     </div>
   );
 }

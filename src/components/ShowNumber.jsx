@@ -6,6 +6,7 @@ import ShowStage from "./ShowStage";
 import { choreoFor } from "./showChoreo";
 import { showAssetsFor } from "./showAssets";
 import { fontFaces } from "./PorcNorocosGame";
+import ShowStudio from "./ShowStudio";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎭 NUMERELE ARTISTICE ale capilor de afiș (~30 s fiecare, SKIP oricând).
@@ -37,12 +38,15 @@ export function HostBadge({ n, size = 64 }) {
 
 // Coada de numere: personajele cu număr propriu (coregrafie + poze) rulează pe scena animată (ShowStage);
 // celelalte rămân pe numărul simplu de mai jos (ClassicNumber).
-export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, again = {} }) {
+// `studio` (opțional): înaintea fiecărui număr, studioul cu Nan Degru, tabelele și taberele (ShowStudio).
+export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, again = {}, studio = null }) {
   const [i, setI] = useState(0);
+  const [inStudio, setInStudio] = useState(!!studio);
   const cur = queue[i];
   if (!cur) return null;
-  const next = () => { if (i + 1 < queue.length) setI(i + 1); else onClose(); };
+  const next = () => { if (i + 1 < queue.length) { setI(i + 1); if (studio) setInStudio(true); } else onClose(); };
   const team = cur.team === "grinch" ? "grinch" : "santa";
+  if (studio && inStudio) return <ShowStudio key={`studio-${i}`} n={edition} {...studio} focus={{ uid: cur.uid, team }} first={i === 0} onDone={() => setInStudio(false)} onClose={onClose} />;
   const stage = showAssetsFor(cur.character, nameOf(cur.uid), team);
   if (stage) return <StageNumber key={i} cur={cur} team={team} stage={stage} edition={edition} pos={i} total={queue.length} isAgain={!!again[cur.uid]} onNext={next} onClose={onClose} />;
   return <ClassicNumber key={i} queue={[cur]} pos={i} total={queue.length} edition={edition} figureOf={figureOf} nameOf={nameOf} again={again} onDone={next} onClose={onClose} />;

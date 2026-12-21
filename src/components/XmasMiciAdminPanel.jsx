@@ -9,7 +9,7 @@ import { applyKnock, applyStop, initialColindState, makeColindSecret, publicColi
 import { XmasGameOverlay, XmasGamesStrip, buildGameCast, figureCodeOf } from "./XmasMiciHub";
 import { useSeasonCast } from "./SeasonIdentity";
 import { applyDecision, applySell, initialPorcState, makePorcSecret, publicPorcView } from "../services/porcNorocosLogic";
-import { getXmasResults, porcServerAdapter, resetXmasTest, xmasErrorText } from "../services/xmasMiciService";
+import { getXmasResults, porcServerAdapter, resetXmasPlayer, resetXmasTest, xmasErrorText } from "../services/xmasMiciService";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎄 JOCURILE DE SĂRBĂTORI — Admin.
@@ -96,12 +96,16 @@ export function XmasMiciDemo() {
   );
 }
 
+const GAME_LABEL = { porc: "🐷 Porcul Norocos", colind: "🎤 Colindătorii", sampanie: "🍾 Șampania", mahmureala: "🤢 Mahmureala" };
+
 export default function XmasMiciAdminPanel({ gameweekId }) {
   const { gameCast, me, uid } = useMe();
   const [testOpen, setTestOpen] = useState(0);
   const [msg, setMsg] = useState("");
   const [rows, setRows] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("porc");
+  const [busyKey, setBusyKey] = useState("");
   const testAdapter = useMemo(() => porcServerAdapter(TEST_GW), [testOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function loadResults() {
@@ -111,6 +115,21 @@ export default function XmasMiciAdminPanel({ gameweekId }) {
     if (!r?.ok) { setMsg(xmasErrorText(r?.error)); return; }
     const nick = {}; us?.docs.forEach((d) => { nick[d.id] = d.data().nickname || d.id; });
     setRows({ ...r, rows: r.rows.map((x) => ({ ...x, nickname: nick[x.uid] || x.uid })).sort((a, b) => b.final - a.final) });
+    const open = (r.games || []).find((g) => g.ready && g.phase === "open");
+    if (open) setTab(open.id);
+  }
+  // ↺ „Încă o șansă" pentru UN jucător la UN joc (ca la Comoara): i se șterge jocul și îl ia de la zero, cu alt noroc.
+  async function doReset(r, gid) {
+    const g = r.games[gid], name = GAME_LABEL[gid];
+    const now = g.done ? `l-a terminat cu ${g.points} PCT${g.auto ? " (terminat automat)" : ""}` : `e în joc (${g.progress})`;
+    if (!window.confirm(`Resetezi DOAR ${name} pentru ${r.nickname}? Acum ${now}. Pierde tot și îl ia de la zero, cu alt noroc.`)) return;
+    if (g.done && !window.confirm(`Sigur? Jocul lui ${r.nickname} e TERMINAT. Punctele lui de la ${name} se șterg.`)) return;
+    setBusyKey(`${r.uid}_${gid}`); setMsg("");
+    const res = await resetXmasPlayer(gameweekId, gid, r.uid);
+    setBusyKey("");
+    if (!res?.ok) { setMsg(`${r.nickname}: ${xmasErrorText(res?.error)}`); return; }
+    await loadResults();
+    setMsg(res.phase === "open" ? `✓ ${r.nickname} poate juca din nou ${name} (spune-i să redeschidă pagina).` : `✓ Resetat. Atenție: ${name} nu e deschis acum, deci ${r.nickname} nu-l poate relua până nu e în zilele lui.`);
   }
   async function resetTest() {
     setBusy(true); const r = await resetXmasTest(TEST_GW); setBusy(false);
@@ -129,21 +148,45 @@ export default function XmasMiciAdminPanel({ gameweekId }) {
         <button type="button" style={s.btn} disabled={busy} onClick={resetTest}>↺ Șterge testul meu</button>
       </div>
       <div style={s.row}>
-        <button type="button" style={s.btn} disabled={busy} onClick={loadResults}>👥 Cine a jucat și cu cât</button>
+        <button type="button" style={s.btn} disabled={busy} onClick={loadResults}>{rows ? "🔄 Reîncarcă lista" : "👥 Cine a jucat și cu cât (+ ↺ Reset)"}</button>
       </div>
       {msg && <div style={s.msg}>{msg}</div>}
       {rows && (
         <div style={s.list}>
-          <div style={s.sum}>Santa: <b>{rows.totals.santa}</b> · Grinch: <b>{rows.totals.grinch}</b> → bonus Santa +{rows.teamBonus.santa}, Grinch +{rows.teamBonus.grinch}</div>
-          {rows.rows.map((r) => (
-            <div key={r.uid} style={s.item}>
-              <span>{r.nickname}</span>
-              <span style={{ color: r.team === "grinch" ? "#86E05F" : "#F0C45A" }}>{r.team || "—"}</span>
-              <span>{r.games.porc ? (r.games.porc.done ? `🐷 ${r.games.porc.points}${r.games.porc.auto ? " (auto)" : ""}` : "🐷 în joc") : "🐷 —"}</span>
-              <span><b>{r.final}</b></span>
-            </div>
-          ))}
-          <div style={s.hint}>După 24 decembrie, jocurile începute și neterminate se termină automat la prima citire (se acceptă oferta, dacă există). Cine n-a jucat: 0.</div>
+          <div style={s.sum}>Total jocuri: Santa <b>{rows.totals.santa}</b> · Grinch <b>{rows.totals.grinch}</b> → bonus Santa +{rows.teamBonus.santa}, Grinch +{rows.teamBonus.grinch}</div>
+          <div style={s.row}>
+            {(rows.games || []).filter((g) => g.ready).map((g) => (
+              <button key={g.id} type="button" onClick={() => setTab(g.id)} style={{ ...s.btn, minHeight: 34, ...(tab === g.id ? s.tabOn : null) }}>{GAME_LABEL[g.id]}{g.phase === "open" ? " · acum" : ""}</button>
+            ))}
+          </div>
+          {(() => {
+            const of = (r) => r.games[tab];
+            const groups = [
+              { id: "done", label: "✅ Au terminat", list: rows.rows.filter((r) => of(r)?.done) },
+              { id: "play", label: "⏳ În joc", list: rows.rows.filter((r) => of(r) && !of(r).done) },
+              { id: "none", label: "— N-au început", list: rows.rows.filter((r) => !of(r)) },
+            ];
+            return (
+              <>
+                <div style={s.sum}>{GAME_LABEL[tab]}: au terminat <b>{groups[0].list.length}</b> · în joc <b>{groups[1].list.length}</b> · n-au început <b>{groups[2].list.length}</b></div>
+                {groups.map((gr) => gr.list.length > 0 && (
+                  <div key={gr.id} style={{ marginTop: 6 }}>
+                    <div style={s.groupTitle}>{gr.label} ({gr.list.length})</div>
+                    {[...gr.list].sort((a, b) => a.nickname.localeCompare(b.nickname, "ro")).map((r) => (
+                      <div key={r.uid} style={s.item}>
+                        <span>{r.nickname} <span style={{ color: r.team === "grinch" ? "#86E05F" : "#F0C45A", fontSize: 11 }}>{r.team === "grinch" ? "Grinch" : r.team === "santa" ? "Santa" : "—"}</span></span>
+                        <span style={s.val}>
+                          {gr.id === "done" ? `${of(r).points} PCT${of(r).auto ? " (auto)" : ""}` : gr.id === "play" ? of(r).progress : "—"}
+                          {gr.id !== "none" && <button type="button" style={s.reset} disabled={!!busyKey} onClick={() => doReset(r, tab)}>{busyKey === `${r.uid}_${tab}` ? "…" : "↺ Reset"}</button>}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </>
+            );
+          })()}
+          <div style={s.hint}>↺ Reset = jucătorul o ia de la zero la jocul ăsta, cu alt noroc (doar cât jocul e în zilele lui). După termen, jocurile începute și neterminate se termină automat la prima citire. Cine n-a jucat: 0.</div>
         </div>
       )}
       {testOpen > 0 && (
@@ -165,7 +208,11 @@ const s = {
   msg: { fontSize: 13, color: "#FBE3A0", marginTop: 8 },
   list: { marginTop: 8, display: "flex", flexDirection: "column", gap: 4 },
   sum: { fontSize: 13, marginBottom: 4 },
-  item: { display: "grid", gridTemplateColumns: "1.4fr .7fr 1fr .5fr", gap: 6, fontSize: 13, padding: "4px 0", borderBottom: "1px solid rgba(255,255,255,.06)" },
+  item: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 13, padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,.06)" },
+  val: { display: "flex", alignItems: "center", gap: 8, color: "#ddd", fontSize: 12.5, textAlign: "right" },
+  reset: { minHeight: 30, padding: "0 10px", borderRadius: 8, border: "1px solid rgba(240,169,78,.5)", background: "rgba(240,169,78,.12)", color: "#F0C45A", fontWeight: 800, fontSize: 12, cursor: "pointer" },
+  groupTitle: { fontSize: 12.5, fontWeight: 800, color: "#FBE3A0", margin: "4px 0 2px" },
+  tabOn: { background: "rgba(251,227,160,.18)", borderColor: "#FBE3A0", color: "#FBE3A0" },
   demoWrap: { height: "100%", overflowY: "auto", padding: 14, background: "radial-gradient(ellipse at top, #1a1410, #060606)", color: "#F5F1E6" },
   demoBar: { display: "flex", alignItems: "center", gap: 8, fontSize: 13, marginBottom: 6, color: "#FBE3A0" },
   x: { marginLeft: "auto", width: 36, height: 36, borderRadius: 18, border: "1px solid rgba(255,255,255,.25)", background: "rgba(255,255,255,.08)", color: "#fff", cursor: "pointer" },

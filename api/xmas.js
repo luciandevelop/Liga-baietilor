@@ -14,6 +14,7 @@
 //   POST /api/xmas { action:"glass",   gameweekId, game:"sampanie", glass, step }
 //   POST /api/xmas { action:"results", gameweekId }                     → doar Admin: punctele tuturor + bonusul taberei
 //   POST /api/xmas { action:"reset",   gameweekId:"test-…" }            → doar Admin, doar jocurile de test
+//   POST /api/xmas { action:"resetPlayer", gameweekId, game, targetUid } → doar Admin: „încă o șansă" pentru UN jucător la UN joc
 //
 // 📺 Războiul Sărbătorilor (Surpriza Mare):
 //   POST /api/xmas { action:"show",      gameweekId }                   → edițiile, ferestrele de vot, votul meu, capii aleși
@@ -184,7 +185,9 @@ export default async function handler(req, res) {
           }
           const row = per[s.id] || (per[s.id] = { uid: s.id, team: cast[s.id]?.team || null, games: {}, total: 0 });
           const done = d.state?.phase === "done";
-          row.games[gid] = { started: true, done, auto: !!d.state?.auto, points: done ? d.state.points : 0 };
+          const st = d.state || {};
+          const progress = done ? null : gid === "porc" ? `${(st.sold || []).length}/3 vândute` : gid === "colind" ? `rândul ${(st.row || 0) + 1}/5 · ${st.points || 0} PCT · ${st.lives ?? 0} vieți` : `runda ${(st.round || 0) + 1}/4 · ${st.points || 0} PCT`;
+          row.games[gid] = { started: true, done, auto: !!st.auto, points: done ? st.points : 0, progress };
           row.total += done ? d.state.points : 0;
         }
       }
@@ -193,6 +196,20 @@ export default async function handler(req, res) {
       const bonus = xmasTeamBonus(totals);
       const rows = Object.values(per).map((r) => ({ ...r, teamBonus: r.team ? bonus[r.team] || 0 : 0, final: r.total + (r.team ? bonus[r.team] || 0 : 0) }));
       return send(res, 200, { ok: true, rows, totals, teamBonus: bonus, games: XMAS_GAMES.map((g) => ({ id: g.id, phase: windowOf(g.id), ready: g.ready })) });
+    }
+
+    // ── Admin: „încă o șansă" — șterge jocul unui singur jucător la un singur joc (cu norocul lui tras).
+    //    Când îl redeschide, serverul îi trage altul, ca la început. Refuzat după Rezolvă. ──
+    if (action === "resetPlayer") {
+      if (!(await isAdmin())) return send(res, 403, { ok: false, error: "admin_only" });
+      const gid = String(body.game || ""), target = String(body.targetUid || "");
+      if (!READY.includes(gid) || !/^[A-Za-z0-9_-]{1,128}$/.test(target)) return send(res, 400, { ok: false, error: "game" });
+      const pub = await db.doc(`weeklySurprises/${gameweekId}`).get();
+      if (pub.exists && pub.data().bonusResolved) return send(res, 200, { ok: false, error: "resolved" });
+      const ref = db.doc(`xmasMici/${gameweekId}/${gid}/${target}`);
+      if (!(await ref.get()).exists) return send(res, 200, { ok: false, error: "not_started" });
+      await ref.delete();
+      return send(res, 200, { ok: true, reset: true, phase: windowOf(gid) });
     }
 
     // ── Admin: șterge propriul joc de TEST ca să-l poată reîncerca. Jocurile reale nu se pot șterge. ──

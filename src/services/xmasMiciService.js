@@ -19,6 +19,7 @@ export const XMAS_ERRORS = {
   not_this_game: "Surpriza mică a etapei nu e asta.",
   not_revealed: "Surpriza mică nu a fost dezvăluită încă.",
   admin_only: "Doar Adminul poate face asta.",
+  resolved: "Surpriza e deja rezolvată — resetarea nu mai are efect.",
   auth: "Sesiunea a expirat. Reîncarcă aplicația.",
   network: "Nu există conexiune. Încearcă din nou.",
   server: "Eroare pe server. Încearcă din nou.",
@@ -48,6 +49,8 @@ export const getXmasStatus = (gameweekId) => xmasCall("status", { gameweekId });
 export const getXmasResults = (gameweekId) => xmasCall("results", { gameweekId });
 // Admin: șterge propriul joc de test („test-…”).
 export const resetXmasTest = (gameweekId) => xmasCall("reset", { gameweekId });
+// Admin: „încă o șansă" pentru un jucător la un joc (îi șterge jocul; îl ia de la zero, cu alt noroc).
+export const resetXmasPlayer = (gameweekId, game, targetUid) => xmasCall("resetPlayer", { gameweekId, game, targetUid });
 
 // Porcul Norocos jucat pe server (ce primește ecranul jocului).
 export function porcServerAdapter(gameweekId) {

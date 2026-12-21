@@ -47,6 +47,8 @@ export async function xmasCall(action, payload = {}) {
 export const getXmasStatus = (gameweekId) => xmasCall("status", { gameweekId });
 // Admin: punctele tuturor + bonusul taberei (după termen termină și jocurile abandonate).
 export const getXmasResults = (gameweekId) => xmasCall("results", { gameweekId });
+// Oricine: cine a terminat fiecare joc și cu câte puncte (doar cei care au terminat).
+export const getXmasFinished = (gameweekId) => xmasCall("finished", { gameweekId });
 // Admin: șterge propriul joc de test („test-…”).
 export const resetXmasTest = (gameweekId) => xmasCall("reset", { gameweekId });
 // Admin: „încă o șansă" pentru un jucător la un joc (îi șterge jocul; îl ia de la zero, cu alt noroc).

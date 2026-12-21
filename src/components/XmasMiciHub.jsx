@@ -6,7 +6,7 @@ import { getAvatarUrl } from "../assets/avatars";
 import { useSeasonCast } from "./SeasonIdentity";
 import { refreshGate } from "./ShowGate";
 import { XMAS_GAMES, XMAS_GAME_MAX, xmasGamePhase } from "../services/xmasMiciConfig";
-import { colindServerAdapter, getXmasStatus, porcServerAdapter, sampanieServerAdapter, xmasErrorText } from "../services/xmasMiciService";
+import { colindServerAdapter, getXmasFinished, getXmasStatus, porcServerAdapter, sampanieServerAdapter, xmasErrorText } from "../services/xmasMiciService";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎄 JOCURILE DE SĂRBĂTORI — ecranul surprizei mici (Etapa 4).
@@ -102,6 +102,7 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
       {!resolved && status && <div style={st.total}>Punctele tale la jocurile de sărbători: <b>{total} PCT</b></div>}
       {err && <div style={st.err}>{err}</div>}
       <XmasGamesStrip statusOf={(id) => status?.[id]} onPlay={(id) => setOpen(id)} />
+      <XmasFinishedList gameweekId={gameweekId} uid={uid} tick={tick} />
       {open === "colind" && adapter && (
         <XmasGameOverlay>
           <ColindatoriiGame adapter={adapter} me={me} cast={gameCast}
@@ -124,7 +125,52 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
   );
 }
 
+// 🏁 Cine a terminat fiecare joc și cu câte puncte — doar cei care AU TERMINAT (cei în joc nu apar).
+// Se încarcă doar la deschidere (și din nou după ce termini un joc), ca să nu consume citiri degeaba.
+const GAME_TITLE = { porc: "🐷 Porcul Norocos", colind: "🎤 Colindătorii", sampanie: "🍾 Șampania", mahmureala: "🤢 Mahmureala" };
+function XmasFinishedList({ gameweekId, uid, tick }) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    if (!open) return undefined;
+    let alive = true;
+    getXmasFinished(gameweekId).then((r) => { if (!alive) return; if (r?.ok) { setData(r.games); setErr(""); } else setErr(xmasErrorText(r?.error)); });
+    return () => { alive = false; };
+  }, [open, gameweekId, tick]);
+  const games = XMAS_GAMES.filter((g) => data?.[g.id]?.length);
+  return (
+    <div style={st.fin}>
+      <button type="button" style={st.finBtn} onClick={() => setOpen((o) => !o)}>{open ? "▲ Ascunde" : "🏁 Cine a terminat și cu cât"}</button>
+      {open && (
+        <div style={{ marginTop: 8 }}>
+          {err && <div style={st.err}>{err}</div>}
+          {!data && !err && <div style={st.note}>Se încarcă…</div>}
+          {data && !games.length && <div style={st.note}>Încă n-a terminat nimeni niciun joc.</div>}
+          {games.map((g) => (
+            <div key={g.id} style={{ marginBottom: 10 }}>
+              <div style={st.finTitle}>{GAME_TITLE[g.id] || g.name} · {data[g.id].length} au terminat</div>
+              {data[g.id].map((r) => (
+                <div key={r.uid} style={{ ...st.finRow, ...(r.uid === uid ? st.finMe : null) }}>
+                  <span><span style={{ ...st.dot, background: r.team === "grinch" ? "#5FD15A" : "#E5484D" }} />{r.name}</span>
+                  <b>{r.points} PCT</b>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const st = {
+  fin: { marginTop: 12, padding: 10, borderRadius: 14, background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.1)" },
+  finBtn: { width: "100%", minHeight: 42, borderRadius: 10, border: "1px solid rgba(243,213,126,.45)", background: "rgba(243,213,126,.1)", color: "#F3D57E", fontWeight: 800, fontSize: 14, cursor: "pointer" },
+  finTitle: { fontSize: 13, fontWeight: 800, color: "#F3D57E", margin: "2px 0 4px" },
+  finRow: { display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13.5, color: "#EDE8DA", padding: "5px 6px", borderBottom: "1px solid rgba(255,255,255,.06)" },
+  finMe: { background: "rgba(243,213,126,.12)", borderRadius: 8 },
+  dot: { display: "inline-block", width: 8, height: 8, borderRadius: 4, marginRight: 8, verticalAlign: "middle" },
   grid: { display: "flex", flexDirection: "column", gap: 10, marginTop: 8 },
   card: { position: "relative", display: "flex", alignItems: "center", gap: 12, padding: "12px 12px 12px 10px", borderRadius: 16, border: "1px solid rgba(255,255,255,.1)", overflow: "hidden" },
   cardOn: { background: "linear-gradient(135deg, rgba(120,24,24,.55), rgba(30,90,45,.45))", borderColor: "rgba(243,213,126,.45)" },

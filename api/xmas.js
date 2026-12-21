@@ -15,6 +15,7 @@
 //   POST /api/xmas { action:"results", gameweekId }                     → doar Admin: punctele tuturor + bonusul taberei
 //   POST /api/xmas { action:"reset",   gameweekId:"test-…" }            → doar Admin, doar jocurile de test
 //   POST /api/xmas { action:"resetPlayer", gameweekId, game, targetUid } → doar Admin: „încă o șansă" pentru UN jucător la UN joc
+//   POST /api/xmas { action:"finished", gameweekId }                    → oricine: cine a TERMINAT fiecare joc și cu câte puncte (fără cei în joc)
 //
 // 📺 Războiul Sărbătorilor (Surpriza Mare):
 //   POST /api/xmas { action:"show",      gameweekId }                   → edițiile, ferestrele de vot, votul meu, capii aleși
@@ -93,6 +94,23 @@ export default async function handler(req, res) {
         if (snap.exists) { const st = snap.data().state || {}; games[g.id] = { ...games[g.id], started: true, done: st.phase === "done", points: st.phase === "done" ? st.points : null }; }
       }
       return send(res, 200, { ok: true, games, now: Date.now() });
+    }
+
+    // ── Cine a terminat fiecare joc și cu câte puncte. Doar jocurile terminate (cei în joc nu apar),
+    //    fără secrete. Se cere doar când jucătorul deschide lista (economie de citiri). ──
+    if (action === "finished") {
+      const bad = await checkGameweek(); if (bad) return send(res, 200, { ok: false, error: bad });
+      const games = {}, uids = new Set();
+      for (const gid of READY) {
+        const snaps = await db.collection(`xmasMici/${gameweekId}/${gid}`).get();
+        games[gid] = snaps.docs.map((d) => ({ uid: d.id, team: d.data().team || null, st: d.data().state || {} }))
+          .filter((x) => x.st.phase === "done")
+          .map((x) => { uids.add(x.uid); return { uid: x.uid, team: x.team, points: x.st.points || 0, auto: !!x.st.auto }; });
+      }
+      const names = {};
+      if (uids.size) (await db.getAll(...[...uids].map((u) => db.doc(`users/${u}`)))).forEach((d) => { names[d.id] = (d.exists && d.data().nickname) || d.id; });
+      Object.values(games).forEach((list) => { list.forEach((r) => { r.name = names[r.uid] || r.uid; }); list.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ro")); });
+      return send(res, 200, { ok: true, games });
     }
 
     // Jocurile mici: aceeași mecanică de server pentru toate (secret + stare + mutări verificate).

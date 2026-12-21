@@ -10,8 +10,8 @@
 //    iese din joc (NU se adaugă la puncte). Cumpărătorii: 3 personaje adverse
 //    diferite, alese aleatoriu.
 //  • Rămân 2 porci: știi cele 2 valori, nu și care e a cui.
-//    OFERTA = media celor două, rotunjită în jos la 5 — apare DOAR dacă e
-//    strict între ele. Acceptă (puncte sigure) sau RISCĂ (alegi un porc).
+//    OFERTA = media celor două, rotunjită în sus (ex. 0 și 15 → 8) — apare la orice pereche
+//    (e mereu strict între ele). Acceptă (puncte sigure) sau RISCĂ (alegi un porc).
 //    Fără ofertă validă: alegi direct unul dintre cei doi.
 //  • La final se dezvăluie ambii porci rămași.
 // ═════════════════════════════════════════════════════════════════
@@ -49,10 +49,11 @@ export function initialPorcState() {
   return { step: 0, phase: "sell", sold: [], remainingValues: null, offer: null, decision: null, keptPig: null, points: null, reveal: null, auto: false };
 }
 
-// Oferta: media rotunjită în jos la 5, doar dacă e STRICT între cele două valori.
+// Oferta: media rotunjită în sus (decizia lui Lu, 21 dec), doar dacă e STRICT între cele două valori
+// (cu valorile 0/5/10/15/20 e mereu: ex. 0 și 15 → 8, 10 și 15 → 13, 0 și 5 → 3).
 export function porcOffer(a, b) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
-  const o = Math.floor((lo + hi) / 2 / 5) * 5;
+  const o = Math.ceil((lo + hi) / 2);
   return o > lo && o < hi ? o : null;
 }
 

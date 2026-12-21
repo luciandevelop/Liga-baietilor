@@ -556,8 +556,8 @@ export default function RulesScreen({ onBack }) {
           <MiniHeading>🐷 Porcul Norocos</MiniHeading>
           <P small>
             5 porci cu valori ascunse: 0, 5, 10, 15 și 20 (câte una fiecare). Vinzi pe rând 3 porci; la fiecare vânzare vezi cât valora,
-            dar valoarea nu ți se adună. Rămân 2 porci: știi cele 2 valori, dar nu știi care e a cui. Dacă apare o ofertă (media celor două,
-            rotunjită în jos la 5), o accepți și iei punctele sigure, sau riști și alegi un porc.
+            dar valoarea nu ți se adună. Rămân 2 porci: știi cele 2 valori, dar nu știi care e a cui. Negustorul îți face o ofertă (media celor două,
+            rotunjită în sus: de exemplu 0 și 15 → 8 PCT). O accepți și iei punctele sigure, sau riști și alegi un porc.
           </P>
 
           <MiniHeading>🎤 Colindătorii</MiniHeading>

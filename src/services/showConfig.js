@@ -32,7 +32,9 @@ export const TROPHY_TIE = 30;
 export const CAPI_PER_TEAM = 2;
 export const VOTE_CLOSE_BEFORE_MS = 60 * 60 * 1000;
 export const BLOCK_BEFORE_MS = 48 * 60 * 60 * 1000;
-export const GAME_BLOCK_BEFORE_END_MS = 48 * 60 * 60 * 1000;
+// Jocurile mici: blocarea vine în ultimele 24 de ore ale jocului (decizia lui Lu, 22 dec) — atunci se blochează
+// pronosticurile, Clasamentul și Live-ul pentru cine încă n-a jucat.
+export const GAME_BLOCK_BEFORE_END_MS = 24 * 60 * 60 * 1000;
 export const TEAMS = ["santa", "grinch"];
 export const otherTeam = (t) => (t === "santa" ? "grinch" : "santa");
 export const edition = (n) => EDITIONS.find((e) => e.n === Number(n)) || null;

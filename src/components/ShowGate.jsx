@@ -7,8 +7,8 @@ import { font } from "../matchdayTheme";
 // 🔔 POP-UP-URILE OBLIGATORII (Etapa 4, Sezonul 4) și blocarea pronosticurilor.
 //   • Surpriza mare: votul capilor de afiș. Pop-up la fiecare intrare cât votul e deschis;
 //     cu 48 de ore înaintea ediției, pronosticurile se blochează până votezi.
-//   • Surpriza mică: jocul zilei (ex. Porcul Norocos). Pop-up de amintire; în ultimele 48 de ore
-//     ale jocului, pronosticurile se blochează până îl joci.
+//   • Surpriza mică: jocul zilei (ex. Porcul Norocos). Pop-up de amintire; în ultimele 24 de ore
+//     ale jocului se blochează pronosticurile, Clasamentul și Live-ul până îl joci.
 //   • Prioritate: surpriza mare, apoi cea mică. Starea vine de pe server (nu se ocolește cu refresh).
 //   • Dacă serverul nu răspunde, NU blochează pe nimeni.
 // ══════════════════════════════════════════════════════════════════
@@ -54,8 +54,8 @@ function ObligationCard({ o, onGo }) {
       <div style={st.title}>{big ? "NU UITA SĂ ALEGI CAPII DE AFIȘ!" : `${o.name.toUpperCase()} TE AȘTEAPTĂ!`}</div>
       <div style={st.text}>{big ? `Ediția ${o.n} · ${o.name}. Votul se închide ${fmt(o.closes)}.` : `Durează un minut. Se joacă până ${fmt(o.end)}.`}</div>
       {o.blocking
-        ? <div style={st.lock}>🔒 Până {big ? "votezi" : "joci"}, nu poți pune pronosticuri.</div>
-        : <div style={st.soft}>Din {fmt(o.blockFrom)}, pronosticurile se blochează până {big ? "votezi" : "joci"}.</div>}
+        ? <div style={st.lock}>🔒 Până {big ? "votezi, nu poți pune pronosticuri." : "joci, nu poți pune pronosticuri și nu vezi Clasamentul și Live-ul."}</div>
+        : <div style={st.soft}>Din {fmt(o.blockFrom)}, {big ? "pronosticurile se blochează până votezi." : "se blochează pronosticurile, Clasamentul și Live-ul până joci."}</div>}
       <button type="button" style={st.go} onClick={() => onGo(big ? "main" : "bonus")}>{big ? "VOTEAZĂ ACUM" : "JOACĂ ACUM"}</button>
     </div>
   );
@@ -87,17 +87,18 @@ function ShowGateInner({ enabled }) {
 }
 
 // Ecranul de pronosticuri, cât timp există o obligație care blochează.
-export function PredictionsLock({ children, isAdmin }) {
+// only="game": doar jocurile mici blochează (folosit pentru Clasament și Live; votul blochează doar pronosticurile).
+export function PredictionsLock({ children, isAdmin, only = null, title = "Pronosticurile sunt blocate", after = "poți pune pronosticuri" }) {
   const data = useGate();
   const [skip, setSkip] = useState(false);
   useEffect(() => { refreshGate(); }, []);
-  const blocking = (data?.obligations || []).filter((o) => o.blocking).sort((a, b) => (a.kind === "vote" ? 0 : 1) - (b.kind === "vote" ? 0 : 1));
+  const blocking = (data?.obligations || []).filter((o) => o.blocking && (!only || o.kind === only)).sort((a, b) => (a.kind === "vote" ? 0 : 1) - (b.kind === "vote" ? 0 : 1));
   if (!blocking.length || skip) return children;
   return (
     <div style={st.lockScreen}>
       <div style={st.lockIcon}>🔒</div>
-      <div style={st.lockTitle}>Pronosticurile sunt blocate</div>
-      <div style={st.lockText}>Mai ai de făcut {blocking.length === 1 ? "un lucru" : "două lucruri"}, apoi poți pune pronosticuri.</div>
+      <div style={st.lockTitle}>{title}</div>
+      <div style={st.lockText}>Mai ai de făcut {blocking.length === 1 ? "un lucru" : "două lucruri"}, apoi {after}.</div>
       {blocking.map((o) => <ObligationCard key={`${o.kind}${o.n || o.game}`} o={o} onGo={goToSurprise} />)}
       {isAdmin && <button type="button" style={st.later} onClick={() => setSkip(true)}>Treci peste (Admin)</button>}
     </div>

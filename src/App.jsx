@@ -410,7 +410,9 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
   if (view === "leaderboard") {
     return (
       <>
-        <LeaderboardScreen user={user} isAdmin={isAdmin} onBack={goBack} />
+        <PredictionsLock isAdmin={isAdmin} only="game" title="Clasamentul e blocat" after="vezi Clasamentul">
+          <LeaderboardScreen user={user} isAdmin={isAdmin} onBack={goBack} />
+        </PredictionsLock>
         <BottomTabBar active="clasament" onChange={handleBottomTabGlobal} />
       </>
     );
@@ -420,7 +422,11 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
   // LIVE se accesează din bara de SUS (nu are un tab propriu jos, iar
   // Clasamentul rămâne neschimbat, tot în bara de jos).
   if (view === "live") {
-    return <LiveScreen onBack={goBack} onOpenFeaturedMatch={openFeaturedMatch} onOpenSurprises={() => navigateTo("surprises")} />;
+    return (
+      <PredictionsLock isAdmin={isAdmin} only="game" title="Live-ul e blocat" after="vezi Live-ul">
+        <LiveScreen onBack={goBack} onOpenFeaturedMatch={openFeaturedMatch} onOpenSurprises={() => navigateTo("surprises")} />
+      </PredictionsLock>
+    );
   }
 
   // ⭐ Meciul Săptămânii — o singură pagină, accesibilă din Home/Urmează,

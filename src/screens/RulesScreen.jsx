@@ -551,7 +551,7 @@ export default function RulesScreen({ onBack }) {
             ["🍾 Șampania", "28–31 decembrie"],
             ["🤢 Mahmureala", "1–3 ianuarie"],
           ]} />
-          <P small>În ultimele 48 de ore ale fiecărui joc, pronosticurile se blochează până îl joci.</P>
+          <P small>În ultimele <B>24 de ore</B> ale fiecărui joc, cine nu l-a jucat nu mai poate pune pronosticuri și nu mai vede Clasamentul și Live-ul, până îl joacă.</P>
 
           <MiniHeading>🐷 Porcul Norocos</MiniHeading>
           <P small>

@@ -91,6 +91,19 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
   const capi = capiByN[viewN];
   const myTeam = srv.myTeam;
   const twice = (u) => Object.entries(capiByN).some(([n, c]) => Number(n) < viewN && [...(c.santa || []), ...(c.grinch || [])].includes(u));
+  // Pornește numerele capilor unei ediții (din butonul mare, din cartonașul „🔒 Vezi numerele” sau din lacătul de sus).
+  function openNumbers(n) {
+    const c = capiByN[n], e = show.editions.find((x) => x.n === n);
+    if (!c || !e) return;
+    setSel(n);
+    const queue = ["santa", "grinch"].flatMap((t) => (c[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character })));
+    primeShowAudio("/s4/show/studio.mp3"); // pornește studioul (telefonul cere apăsarea pentru sunet)
+    // studioul: taberele la pupitre (capii în față), scorul ediției și generalul spre Trofeu
+    const teams = Object.fromEntries(["santa", "grinch"].map((t) => [t, membersOf(cast, t).map((u) => ({ uid: u, name: nameOf(u), img: figureOf(u), cap: (c[t] || []).includes(u) }))]));
+    const studio = { teams, score: { santa: e.team.santa.score, grinch: e.team.grinch.score }, totals: show.totals, status: e.finished ? "FINAL" : `LIVE · ${e.validated}/${e.matchCount}` };
+    setNumbers({ n, queue, studio });
+  }
+  const firstUnseen = show.editions.find((x) => capiByN[x.n] && !isSeen(x.n))?.n;
 
   async function vote() {
     if (picks.length !== 2 || busy) return;
@@ -115,9 +128,9 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
           </div>
           <img src={assetRoot + TEAM.grinch.mascot} alt="" style={st.mascot} />
         </div>
-        <div style={st.race}>
+        <div style={{ ...st.race, cursor: lockedAny ? "pointer" : "default" }} onClick={() => { if (lockedAny && firstUnseen) openNumbers(firstUnseen); }}>
           <div style={{ ...st.raceSide, color: TEAM.santa.c }}>{lockedAny ? "🔒" : show.totals.santa}<small> PCT</small></div>
-          <div style={st.raceMid}>🏆 TROFEUL<br /><small>{lockedAny ? "vezi întâi numerele" : show.trophy ? (show.trophy === "tie" ? "egalitate · +30 fiecare" : `${TEAM[show.trophy].label} · +${TROPHY_BONUS}${show.decidedEarly ? " (deja decis)" : ""}`) : "se decide la final"}</small></div>
+          <div style={st.raceMid}>🏆 TROFEUL<br /><small>{lockedAny ? "▶ apasă și vezi numerele" : show.trophy ? (show.trophy === "tie" ? "egalitate · +30 fiecare" : `${TEAM[show.trophy].label} · +${TROPHY_BONUS}${show.decidedEarly ? " (deja decis)" : ""}`) : "se decide la final"}</small></div>
           <div style={{ ...st.raceSide, color: TEAM.grinch.c, textAlign: "right" }}>{lockedAny ? "🔒" : show.totals.grinch}<small> PCT</small></div>
         </div>
         {resolved && myResult?.mainPoints != null && <div style={st.final}>Rezultatul tău final: <b>{myResult.mainPoints} PCT</b></div>}
@@ -129,9 +142,9 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
           const r = show.editions.find((x) => x.n === e.n), w = srv.windows.find((x) => x.n === e.n);
           const isCur = e.n === current, on = e.n === viewN;
           const started = !!capiByN[e.n] || votePhase(w, now) === "open";
-          const label = capiByN[e.n] && !isSeen(e.n) ? "🔒 Vezi numerele" : r.finished ? (r.winner === "tie" ? `Egal · +${e.tie}` : `${TEAM[r.winner].label.split(" ")[1]} · +${e.win}`) : votePhase(w, now) === "open" ? "VOT DESCHIS" : capiByN[e.n] ? "ÎN DIRECT" : `Vine în curând · vot din ${fmt(w.opens)}`;
+          const label = capiByN[e.n] && !isSeen(e.n) ? "▶ Vezi numerele" : r.finished ? (r.winner === "tie" ? `Egal · +${e.tie}` : `${TEAM[r.winner].label.split(" ")[1]} · +${e.win}`) : votePhase(w, now) === "open" ? "VOT DESCHIS" : capiByN[e.n] ? "ÎN DIRECT" : `Vine în curând · vot din ${fmt(w.opens)}`;
           return (
-            <button key={e.n} type="button" onClick={() => setSel(e.n)} style={{ ...st.edCard, background: started || r.finished ? ED_BG[e.n] : "rgba(255,255,255,.04)", filter: started || r.finished ? "none" : "grayscale(1)", opacity: started || r.finished ? 1 : 0.7, ...(on ? st.edOn : null), ...(isCur ? st.edCur : null) }}>
+            <button key={e.n} type="button" onClick={() => (capiByN[e.n] && !isSeen(e.n) ? openNumbers(e.n) : setSel(e.n))} style={{ ...st.edCard, background: started || r.finished ? ED_BG[e.n] : "rgba(255,255,255,.04)", filter: started || r.finished ? "none" : "grayscale(1)", opacity: started || r.finished ? 1 : 0.7, ...(on ? st.edOn : null), ...(isCur ? st.edCur : null) }}>
               <div style={st.edN}>EDIȚIA {e.n}</div>
               <div style={st.edName}>{e.name}</div>
               <div style={st.edPts}>{e.win} PCT</div>
@@ -201,14 +214,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
                 </div>
               ))}
             </div>
-            <button type="button" style={st.primary} onClick={() => {
-              const queue = ["santa", "grinch"].flatMap((t) => (capi[t] || []).map((u) => ({ uid: u, team: t, character: cast[u]?.character })));
-              primeShowAudio("/s4/show/studio.mp3"); // pornește studioul (telefonul cere apăsarea pentru sunet)
-              // studioul: taberele la pupitre (capii în față), scorul ediției și generalul spre Trofeu
-              const teams = Object.fromEntries(["santa", "grinch"].map((t) => [t, membersOf(cast, t).map((u) => ({ uid: u, name: nameOf(u), img: figureOf(u), cap: (capi[t] || []).includes(u) }))]));
-              const studio = { teams, score: { santa: ed.team.santa.score, grinch: ed.team.grinch.score }, totals: show.totals, status: ed.finished ? "FINAL" : `LIVE · ${ed.validated}/${ed.matchCount}` };
-              setNumbers({ n: viewN, queue, studio });
-            }} id="pl-show-play">▶ NUMERELE ARTISTICE ALE CAPILOR</button>
+            <button type="button" style={st.primary} onClick={() => openNumbers(viewN)}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
             <VotesReveal capi={capi} nameOf={nameOf} />
           </>
         )}
@@ -218,7 +224,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
           <div style={st.lockCard}>
             🔒 <b>Scorul ediției apare după ce vezi numerele capilor de afiș.</b>
             <div style={{ fontSize: 12.5, opacity: .85, marginTop: 4 }}>Poți da SKIP, dar trebuie să ajungi până la capăt.</div>
-            <button type="button" style={{ ...st.primary, marginTop: 10 }} onClick={() => document.getElementById("pl-show-play")?.click()}>▶ VEZI NUMERELE</button>
+            <button type="button" style={{ ...st.primary, marginTop: 10 }} onClick={() => openNumbers(viewN)}>▶ VEZI NUMERELE</button>
           </div>
         )}
         {capi && isSeen(viewN) && (

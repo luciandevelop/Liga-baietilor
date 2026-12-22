@@ -41,6 +41,11 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [numbers, setNumbers] = useState(null);
+  // Numerele văzute (ca la story): scorul unei ediții apare abia după ce ai ajuns la capătul numerelor ei (SKIP e voie).
+  const seenKey = (n) => `pl_show_seen_${gameweekId}_${uid}_${n}`;
+  const [seenTick, setSeenTick] = useState(0);
+  const isSeen = (n) => { try { return localStorage.getItem(seenKey(n)) === "1"; } catch { return true; } };
+  const markSeen = (n) => { try { localStorage.setItem(seenKey(n), "1"); } catch { /* fără stocare: nu blocăm */ } setSeenTick((x) => x + 1); };
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -65,13 +70,17 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
   // Ediția „curentă”: cea cu vot deschis, altfel prima neterminată, altfel ultima.
   const current = useMemo(() => {
     if (!srv || !show) return 1;
-    if (srv.open) return srv.open.n;
+    // întâi ediția cu capi aleși ale cărei numere nu le-ai văzut, apoi cea în desfășurare, apoi votul deschis
+    const unseen = show.editions.find((e) => capiByN[e.n] && !isSeen(e.n));
+    if (unseen) return unseen.n;
     const live = show.editions.find((e) => capiByN[e.n] && !e.finished);
     if (live) return live.n;
+    if (srv.open) return srv.open.n;
     const next = show.editions.find((e) => !e.finished);
     return next ? next.n : 4;
-  }, [srv, show, capiByN]);
+  }, [srv, show, capiByN, seenTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const viewN = sel || current;
+  const lockedAny = Object.keys(capiByN || {}).some((n) => !isSeen(Number(n)));
 
   if (err) return <div style={st.err}>{err}</div>;
   if (!srv || !show) return <div style={st.loading}>Se încarcă emisiunea…</div>;
@@ -107,9 +116,9 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
           <img src={assetRoot + TEAM.grinch.mascot} alt="" style={st.mascot} />
         </div>
         <div style={st.race}>
-          <div style={{ ...st.raceSide, color: TEAM.santa.c }}>{show.totals.santa}<small> PCT</small></div>
-          <div style={st.raceMid}>🏆 TROFEUL<br /><small>{show.trophy ? (show.trophy === "tie" ? "egalitate · +30 fiecare" : `${TEAM[show.trophy].label} · +${TROPHY_BONUS}${show.decidedEarly ? " (deja decis)" : ""}`) : "se decide la final"}</small></div>
-          <div style={{ ...st.raceSide, color: TEAM.grinch.c, textAlign: "right" }}>{show.totals.grinch}<small> PCT</small></div>
+          <div style={{ ...st.raceSide, color: TEAM.santa.c }}>{lockedAny ? "🔒" : show.totals.santa}<small> PCT</small></div>
+          <div style={st.raceMid}>🏆 TROFEUL<br /><small>{lockedAny ? "vezi întâi numerele" : show.trophy ? (show.trophy === "tie" ? "egalitate · +30 fiecare" : `${TEAM[show.trophy].label} · +${TROPHY_BONUS}${show.decidedEarly ? " (deja decis)" : ""}`) : "se decide la final"}</small></div>
+          <div style={{ ...st.raceSide, color: TEAM.grinch.c, textAlign: "right" }}>{lockedAny ? "🔒" : show.totals.grinch}<small> PCT</small></div>
         </div>
         {resolved && myResult?.mainPoints != null && <div style={st.final}>Rezultatul tău final: <b>{myResult.mainPoints} PCT</b></div>}
       </div>
@@ -120,7 +129,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
           const r = show.editions.find((x) => x.n === e.n), w = srv.windows.find((x) => x.n === e.n);
           const isCur = e.n === current, on = e.n === viewN;
           const started = !!capiByN[e.n] || votePhase(w, now) === "open";
-          const label = r.finished ? (r.winner === "tie" ? `Egal · +${e.tie}` : `${TEAM[r.winner].label.split(" ")[1]} · +${e.win}`) : votePhase(w, now) === "open" ? "VOT DESCHIS" : capiByN[e.n] ? "ÎN DIRECT" : `Vine în curând · vot din ${fmt(w.opens)}`;
+          const label = capiByN[e.n] && !isSeen(e.n) ? "🔒 Vezi numerele" : r.finished ? (r.winner === "tie" ? `Egal · +${e.tie}` : `${TEAM[r.winner].label.split(" ")[1]} · +${e.win}`) : votePhase(w, now) === "open" ? "VOT DESCHIS" : capiByN[e.n] ? "ÎN DIRECT" : `Vine în curând · vot din ${fmt(w.opens)}`;
           return (
             <button key={e.n} type="button" onClick={() => setSel(e.n)} style={{ ...st.edCard, background: started || r.finished ? ED_BG[e.n] : "rgba(255,255,255,.04)", filter: started || r.finished ? "none" : "grayscale(1)", opacity: started || r.finished ? 1 : 0.7, ...(on ? st.edOn : null), ...(isCur ? st.edCur : null) }}>
               <div style={st.edN}>EDIȚIA {e.n}</div>
@@ -184,7 +193,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
                       <div key={u} style={st.cap}>
                         <img src={figureOf(u, "victorie")} alt="" style={st.capImg} />
                         <div style={st.capName}>{nameOf(u)}</div>
-                        <div style={st.capPts}>{f1(ed.pts[u] || 0)} p · ×2</div>
+                        <div style={st.capPts}>{isSeen(viewN) ? `${f1(ed.pts[u] || 0)} p · ×2` : "🔒 · ×2"}</div>
                         {twice(u) && <div style={st.capTwice}>A DOUA OARĂ!</div>}
                       </div>
                     ))}
@@ -199,13 +208,20 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
               const teams = Object.fromEntries(["santa", "grinch"].map((t) => [t, membersOf(cast, t).map((u) => ({ uid: u, name: nameOf(u), img: figureOf(u), cap: (capi[t] || []).includes(u) }))]));
               const studio = { teams, score: { santa: ed.team.santa.score, grinch: ed.team.grinch.score }, totals: show.totals, status: ed.finished ? "FINAL" : `LIVE · ${ed.validated}/${ed.matchCount}` };
               setNumbers({ n: viewN, queue, studio });
-            }}>▶ NUMERELE ARTISTICE ALE CAPILOR</button>
+            }} id="pl-show-play">▶ NUMERELE ARTISTICE ALE CAPILOR</button>
             <VotesReveal capi={capi} nameOf={nameOf} />
           </>
         )}
 
         {/* LIVE + VERDICT */}
-        {capi && (
+        {capi && !isSeen(viewN) && (
+          <div style={st.lockCard}>
+            🔒 <b>Scorul ediției apare după ce vezi numerele capilor de afiș.</b>
+            <div style={{ fontSize: 12.5, opacity: .85, marginTop: 4 }}>Poți da SKIP, dar trebuie să ajungi până la capăt.</div>
+            <button type="button" style={{ ...st.primary, marginTop: 10 }} onClick={() => document.getElementById("pl-show-play")?.click()}>▶ VEZI NUMERELE</button>
+          </div>
+        )}
+        {capi && isSeen(viewN) && (
           <>
             <ScoreBar ed={ed} />
             {ed.finished ? <Verdict ed={ed} nameOf={nameOf} figureOf={figureOf} /> : <div style={st.note}>Meciuri validate: {ed.validated} din {ed.matchCount}. Scorul taberei = (punctele tuturor + punctele capilor) / {ed.team.santa.members || 8}.</div>}
@@ -217,7 +233,7 @@ export default function RazboiulScreen({ gameweekId, uid, profiles = {}, resolve
 
       {myTeam && <div style={st.teamNote}>Joci pentru <b style={{ color: TEAM[myTeam].c }}>{TEAM[myTeam].label}</b>. Ediția câștigată aduce puncte tuturor membrilor taberei; trofeul: +{TROPHY_BONUS} pentru fiecare.</div>}
 
-      {numbers && <ShowNumber queue={numbers.queue} edition={numbers.n} studio={numbers.studio} figureOf={figureOf} nameOf={nameOf} again={Object.fromEntries(numbers.queue.map((q) => [q.uid, twice(q.uid)]))} onClose={() => setNumbers(null)} />}
+      {numbers && <ShowNumber queue={numbers.queue} edition={numbers.n} studio={numbers.studio} onDone={() => markSeen(numbers.n)} figureOf={figureOf} nameOf={nameOf} again={Object.fromEntries(numbers.queue.map((q) => [q.uid, twice(q.uid)]))} onClose={() => setNumbers(null)} />}
     </div>
   );
 }
@@ -309,6 +325,7 @@ function VotesReveal({ capi, nameOf }) {
 }
 
 const st = {
+  lockCard: { marginTop: 14, padding: "14px 14px 12px", borderRadius: 14, background: "rgba(0,0,0,.35)", border: "1px solid rgba(251,227,160,.35)", color: "#FBE3A0", fontSize: 14, textAlign: "center" },
   wrap: { display: "flex", flexDirection: "column", gap: 12, color: "#F5F1E6" },
   loading: { padding: 20, textAlign: "center", color: "#cfc6ad" },
   err: { padding: 14, color: "#FFB4B4", background: "rgba(255,80,80,.08)", borderRadius: 12 },

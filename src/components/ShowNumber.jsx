@@ -39,12 +39,13 @@ export function HostBadge({ n, size = 64 }) {
 // Coada de numere: personajele cu număr propriu (coregrafie + poze) rulează pe scena animată (ShowStage);
 // celelalte rămân pe numărul simplu de mai jos (ClassicNumber).
 // `studio` (opțional): înaintea fiecărui număr, studioul cu Nan Degru, tabelele și taberele (ShowStudio).
-export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, again = {}, studio = null }) {
+// onDone (opțional): cheamat când s-a ajuns la capătul numerelor (văzute sau cu SKIP), nu la ✕.
+export default function ShowNumber({ queue, edition, figureOf, nameOf, onClose, onDone = null, again = {}, studio = null }) {
   const [i, setI] = useState(0);
   const [inStudio, setInStudio] = useState(!!studio);
   const cur = queue[i];
   if (!cur) return null;
-  const next = () => { if (i + 1 < queue.length) { setI(i + 1); if (studio) setInStudio(true); } else onClose(); };
+  const next = () => { if (i + 1 < queue.length) { setI(i + 1); if (studio) setInStudio(true); } else { onDone?.(); onClose(); } };
   const team = cur.team === "grinch" ? "grinch" : "santa";
   if (studio && inStudio) return <ShowStudio key={`studio-${i}`} n={edition} {...studio} focus={{ uid: cur.uid, team }} first={i === 0} onDone={() => setInStudio(false)} onClose={onClose} />;
   const stage = showAssetsFor(cur.character, nameOf(cur.uid), team);

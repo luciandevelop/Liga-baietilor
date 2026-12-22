@@ -292,16 +292,15 @@ function Moments({ ed, capi, cast, nameOf, figureOf, matches }) {
 }
 const TAGS = { exact: "SCOR EXACT", exact_cap: "CAP DE AFIȘ · SCOR EXACT", lup: "🐺 LUPUL SINGURATIC", cap_zero: "CAP DE AFIȘ FĂRĂ PUNCTE", lider: "SCHIMBARE DE LIDER", revenire: "REVENIRE SPECTACULOASĂ", final: "FINALUL EDIȚIEI" };
 
+// Votul e secret: jucătorii văd doar tragerile la sorți (dacă au fost), nu cine pe cine a votat.
 function VotesReveal({ capi, nameOf }) {
   const [open, setOpen] = useState(false);
-  if (!capi?.votes) return null;
+  if (!capi?.draws?.length) return null;
   return (
     <div style={{ marginTop: 8 }}>
-      <button type="button" style={st.link} onClick={() => setOpen((o) => !o)}>{open ? "▲ Ascunde voturile" : "🗳️ Cine pe cine a votat"}</button>
+      <button type="button" style={st.link} onClick={() => setOpen((o) => !o)}>{open ? "▲ Ascunde" : "🎲 Trageri la sorți"}</button>
       {open && (
         <div style={st.votesList}>
-          {capi.votes.map((v) => <div key={v.voter} style={st.voteRow}><b>{nameOf(v.voter)}</b> → {v.picks.map(nameOf).join(", ")}</div>)}
-          {!capi.votes.length && <div style={st.voteRow}>Nimeni n-a votat.</div>}
           {(capi.draws || []).map((d, k) => <div key={k} style={st.drawRow}>🎲 {d.reason === "egalitate" ? `Egalitate la ${d.votes} voturi` : "Fără voturi"} ({d.team === "santa" ? "Santa" : "Grinch"}): tras la sorți {d.picked.map(nameOf).join(", ")} dintre {d.among.map(nameOf).join(", ")}</div>)}
         </div>
       )}

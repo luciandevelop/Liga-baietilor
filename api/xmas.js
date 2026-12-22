@@ -272,7 +272,9 @@ export default async function handler(req, res) {
         }
         return capiByN;
       }
-      const publicCapi = (c) => c && ({ n: c.n, santa: c.santa, grinch: c.grinch, tally: c.tally, draws: c.draws, votes: c.votes, vote: c.vote, closedAt: c.closedAt });
+      // Votul rămâne SECRET și după închidere (decizia lui Lu, 22 dec): jucătorii văd doar capii, numărul de voturi
+      // și tragerile la sorți — NU cine pe cine a votat. Voturile le vede doar Adminul (showAdmin → votes).
+      const publicCapi = (c) => c && ({ n: c.n, santa: c.santa, grinch: c.grinch, tally: c.tally, draws: c.draws, vote: c.vote, closedAt: c.closedAt });
 
       if (action === "gate") {
         const obligations = [];

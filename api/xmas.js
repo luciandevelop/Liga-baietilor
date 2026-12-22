@@ -20,7 +20,8 @@
 // 📺 Războiul Sărbătorilor (Surpriza Mare):
 //   POST /api/xmas { action:"show",      gameweekId }                   → edițiile, ferestrele de vot, votul meu, capii aleși
 //   POST /api/xmas { action:"showVote",  gameweekId, n, picks:[uid,uid] } → votul meu (se poate schimba până la închidere)
-//   POST /api/xmas { action:"showAdmin", gameweekId }                   → doar Admin: cine a votat (fără voturi până la închidere)
+//   POST /api/xmas { action:"showAdmin", gameweekId }                   → doar Admin: cine a votat, ce a votat și dacă voturile rămase mai pot schimba capii
+//   POST /api/xmas { action:"showCloseNow", gameweekId, n }             → doar Admin: închide ACUM votul ediției deschise (se aleg capii)
 //   POST /api/xmas { action:"gate",      gameweekId }                   → ce am de făcut (pop-up + blocarea pronosticurilor)
 // Voturile stau doar pe server (xmasShow/{gw}/votes) până la închidere; capii se aleg o singură
 // dată, la prima cerere după închidere, cu aleatoriu criptografic (xmasShow/{gw}/capi/{n}).
@@ -42,7 +43,7 @@ import { applyKnock, applyStop, autoFinishColind, initialColindState, makeColind
 import { applyGlass, autoFinishSampanie, initialSampanieState, makeSampanieSecret, publicSampanieView } from "../src/services/sampanieLogic.js";
 import { SEASON_CASTS } from "../src/services/seasonCast.js";
 import {
-  SHOW_TYPE_ID, EDITIONS, GAME_BLOCK_BEFORE_END_MS, candidatesFor, edition as showEdition, selectCapi, teamOf, validVote, votePhase, voteWindows,
+  SHOW_TYPE_ID, EDITIONS, GAME_BLOCK_BEFORE_END_MS, candidatesFor, edition as showEdition, poolFor, selectCapi, teamOf, validVote, votePhase, voteWindows,
 } from "../src/services/showConfig.js";
 
 const rng = () => randomInt(0, 1_000_000) / 1_000_000;
@@ -239,16 +240,16 @@ export default async function handler(req, res) {
     }
 
     // ══════════════ 📺 RĂZBOIUL SĂRBĂTORILOR ══════════════
-    if (["show", "showVote", "showAdmin", "gate"].includes(action)) {
+    if (["show", "showVote", "showAdmin", "showCloseNow", "gate"].includes(action)) {
       const now = Date.now();
       const rootRef = db.doc(`xmasShow/${gameweekId}`);
-      async function loadShow() {
+      async function loadShow(root) {
         const [pub, sec] = await Promise.all([db.doc(`weeklySurprises/${gameweekId}`).get(), db.doc(`weeklySurprises/${gameweekId}/secret/main`).get()]);
         if (!sec.exists || sec.data().type !== SHOW_TYPE_ID) return { error: "not_this_show" };
         if (!pub.exists || !pub.data().mainRevealed) return { error: "not_revealed" };
         const cfg = sec.data().config || {};
         if (!Array.isArray(cfg.editions) || cfg.editions.length !== 4 || !Number.isFinite(cfg.configuredAtMs)) return { error: "no_editions" };
-        return { editions: cfg.editions, windows: voteWindows(cfg.editions, cfg.configuredAtMs) };
+        return { editions: cfg.editions, configuredAtMs: cfg.configuredAtMs, windows: voteWindows(cfg.editions, cfg.configuredAtMs, root?.closeEarly) };
       }
       // Închide (o singură dată) voturile edițiilor al căror termen a trecut și alege capii.
       async function ensureClosed(show, cast, root) {
@@ -278,9 +279,9 @@ export default async function handler(req, res) {
         const [user, cast] = await Promise.all([db.doc(`users/${uid}`).get(), castOf()]);
         const active = user.exists && (user.data().status || "active") === "active";
         if (!active || !teamOf(cast, uid)) return send(res, 200, { ok: true, obligations, blocking: false });
-        const show = await loadShow();
+        const root = (await rootRef.get()).data() || {};
+        const show = await loadShow(root);
         if (!show.error) {
-          const root = (await rootRef.get()).data() || {};
           await ensureClosed(show, cast, root);
           const w = show.windows.find((x) => votePhase(x, now) === "open");
           if (w && !root.voted?.[w.n]?.[uid]) obligations.push({ kind: "vote", n: w.n, name: showEdition(w.n).name, closes: w.closes, blockFrom: w.blockFrom, blocking: now >= w.blockFrom });
@@ -297,10 +298,19 @@ export default async function handler(req, res) {
         return send(res, 200, { ok: true, obligations, blocking: obligations.some((o) => o.blocking), now });
       }
 
-      const show = await loadShow();
+      let root = (await rootRef.get()).data() || {};
+      let show = await loadShow(root);
       if (show.error) return send(res, 200, { ok: false, error: show.error });
       const cast = await castOf();
-      const root = (await rootRef.get()).data() || {};
+      // Admin: închide ACUM votul ediției deschise. De aici, totul merge ca la închiderea normală.
+      if (action === "showCloseNow") {
+        if (!(await isAdmin())) return send(res, 403, { ok: false, error: "admin_only" });
+        const w = show.windows.find((x) => votePhase(x, now) === "open");
+        if (!w || w.n !== Number(body.n)) return send(res, 200, { ok: false, error: "vote_closed" });
+        await rootRef.set({ closeEarly: { [w.n]: now } }, { merge: true });
+        root = { ...root, closeEarly: { ...(root.closeEarly || {}), [w.n]: now } };
+        show = { ...show, windows: voteWindows(show.editions, show.configuredAtMs, root.closeEarly) };
+      }
       const capiByN = await ensureClosed(show, cast, root);
       const counts = Object.fromEntries(EDITIONS.map((e) => [e.n, Object.keys(root.voted?.[e.n] || {}).length]));
       const open = show.windows.find((x) => votePhase(x, now) === "open") || null;
@@ -329,10 +339,31 @@ export default async function handler(req, res) {
         });
       }
 
-      if (action === "showAdmin") {
+      if (action === "showAdmin" || action === "showCloseNow") {
         if (!(await isAdmin())) return send(res, 403, { ok: false, error: "admin_only" });
+        // Voturile (doar pentru Admin) și, la votul deschis, dacă voturile rămase mai pot schimba capii.
+        const vs = await db.collection(`xmasShow/${gameweekId}/votes`).get();
+        const votes = {};
+        vs.docs.forEach((d) => { const v = d.data(); (votes[v.n] ||= []).push({ uid: v.uid, picks: v.picks || [] }); });
+        let outlook = null;
+        if (open) {
+          const us = await db.collection("users").get();
+          const active = new Set(us.docs.filter((d) => (d.data().status || "active") === "active").map((d) => d.id));
+          const e = showEdition(open.n), voted = root.voted?.[open.n] || {};
+          const missing = Object.keys(cast).filter((u) => active.has(u) && teamOf(cast, u) && !voted[u]);
+          const tally = selectCapi(open.n, (votes[open.n] || []).map((v) => ({ voter: v.uid, picks: v.picks })), cast, capiByN, () => 0.5).tally;
+          outlook = { n: open.n, missing, teams: {} };
+          ["santa", "grinch"].forEach((t) => {
+            const pool = poolFor(open.n, t, cast, capiByN);
+            const sorted = pool.map((u) => tally[u] || 0).sort((a, b) => b - a);
+            const c2 = sorted[1] ?? 0, c3 = sorted[2] ?? 0;
+            // cine mai poate vota în tabăra asta: adversarii (Edițiile 1–2) sau coechipierii (3–4)
+            const left = missing.filter((u) => (e.vote === "adversari" ? teamOf(cast, u) !== t : teamOf(cast, u) === t)).length;
+            outlook.teams[t] = { left, tieNow: pool.length > 2 && c2 === c3, safe: pool.length <= 2 || c2 - c3 > left };
+          });
+        }
         return send(res, 200, {
-          ok: true, now, editions: show.editions, windows: show.windows, counts,
+          ok: true, now, editions: show.editions, windows: show.windows, counts, votes, outlook,
           voted: Object.fromEntries(EDITIONS.map((e) => [e.n, Object.keys(root.voted?.[e.n] || {})])),
           capi: Object.fromEntries(Object.entries(capiByN).map(([n, c]) => [n, publicCapi(c)])),
         });

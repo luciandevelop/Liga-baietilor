@@ -30,6 +30,8 @@ export const showErrorText = (code) => SHOW_ERRORS[code] || "Ceva n-a mers. Înc
 export const getShow = (gameweekId) => xmasCall("show", { gameweekId });
 export const sendShowVote = (gameweekId, n, picks) => xmasCall("showVote", { gameweekId, n, picks });
 export const getShowAdmin = (gameweekId) => xmasCall("showAdmin", { gameweekId });
+// Admin: închide ACUM votul ediției n (deschise); se aleg capii și se deschide votul următor.
+export const closeShowVoteNow = (gameweekId, n) => xmasCall("showCloseNow", { gameweekId, n });
 export const getGate = (gameweekId) => xmasCall("gate", { gameweekId });
 
 // Punctele publicate pe meci pentru etapă + meciurile (cu ora și starea). Cache scurt (2 min).

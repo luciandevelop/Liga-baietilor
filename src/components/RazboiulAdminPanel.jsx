@@ -5,13 +5,14 @@ import RazboiulScreen from "./RazboiulScreen";
 import { XmasGameOverlay } from "./XmasMiciHub";
 import { useSeasonCast } from "./SeasonIdentity";
 import { EDITIONS, voteWindows, candidatesFor, selectCapi, bucharestDay } from "../services/showConfig";
-import { getShowAdmin, proposeEditions, saveEditions, showErrorText } from "../services/showService";
+import { closeShowVoteNow, getShowAdmin, proposeEditions, saveEditions, showErrorText } from "../services/showService";
 
 // ══════════════════════════════════════════════════════════════════
 // 📺 RĂZBOIUL SĂRBĂTORILOR — Admin.
 //   1) Împarte meciurile etapei în 4 ediții (propunere automată pe zile; poți muta meciuri
 //      între edițiile al căror vot nu s-a deschis). Salvarea pornește votul Ediției 1.
-//   2) Cine a votat (fără voturi până la închidere) și capii aleși.
+//   2) Cine a votat și ce (doar Adminul vede voturile înainte de închidere), dacă voturile rămase
+//      mai pot schimba capii, „Închide votul acum” și capii aleși.
 //   3) Demo local (date simulate, nimic salvat).
 // ══════════════════════════════════════════════════════════════════
 const fmt = (ms) => (Number.isFinite(ms) ? new Date(ms).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
@@ -24,7 +25,7 @@ export default function RazboiulAdminPanel({ gameweekId, savedConfig }) {
   const [status, setStatus] = useState(null);
   const [nick, setNick] = useState({});
   const saved = savedConfig?.editions?.length === 4 ? savedConfig : null;
-  const windows = saved ? voteWindows(saved.editions, saved.configuredAtMs) : null;
+  const windows = status?.windows || (saved ? voteWindows(saved.editions, saved.configuredAtMs) : null);
   const now = Date.now();
   const lockedN = (n) => !!windows && windows.find((w) => w.n === n).opens <= now;
 
@@ -57,6 +58,16 @@ export default function RazboiulAdminPanel({ gameweekId, savedConfig }) {
     setBusy(false);
     if (!r?.ok) { setMsg(showErrorText(r?.error)); return; }
     setStatus(r);
+  }
+  async function closeNow(n) {
+    const o = status?.outlook;
+    const miss = (o?.missing || []).map((u) => nick[u] || u).join(", ");
+    if (!window.confirm(`Închizi ACUM votul Ediției ${n}?${miss ? ` N-au votat: ${miss} — capii lor se aleg din voturile celorlalți.` : ""} Capii se aleg imediat, nu se mai poate schimba, iar votul Ediției ${n + 1 <= 4 ? n + 1 : n} se deschide.`)) return;
+    setBusy(true); setMsg("");
+    const r = await closeShowVoteNow(gameweekId, n);
+    setBusy(false);
+    if (!r?.ok) { setMsg(showErrorText(r?.error)); return; }
+    setStatus(r); setMsg(`✓ Votul Ediției ${n} e închis. Capii sunt aleși.`);
   }
 
   return (
@@ -104,11 +115,26 @@ export default function RazboiulAdminPanel({ gameweekId, savedConfig }) {
         <div style={s.list}>
           {EDITIONS.map((e) => {
             const c = status.capi?.[e.n];
+            const o = status.outlook?.n === e.n ? status.outlook : null;
+            const vs = (status.votes?.[e.n] || []).slice().sort((a, b) => (nick[a.uid] || a.uid).localeCompare(nick[b.uid] || b.uid, "ro"));
+            const nm = (u) => nick[u] || u;
             return (
               <div key={e.n} style={s.item}>
-                <b>E{e.n}: au votat {status.voted?.[e.n]?.length || 0}</b>
-                <span style={{ fontSize: 12 }}>{(status.voted?.[e.n] || []).map((u) => nick[u] || u).join(", ") || "—"}</span>
-                {c && <span>Capi Santa: {c.santa.map((u) => nick[u] || u).join(", ")} · Grinch: {c.grinch.map((u) => nick[u] || u).join(", ")}</span>}
+                <b>E{e.n}: au votat {status.voted?.[e.n]?.length || 0}{o ? " · VOT DESCHIS" : ""}</b>
+                {vs.map((v) => <span key={v.uid} style={{ fontSize: 12.5 }}>{nm(v.uid)} → {v.picks.map(nm).join(", ")}</span>)}
+                {!vs.length && <span style={{ fontSize: 12 }}>—</span>}
+                {o && (
+                  <>
+                    <span style={{ fontSize: 12.5, color: "#ffb4a8" }}>N-au votat: {o.missing.map(nm).join(", ") || "nimeni"}</span>
+                    {["santa", "grinch"].map((t) => {
+                      const x = o.teams[t];
+                      const label = t === "santa" ? "Capii TEAM SANTA" : "Capii TEAM GRINCH";
+                      return <span key={t} style={{ fontSize: 12.5, color: x.safe ? "#9be37f" : "#F3D57E" }}>{x.safe ? `✅ ${label}: siguri, voturile rămase nu-i mai schimbă` : x.tieNow && !x.left ? `🎲 ${label}: egalitate, se trage la sorți` : `⚠️ ${label}: mai pot fi schimbați (${x.left} ${x.left === 1 ? "vot rămas" : "voturi rămase"})`}</span>;
+                    })}
+                    <button type="button" style={{ ...s.btn, marginTop: 6 }} disabled={busy} onClick={() => closeNow(e.n)}>⏹ Închide ACUM votul Ediției {e.n} (se aleg capii)</button>
+                  </>
+                )}
+                {c && <span>Capi Santa: {c.santa.map(nm).join(", ")} · Grinch: {c.grinch.map(nm).join(", ")}</span>}
               </div>
             );
           })}

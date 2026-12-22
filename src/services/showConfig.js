@@ -68,13 +68,15 @@ export function splitEditions(matches) {
 }
 
 // Ferestrele de vot. editions: [{ n, firstKickoffMs }], configuredAtMs = când s-au împărțit meciurile.
-export function voteWindows(editions, configuredAtMs) {
+// closeEarly: { n: ms } — Adminul a închis votul mai devreme (atunci se alege capii și se deschide votul următor).
+export function voteWindows(editions, configuredAtMs, closeEarly = null) {
   let prevClose = configuredAtMs;
   return EDITIONS.map((e) => {
     const ed = (editions || []).find((x) => x.n === e.n);
     const first = ed?.firstKickoffMs ?? Infinity;
     const opens = e.n === 1 ? configuredAtMs : prevClose;
-    const closes = first - VOTE_CLOSE_BEFORE_MS;
+    const early = Number(closeEarly?.[e.n]);
+    const closes = Number.isFinite(early) ? Math.max(opens, Math.min(first - VOTE_CLOSE_BEFORE_MS, early)) : first - VOTE_CLOSE_BEFORE_MS;
     prevClose = closes;
     return { n: e.n, opens, closes, blockFrom: Math.max(opens, first - BLOCK_BEFORE_MS), firstKickoffMs: first };
   });

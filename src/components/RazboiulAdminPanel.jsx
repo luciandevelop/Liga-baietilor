@@ -129,7 +129,12 @@ export default function RazboiulAdminPanel({ gameweekId, savedConfig }) {
                     {["santa", "grinch"].map((t) => {
                       const x = o.teams[t];
                       const label = t === "santa" ? "Capii TEAM SANTA" : "Capii TEAM GRINCH";
-                      return <span key={t} style={{ fontSize: 12.5, color: x.safe ? "#9be37f" : "#F3D57E" }}>{x.safe ? `✅ ${label}: siguri, voturile rămase nu-i mai schimbă` : x.tieNow && !x.left ? `🎲 ${label}: egalitate, se trage la sorți` : `⚠️ ${label}: mai pot fi schimbați (${x.left} ${x.left === 1 ? "vot rămas" : "voturi rămase"})`}</span>;
+                      return (
+                        <span key={t} style={{ display: "flex", flexDirection: "column", gap: 1, marginTop: 4 }}>
+                          <span style={{ fontSize: 12.5, color: x.safe ? "#9be37f" : "#F3D57E" }}>{x.safe ? `✅ ${label}: siguri, voturile rămase nu-i mai schimbă` : x.tieNow && !x.left ? `🎲 ${label}: egalitate, se trage la sorți` : `⚠️ ${label}: mai pot fi schimbați (${x.left} ${x.left === 1 ? "vot rămas" : "voturi rămase"})`}</span>
+                          <span style={{ fontSize: 12.5 }}>Clasament: {(x.ranking || []).map((r, i) => `${i < 2 ? "⭐" : ""}${nm(r.uid)} ${r.votes}`).join(" · ")}</span>
+                        </span>
+                      );
                     })}
                     <button type="button" style={{ ...s.btn, marginTop: 6 }} disabled={busy} onClick={() => closeNow(e.n)}>⏹ Închide ACUM votul Ediției {e.n} (se aleg capii)</button>
                   </>

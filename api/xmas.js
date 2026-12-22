@@ -359,7 +359,8 @@ export default async function handler(req, res) {
             const c2 = sorted[1] ?? 0, c3 = sorted[2] ?? 0;
             // cine mai poate vota în tabăra asta: adversarii (Edițiile 1–2) sau coechipierii (3–4)
             const left = missing.filter((u) => (e.vote === "adversari" ? teamOf(cast, u) !== t : teamOf(cast, u) === t)).length;
-            outlook.teams[t] = { left, tieNow: pool.length > 2 && c2 === c3, safe: pool.length <= 2 || c2 - c3 > left };
+            const ranking = pool.map((u) => ({ uid: u, votes: tally[u] || 0 })).sort((a, b) => b.votes - a.votes);
+            outlook.teams[t] = { left, tieNow: pool.length > 2 && c2 === c3, safe: pool.length <= 2 || c2 - c3 > left, ranking };
           });
         }
         return send(res, 200, {

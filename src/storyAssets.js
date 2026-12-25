@@ -40,8 +40,9 @@ export const STORY_EXTRAS = {
     blurFill: true,
   },
   "sezon-4/etapa-3": {
-    // seria „dosar de poliție”; fără muzică deocamdată
-    durations: { 1: 7000, 2: 7000, 3: 7000, 4: 7000, 5: 6500, 6: 7500, 7: 7000, 8: 7500 },
+    music: "/stories/sezon-4/etapa-3/muzica.mp3",
+    // seria „dosar de poliție” — piesa lui Lu (31 s) prelungită la 59 s, stingere de la 56 s
+    durations: { 1: 7500, 2: 7000, 3: 7000, 4: 7000, 5: 6500, 6: 7500, 7: 7000, 8: 7000 },
     blurFill: true,
   },
 };

@@ -39,6 +39,11 @@ export const STORY_EXTRAS = {
     durations: { 1: 6000, 2: 7000, 3: 5500, 4: 5500, 5: 5500, 6: 5500, 7: 5000 },
     blurFill: true,
   },
+  "sezon-4/etapa-3": {
+    // seria „dosar de poliție”; fără muzică deocamdată
+    durations: { 1: 7000, 2: 7000, 3: 7000, 4: 7000, 5: 6500, 6: 7500, 7: 7000, 8: 7500 },
+    blurFill: true,
+  },
 };
 
 export function storyExtrasFor(slideUrls) {

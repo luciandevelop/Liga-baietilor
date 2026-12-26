@@ -91,7 +91,9 @@ export function Snow({ heavy = false }) {
     const ro = new ResizeObserver(size); ro.observe(cv);
     return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); };
   }, [heavy]);
-  return <canvas ref={ref} className="pn-snow" aria-hidden="true" />;
+  // stilul stă pe element (nu doar în CSS-ul Porcului): Colindătorii și Șampania folosesc același Snow
+  // fără CSS-ul de aici — fără mărime fixă, canvasul creștea la fiecare redimensionare și bloca telefonul
+  return <canvas ref={ref} className="pn-snow" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 15, pointerEvents: "none" }} />;
 }
 
 // ── Bula de dialog (textul apare literă cu literă; atingerea îl afișează tot) ──

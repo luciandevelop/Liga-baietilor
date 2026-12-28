@@ -12,6 +12,7 @@
 //   POST /api/xmas { action:"decide",  gameweekId, game:"porc", choice:{accept:true}|{pig}, step }
 //   POST /api/xmas { action:"knock",   gameweekId, game:"colind", house, step }  · { action:"stop", game:"colind", step }
 //   POST /api/xmas { action:"glass",   gameweekId, game:"sampanie", glass, step }
+//   POST /api/xmas { action:"leac",    gameweekId, game:"mahmureala", pos, step }  · { action:"schimb", game:"mahmureala", switched, step }
 //   POST /api/xmas { action:"results", gameweekId }                     → doar Admin: punctele tuturor + bonusul taberei
 //   POST /api/xmas { action:"reset",   gameweekId:"test-…" }            → doar Admin, doar jocurile de test
 //   POST /api/xmas { action:"resetPlayer", gameweekId, game, targetUid } → doar Admin: „încă o șansă" pentru UN jucător la UN joc
@@ -41,6 +42,7 @@ import {
 import { XMAS_MICI_TYPE_ID, XMAS_GAMES, xmasGame, xmasGamePhase, xmasTeamBonus } from "../src/services/xmasMiciConfig.js";
 import { applyKnock, applyStop, autoFinishColind, initialColindState, makeColindSecret, publicColindView } from "../src/services/colindLogic.js";
 import { applyGlass, autoFinishSampanie, initialSampanieState, makeSampanieSecret, publicSampanieView } from "../src/services/sampanieLogic.js";
+import { applyLeac, applySchimb, autoFinishMahmureala, initialMahmurealaState, makeMahmurealaSecret, publicMahmurealaView } from "../src/services/mahmurealaLogic.js";
 import { SEASON_CASTS } from "../src/services/seasonCast.js";
 import {
   SHOW_TYPE_ID, EDITIONS, GAME_BLOCK_BEFORE_END_MS, candidatesFor, edition as showEdition, poolFor, selectCapi, teamOf, validVote, votePhase, voteWindows,
@@ -135,7 +137,15 @@ export default async function handler(req, res) {
       make: (pool) => makeSampanieSecret(rng, pool), init: initialSampanieState, view: publicSampanieView, auto: (st, sec) => autoFinishSampanie(st, sec, rng),
       moves: { glass: (st, sec, b) => applyGlass(st, sec, Number(b.glass), Number(b.step)) },
     };
-    const MOVES = ["sell", "decide", "knock", "stop", "glass"];
+    // Mahmureala: gazda e maimuța taberei tale (aleasă pe telefon), deci secretul nu folosește personajele.
+    GAMES.mahmureala = {
+      make: () => makeMahmurealaSecret(rng), init: initialMahmurealaState, view: publicMahmurealaView, auto: (st, sec) => autoFinishMahmureala(st, sec, rng),
+      moves: {
+        leac: (st, sec, b) => applyLeac(st, sec, Number(b.pos), Number(b.step), rng),
+        schimb: (st, sec, b) => applySchimb(st, sec, b.switched === true, Number(b.step)),
+      },
+    };
+    const MOVES = ["sell", "decide", "knock", "stop", "glass", "leac", "schimb"];
     if (action === "state" || MOVES.includes(action)) {
       const gid = String(body.game || "");
       const G = GAMES[gid];
@@ -205,7 +215,7 @@ export default async function handler(req, res) {
           const row = per[s.id] || (per[s.id] = { uid: s.id, team: cast[s.id]?.team || null, games: {}, total: 0 });
           const done = d.state?.phase === "done";
           const st = d.state || {};
-          const progress = done ? null : gid === "porc" ? `${(st.sold || []).length}/3 vândute` : gid === "colind" ? `rândul ${(st.row || 0) + 1}/5 · ${st.points || 0} PCT · ${st.lives ?? 0} vieți` : `runda ${(st.round || 0) + 1}/4 · ${st.points || 0} PCT`;
+          const progress = done ? null : gid === "porc" ? `${(st.sold || []).length}/3 vândute` : gid === "colind" ? `rândul ${(st.row || 0) + 1}/5 · ${st.points || 0} PCT · ${st.lives ?? 0} vieți` : `runda ${(st.round || 0) + 1}/${gid === "mahmureala" ? 3 : 4} · ${st.points || 0} PCT`;
           row.games[gid] = { started: true, done, auto: !!st.auto, points: done ? st.points : 0, progress };
           row.total += done ? d.state.points : 0;
         }

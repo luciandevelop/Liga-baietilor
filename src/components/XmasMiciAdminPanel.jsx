@@ -4,6 +4,8 @@ import { auth, db } from "../firebase";
 import PorcNorocosGame from "./PorcNorocosGame";
 import ColindatoriiGame from "./ColindatoriiGame";
 import SampaniaGame from "./SampaniaGame";
+import MahmurealaGame from "./MahmurealaGame";
+import { applyLeac, applySchimb, initialMahmurealaState, makeMahmurealaSecret, publicMahmurealaView } from "../services/mahmurealaLogic";
 import { applyGlass, initialSampanieState, makeSampanieSecret, publicSampanieView } from "../services/sampanieLogic";
 import { applyKnock, applyStop, initialColindState, makeColindSecret, publicColindView } from "../services/colindLogic";
 import { XmasGameOverlay, XmasGamesStrip, buildGameCast, figureCodeOf } from "./XmasMiciHub";
@@ -54,6 +56,17 @@ function localSampanieAdapter(gameCast, myTeam) {
   };
 }
 
+function localMahmurealaAdapter() {
+  const secret = makeMahmurealaSecret(Math.random);
+  let st = initialMahmurealaState();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  return {
+    async load() { await wait(100); return publicMahmurealaView(st, secret); },
+    async leac(pos, step) { await wait(150); st = applyLeac(st, secret, pos, step); return publicMahmurealaView(st, secret); },
+    async schimb(switched, step) { await wait(150); st = applySchimb(st, secret, switched, step); return publicMahmurealaView(st, secret); },
+  };
+}
+
 function useMe() {
   const { cfg, cast } = useSeasonCast();
   const uid = auth.currentUser?.uid;
@@ -70,7 +83,7 @@ export function XmasMiciDemo() {
   const [game, setGame] = useState(null);
   const [n, setN] = useState(0);
   const [which, setWhich] = useState("porc");
-  const start = (id = which) => { const g = id === "colind" || id === "sampanie" ? id : "porc"; setWhich(g); setGame(g === "colind" ? localColindAdapter(gameCast, me.team) : g === "sampanie" ? localSampanieAdapter(gameCast, me.team) : localPorcAdapter(gameCast, me.team)); setN((x) => x + 1); };
+  const start = (id = which) => { const g = ["colind", "sampanie", "mahmureala"].includes(id) ? id : "porc"; setWhich(g); setGame(g === "colind" ? localColindAdapter(gameCast, me.team) : g === "sampanie" ? localSampanieAdapter(gameCast, me.team) : g === "mahmureala" ? localMahmurealaAdapter() : localPorcAdapter(gameCast, me.team)); setN((x) => x + 1); };
   // În demo, Porcul apare deschis indiferent de dată.
   const demoNow = Date.parse("2026-12-22T12:00:00+02:00");
   return (
@@ -84,7 +97,8 @@ export function XmasMiciDemo() {
           </div>
           {game && (
             <div style={{ position: "absolute", inset: 0, zIndex: 2 }}>
-              {which === "sampanie" ? <SampaniaGame key={n} adapter={game} me={me} cast={gameCast} onClose={() => setGame(null)} onReplay={() => start("sampanie")} />
+              {which === "mahmureala" ? <MahmurealaGame key={n} adapter={game} me={me} onClose={() => setGame(null)} onReplay={() => start("mahmureala")} />
+                : which === "sampanie" ? <SampaniaGame key={n} adapter={game} me={me} cast={gameCast} onClose={() => setGame(null)} onReplay={() => start("sampanie")} />
                 : which === "colind"
                 ? <ColindatoriiGame key={n} adapter={game} me={me} cast={gameCast} onClose={() => setGame(null)} onReplay={() => start("colind")} />
                 : <PorcNorocosGame key={n} adapter={game} me={me} cast={gameCast} layoutSeed={`demo_${uid}_${n}`} onClose={() => setGame(null)} onReplay={() => start("porc")} />}
@@ -139,7 +153,7 @@ export default function XmasMiciAdminPanel({ gameweekId }) {
   return (
     <div style={s.box}>
       <div style={s.title}>🎄 Jocurile de sărbători — Porcul Norocos (21–24 dec)</div>
-      <div style={s.hint}>Nu trebuie pornit nimic: după Dezvăluire, fiecare jucător își începe singur jocul (norocul se trage pe server). Colindătorii (25–27 dec) și Șampania (28–31 dec) se deschid singure la data lor; Mahmureala apare „Vine în curând”.</div>
+      <div style={s.hint}>Nu trebuie pornit nimic: după Dezvăluire, fiecare jucător își începe singur jocul (norocul se trage pe server). Colindătorii (25–27 dec), Șampania (28–31 dec) și Mahmureala (1–3 ian) se deschid singure la data lor.</div>
       <div style={s.row}>
         <XmasMiciDemo />
       </div>

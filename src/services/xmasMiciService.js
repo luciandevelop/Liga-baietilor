@@ -12,6 +12,8 @@ export const XMAS_ERRORS = {
   closed: "Termenul jocului a trecut.",
   finished: "Ai terminat deja jocul.",
   no_pick: "Alege întâi o casă.",
+  pos: "Alege întâi un leac.",
+  phase: "Pasul ăsta s-a încheiat deja. Redeschide jocul.",
   stale: "Alegerea a fost deja înregistrată.",
   not_started: "Jocul nu a pornit.",
   not_player: "Nu ești jucător activ.",
@@ -89,5 +91,18 @@ export function sampanieServerAdapter(gameweekId) {
   return {
     load: async () => unwrap(await xmasCall("state", { gameweekId, game: "sampanie" })),
     glass: async (glass, step) => unwrap(await xmasCall("glass", { gameweekId, game: "sampanie", glass, step })),
+  };
+}
+
+// Mahmureala jucată pe server.
+export function mahmurealaServerAdapter(gameweekId) {
+  const unwrap = (r) => {
+    if (r?.ok) return r.view;
+    const e = new Error(r?.error || "server"); e.code = r?.error || "server"; e.view = r?.view || null; throw e;
+  };
+  return {
+    load: async () => unwrap(await xmasCall("state", { gameweekId, game: "mahmureala" })),
+    leac: async (pos, step) => unwrap(await xmasCall("leac", { gameweekId, game: "mahmureala", pos, step })),
+    schimb: async (switched, step) => unwrap(await xmasCall("schimb", { gameweekId, game: "mahmureala", switched, step })),
   };
 }

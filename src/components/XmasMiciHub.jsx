@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import PorcNorocosGame from "./PorcNorocosGame";
 import ColindatoriiGame from "./ColindatoriiGame";
 import SampaniaGame from "./SampaniaGame";
+import MahmurealaGame from "./MahmurealaGame";
 import { getAvatarUrl } from "../assets/avatars";
 import { useSeasonCast } from "./SeasonIdentity";
 import { refreshGate } from "./ShowGate";
 import { XMAS_GAMES, XMAS_GAME_MAX, xmasGamePhase } from "../services/xmasMiciConfig";
-import { colindServerAdapter, getXmasFinished, getXmasStatus, porcServerAdapter, sampanieServerAdapter, xmasErrorText } from "../services/xmasMiciService";
+import { colindServerAdapter, getXmasFinished, getXmasStatus, mahmurealaServerAdapter, porcServerAdapter, sampanieServerAdapter, xmasErrorText } from "../services/xmasMiciService";
 
 // ══════════════════════════════════════════════════════════════════
 // 🎄 JOCURILE DE SĂRBĂTORI — ecranul surprizei mici (Etapa 4).
@@ -30,7 +31,7 @@ export function buildGameCast(cfg, cast) {
   return out;
 }
 
-const THUMB = { porc: ["/s4/porc/porc_interlop.webp", "/s4/porc/porc_lux.webp", "/s4/porc/porc_zburator.webp"], colind: ["/s4/bulgari/casuta.webp"] };
+const THUMB = { porc: ["/s4/porc/porc_interlop.webp", "/s4/porc/porc_lux.webp", "/s4/porc/porc_zburator.webp"], colind: ["/s4/bulgari/casuta.webp"], mahmureala: ["/s4/mahmureala/thumb.webp"] };
 
 export function XmasGameOverlay({ children }) {
   useEffect(() => {
@@ -93,7 +94,7 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
   const gameCast = useMemo(() => buildGameCast(cfg, cast), [cfg, cast]);
   const mine = cast?.[uid];
   const me = mine ? { figureCode: figureCodeOf(mine.avatarId), team: mine.team } : null;
-  const adapter = useMemo(() => (open === "porc" ? porcServerAdapter(gameweekId) : open === "colind" ? colindServerAdapter(gameweekId) : open === "sampanie" ? sampanieServerAdapter(gameweekId) : null), [open, gameweekId]);
+  const adapter = useMemo(() => (open === "porc" ? porcServerAdapter(gameweekId) : open === "colind" ? colindServerAdapter(gameweekId) : open === "sampanie" ? sampanieServerAdapter(gameweekId) : open === "mahmureala" ? mahmurealaServerAdapter(gameweekId) : null), [open, gameweekId]);
   const total = status ? Object.values(status).reduce((a, g) => a + (g.done ? g.points || 0 : 0), 0) : 0;
 
   return (
@@ -112,6 +113,12 @@ export default function XmasMiciHub({ gameweekId, uid, resolved, myResult }) {
       {open === "sampanie" && adapter && (
         <XmasGameOverlay>
           <SampaniaGame adapter={adapter} me={me} cast={gameCast}
+            errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => { setTick((t) => t + 1); refreshGate(true); }} />
+        </XmasGameOverlay>
+      )}
+      {open === "mahmureala" && adapter && (
+        <XmasGameOverlay>
+          <MahmurealaGame adapter={adapter} me={me}
             errorText={xmasErrorText} onClose={() => { setOpen(null); setTick((t) => t + 1); }} onDone={() => { setTick((t) => t + 1); refreshGate(true); }} />
         </XmasGameOverlay>
       )}

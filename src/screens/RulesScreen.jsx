@@ -573,7 +573,11 @@ export default function RulesScreen({ onBack }) {
           </P>
 
           <MiniHeading>🤢 Mahmureala</MiniHeading>
-          <P small>Regulile apar aici când se deblochează jocul.</P>
+          <P small>
+            3 runde: noptiera (3 căni), frigiderul (3 caserole) și dulăpiorul (3 cutiuțe). În fiecare rundă e un singur leac bun:
+            5, 5 și 10 PCT. Alegi unul; maimuța taberei tale îți deschide unul dintre cele rele (niciodată pe al tău) și te întreabă
+            dacă rămâi la ce-ai ales sau schimbi pe celălalt rămas închis. Se joacă toate cele 3 runde, maxim 20p.
+          </P>
         </Section>
         <Section icon="🎰" title="Ruletă (Surpriză Mică)">
           <P>O singură învârtire, cu 16 segmente posibile. Poți învârti a doua oară, dar pierzi definitiv primul rezultat dacă o faci.</P>

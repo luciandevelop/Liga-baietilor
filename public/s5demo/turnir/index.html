@@ -47,22 +47,27 @@ button{font-family:inherit;cursor:pointer}
 .step{flex:1;text-align:center;font-size:10.5px;font-weight:700;padding:7px 2px;border-radius:9px;background:rgba(255,255,255,.04);color:var(--mut);border:1px solid rgba(255,255,255,.06);line-height:1.25}
 .step.on{background:rgba(224,188,74,.16);color:var(--gold2);border-color:rgba(224,188,74,.45)}
 .step.ok{color:#9fd88a}
-#pyr{display:block;width:100%;height:auto;margin-top:6px}
-.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px;perspective:900px}
-.fc{position:relative;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.75,.2,1);cursor:pointer}
-.fc.up{transform:rotateY(180deg)}
-.fc .bk,.fc .fr{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.fc .bk{background:radial-gradient(120% 80% at 50% 30%,#5a1d16 0%,#2a0e0b 70%,#160706 100%);border:1px solid rgba(224,188,74,.55);box-shadow:inset 0 0 0 3px #1a0907,inset 0 0 0 4px rgba(224,188,74,.45),0 6px 16px -6px rgba(0,0,0,.8)}
-.fc .bk svg{position:absolute;inset:0;width:100%;height:100%}
-.fc .fr{transform:rotateY(180deg);background:#121212 center/cover no-repeat;border:1px solid rgba(224,188,74,.6);box-shadow:0 8px 18px -6px rgba(0,0,0,.85)}
-.fc .fr .sil{position:absolute;inset:8% 10% 0;background:url(img/silueta.webp) center bottom/contain no-repeat;filter:brightness(0)}
-.fc .fr .ini{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Cinzel,serif;font-weight:900;font-size:22px;color:rgba(255,255,255,.85);text-shadow:0 2px 8px #000}
-.fc .fr .nb{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 5px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.92) 45%);text-align:center}
-.fc .fr .nb b{display:block;font-family:Cinzel,serif;font-size:9.5px;line-height:1.1;color:#fff;letter-spacing:.02em}
-.fc .fr .nb i{display:block;font-style:normal;font-size:7.5px;color:var(--gold2);margin-top:2px;line-height:1.1}
-.fc .fr .sq{position:absolute;top:4px;left:4px;font-size:7.5px;font-weight:800;letter-spacing:.08em;color:#1a1305;background:var(--gold);border-radius:4px;padding:1px 4px}
-.fc.pop{animation:pop .5s ease-out}
-@keyframes pop{0%{filter:brightness(1)}40%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+.pyrcard{padding:14px 8px 12px}
+.pyrcard h3,.pyrcard .sub{padding:0 6px}
+#pyr{position:relative;width:100%;margin-top:12px}
+#pyr svg.ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pc{position:absolute;perspective:700px;cursor:pointer}
+.pc .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.75,.2,1)}
+.pc.up .in{transform:rotateY(180deg)}
+.pc .bk,.pc .fr{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.pc .bk{background:radial-gradient(120% 80% at 50% 30%,#5a1d16 0%,#2a0e0b 70%,#160706 100%);border:1px solid rgba(224,188,74,.55);box-shadow:0 5px 12px -5px rgba(0,0,0,.85)}
+.pc .bk svg{position:absolute;inset:0;width:100%;height:100%}
+.pc .bk .thr{position:absolute;left:50%;top:44%;width:56%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:url(/s5/rang_tron.webp) center/cover;box-shadow:0 0 0 2px #E0BC4A,0 0 18px rgba(224,188,74,.5)}
+.pc .fr{transform:rotateY(180deg);background:#121212 center/cover no-repeat;border:1px solid rgba(224,188,74,.6);box-shadow:0 6px 14px -5px rgba(0,0,0,.9)}
+.pc .fr .sil{position:absolute;inset:10% 8% 0;background:url(img/silueta.webp) center bottom/contain no-repeat;filter:brightness(0)}
+.pc .fr .ini{position:absolute;left:0;right:0;top:28%;text-align:center;font-family:Cinzel,serif;font-weight:900;color:rgba(255,255,255,.88);text-shadow:0 2px 8px #000}
+.pc .fr .nb{position:absolute;left:0;right:0;bottom:0;padding:10px 1px 3px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.94) 50%);text-align:center;font-family:Cinzel,serif;font-weight:900;color:#fff;letter-spacing:.02em;line-height:1;white-space:nowrap;overflow:hidden}
+.pc.lose .fr{filter:grayscale(1) brightness(.45)}
+.pc.gold .fr,.pc.gold .bk{border-color:#F3D98A;box-shadow:0 0 0 1.5px #E0BC4A,0 0 22px rgba(224,188,74,.45)}
+.pc .star{position:absolute;top:-6px;right:-6px;width:15px;height:15px;border-radius:50%;background:var(--gold);color:#1a1305;font-size:9px;line-height:15px;text-align:center;font-weight:900;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pc.pop .in{animation:pop .5s ease-out}
+@keyframes pop{0%{filter:brightness(1)}40%{filter:brightness(1.7)}100%{filter:brightness(1)}}
+.plbl{position:absolute;left:4px;font-size:8px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.35)}
 .voters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .voters .vc{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
 .voters .vc:last-child{justify-content:flex-end}
@@ -163,8 +168,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div class="rules">Alege <b>campionul turneului (30 pct)</b> și câștigătorul fiecărei lupte: <b>sferturile marți (5)</b>, <b>semifinalele joi (10)</b>, <b>finala sâmbătă (30)</b>. Luptele se decid la noroc, 50–50, și le urmărești când vrei.</div>
   <div class="steps" id="steps"></div>
-  <div class="card"><h3>Luptătorii turneului</h3><div class="sub">Atinge o carte ca s-o întorci.</div><div class="deck" id="deck"></div></div>
-  <div class="card"><h3>Piramida turneului</h3><div class="sub" id="pyrsub"></div><svg id="pyr" viewBox="0 0 380 300"></svg></div>
+  <div class="card pyrcard"><h3>Piramida turneului</h3><div class="sub" id="pyrsub"></div><div id="pyr"></div></div>
   <div class="card" id="champCard"></div>
   <div class="card" id="roundCard"></div>
   <div class="card" id="ptsCard"></div>
@@ -299,7 +303,6 @@ function render(){
   var st=[["Campion","până marți"],["Sferturi","marți"],["Semifinale","joi"],["Finala","sâmbătă"]];
   $("steps").innerHTML=st.map(function(x,i){var cl="";
     if(i===0)cl=S.champ?"ok":(S.phase===1?"on":"");else if(S.phase>i)cl="ok";else if(S.phase===i)cl="on";return'<div class="step '+cl+'">'+x[0]+'<br><span style="font-weight:500">'+x[1]+'</span></div>';}).join("");
-  if(!$("deck").children.length)renderDeck();
   drawPyr();
   // campion
   var cc=$("champCard");
@@ -340,46 +343,41 @@ function render(){
   $("dNext").disabled=S.phase>=4;$("dShow").textContent=S.showAll?"🙈 Ascunde rezultatele":"👁 Arată rezultatele";
 }
 
-var DECK_DONE=false;
-function cardFront(id,slot){var f=F[id];var bgi=f.shots?"background-image:url("+SRC(id,"intrare")+");background-position:50% "+(f.shots.intrare.f[1]*100*.55)+"%;background-size:190%":"background:radial-gradient(90% 70% at 50% 35%,"+f.col+"66,#111 75%)";
-  return'<div class="fr" style="'+bgi+'">'+(f.shots?'':'<div class="sil"></div><div class="ini">'+f.ini+'</div>')+'<span class="sq">'+slot+'</span><div class="nb"><b>'+f.n.toUpperCase()+'</b><i>'+f.por+'</i></div></div>';}
-var CARD_BACK='<svg viewBox="0 0 100 150"><g fill="none" stroke="#E0BC4A" stroke-opacity=".75"><rect x="7" y="7" width="86" height="136" rx="6"/><rect x="11" y="11" width="78" height="128" rx="4" stroke-opacity=".35"/>'+
+var DECK_DONE=false,REVEALED={};
+var SHORT={caine:"CÂINELE",brienne:"BRIENNE",oberyn:"OBERYN",qotho:"QOTHO",beric:"BERIC",vierme:"VIERMELE",dayne:"DAYNE",barristan:"BARRISTAN"};
+var CARD_BACK='<svg viewBox="0 0 100 150" preserveAspectRatio="none"><g fill="none" stroke="#E0BC4A" stroke-opacity=".75"><rect x="7" y="7" width="86" height="136" rx="6"/><rect x="11" y="11" width="78" height="128" rx="4" stroke-opacity=".35"/>'+
   '<path d="M30 105 L70 45 M70 105 L30 45" stroke-width="3.2" stroke-linecap="round"/><path d="M26 99 l8 8 M74 99 l-8 8" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="75" r="19" stroke-width="1.4"/></g>'+
-  '<circle cx="50" cy="75" r="12" fill="#8e1d16" stroke="#3d0a07" stroke-width="1.5"/><text x="50" y="80" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="13" fill="#E9C7A0">M</text>'+
-  '<text x="50" y="132" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="7" letter-spacing="1.6" fill="#E0BC4A" fill-opacity=".8">MEEREEN</text></svg>';
-function renderDeck(){var d=$("deck"),h="";QF.forEach(function(pr,i){pr.forEach(function(id,k){h+='<div class="fc'+(DECK_DONE?" up":"")+'" data-i="'+(i*2+k)+'"><div class="bk">'+CARD_BACK+'</div>'+cardFront(id,"S"+(i+1))+'</div>';});});
-  d.innerHTML=h;d.querySelectorAll(".fc").forEach(function(c){c.onclick=function(){c.classList.toggle("up");};});}
-function flipDeck(){if(DECK_DONE)return;DECK_DONE=true;var cs=$("deck").querySelectorAll(".fc");cs.forEach(function(c,i){setTimeout(function(){c.classList.add("up","pop");},350+i*130);});}
+  '<circle cx="50" cy="75" r="12" fill="#8e1d16" stroke="#3d0a07" stroke-width="1.5"/><text x="50" y="80" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="13" fill="#E9C7A0">M</text></svg>';
+function frontHtml(id,w){var f=F[id];var bgi=f.shots?"background-image:url("+SRC(id,"intrare")+");background-position:50% "+(f.shots.intrare.f[1]*100*.5)+"%;background-size:200%":"background:radial-gradient(90% 70% at 50% 35%,"+f.col+"77,#111 78%)";
+  return'<div class="fr" style="'+bgi+'">'+(f.shots?'':'<div class="sil"></div><div class="ini" style="font-size:'+Math.round(w*.34)+'px">'+f.ini+'</div>')+'<div class="nb" style="font-size:'+Math.max(6.5,Math.min(11,w*.15)).toFixed(1)+'px">'+SHORT[id]+'</div></div>';}
+function flipDeck(){if(DECK_DONE)return;DECK_DONE=true;var cs=$("pyr").querySelectorAll(".pc.base");cs.forEach(function(c,i){setTimeout(function(){c.classList.add("up","pop");},300+i*120);});}
 function drawPyr(){
-  var svg=$("pyr"),h="",defs="";
-  var Y={q:262,s:182,f:104,c:34},R={q:19,s:21,f:23,c:27};
-  var qx=[],sx=[],fx=[];for(var i=0;i<8;i++)qx.push(26+i*46.9);
-  for(i=0;i<4;i++)sx.push((qx[2*i]+qx[2*i+1])/2);fx=[(sx[0]+sx[1])/2,(sx[2]+sx[3])/2];var cx=190;
-  function line(x1,y1,x2,y2,on){h+='<path d="M'+x1+' '+y1+' V'+((y1+y2)/2)+' H'+x2+' V'+y2+'" fill="none" stroke="'+(on?"#E0BC4A":"rgba(255,255,255,.16)")+'" stroke-width="'+(on?2:1.3)+'"/>';}
-  function node(x,y,r,fid,opts){opts=opts||{};var id="c"+Math.round(x)+"_"+y;
-    defs+='<clipPath id="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/></clipPath>';
-    var f=fid&&F[fid];
-    h+='<circle cx="'+x+'" cy="'+y+'" r="'+(r+2)+'" fill="#121214" stroke="'+(opts.gold?"#E0BC4A":f&&!f.img?f.col:"rgba(255,255,255,.22)")+'" stroke-width="'+(opts.gold?2.6:1.5)+'"/>';
-    if(f&&f.img){var w=r*2*3.3,img=new Image();var ar=f.ar||1.69;var hh=w*ar;
-      h+='<image href="'+f.img+'" x="'+(x-f.face[0]*w)+'" y="'+(y-f.face[1]*hh-r*.2)+'" width="'+w+'" height="'+hh+'" clip-path="url(#'+id+')" style="'+(opts.dim?"opacity:.35;filter:grayscale(1)":"")+'"/>';}
-    else if(f){h+='<text x="'+x+'" y="'+(y+r*.32)+'" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="'+(r*.78)+'" fill="'+(opts.dim?"#5b574d":"#d8ccab")+'">'+f.ini+'</text>';}
-    else h+='<text x="'+x+'" y="'+(y+r*.36)+'" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="'+(r*.9)+'" fill="#4d4a44">?</text>';
-    if(opts.star)h+='<circle cx="'+(x+r*.78)+'" cy="'+(y-r*.78)+'" r="6.5" fill="#E0BC4A"/><text x="'+(x+r*.78)+'" y="'+(y-r*.78+3.3)+'" text-anchor="middle" font-size="9" fill="#1a1305">★</text>';
-  }
+  var box=$("pyr"),W=box.clientWidth||380,gap=4,bw=(W-gap*7)/8,bh=bw*1.5;
+  var sw=bw*1.2,sh=sw*1.5,fw=bw*1.42,fh=fw*1.5,cw=bw*1.8,ch=cw*1.5,G=24;
+  var yC=6,yF=yC+ch+G,yS=yF+fh+G,yQ=yS+sh+G,H=yQ+bh+16;box.style.height=H+"px";
+  var qx=[],sx=[],fx=[],cx=W/2,i;for(i=0;i<8;i++)qx.push(i*(bw+gap)+bw/2);
+  for(i=0;i<4;i++)sx.push((qx[2*i]+qx[2*i+1])/2);fx=[(sx[0]+sx[1])/2,(sx[2]+sx[3])/2];
   var vis=function(id){return S.res[id]&&canSee(id)?S.res[id]:null;};
-  var sw=[vis("q1"),vis("q2"),vis("q3"),vis("q4")],fw=[vis("s1"),vis("s2")],cw=vis("f");
-  for(i=0;i<8;i++)line(qx[i],Y.q-R.q,sx[i>>1],Y.s+R.s,sw[i>>1]&&sw[i>>1]===QF[i>>1][i%2]);
-  for(i=0;i<4;i++)line(sx[i],Y.s-R.s,fx[i>>1],Y.f+R.f,fw[i>>1]&&sw[i]&&fw[i>>1]===sw[i]);
-  for(i=0;i<2;i++)line(fx[i],Y.f-R.f,cx,Y.c+R.c,cw&&fw[i]&&cw===fw[i]);
-  for(i=0;i<8;i++){var fid=QF[i>>1][i%2],w=sw[i>>1];node(qx[i],Y.q,R.q,fid,{dim:w&&w!==fid,star:S.champ===fid});}
-  for(i=0;i<4;i++)node(sx[i],Y.s,R.s,sw[i],{dim:fw[i>>1]&&sw[i]&&fw[i>>1]!==sw[i]});
-  for(i=0;i<2;i++)node(fx[i],Y.f,R.f,fw[i],{dim:cw&&fw[i]&&cw!==fw[i]});
-  node(cx,Y.c,R.c,cw,{gold:true});
-  h+='<text x="'+cx+'" y="'+(Y.c+R.c+14)+'" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="10" fill="#E0BC4A" letter-spacing="2">CAMPION</text>';
-  [["SFERTURI",Y.q+R.q+14],["SEMIFINALE",Y.s+R.s+13],["FINALA",Y.f+R.f+13]].forEach(function(t){h+='<text x="4" y="'+t[1]+'" font-family="Inter" font-weight="800" font-size="8.5" fill="rgba(255,255,255,.35)" letter-spacing="1.5">'+t[0]+'</text>';});
-  svg.innerHTML="<defs>"+defs+"</defs>"+h;
+  var sw_=[vis("q1"),vis("q2"),vis("q3"),vis("q4")],fw_=[vis("s1"),vis("s2")],cw_=vis("f");
+  var lines="";function ln(x1,y1,x2,y2,on){lines+='<path d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+' V'+((y1+y2)/2).toFixed(1)+' H'+x2.toFixed(1)+' V'+y2.toFixed(1)+'" fill="none" stroke="'+(on?"#E0BC4A":"rgba(255,255,255,.18)")+'" stroke-width="'+(on?2:1.2)+'"/>';}
+  for(i=0;i<8;i++)ln(qx[i],yQ,sx[i>>1],yS+sh,sw_[i>>1]&&sw_[i>>1]===QF[i>>1][i%2]);
+  for(i=0;i<4;i++)ln(sx[i],yS,fx[i>>1],yF+fh,fw_[i>>1]&&sw_[i]&&fw_[i>>1]===sw_[i]);
+  for(i=0;i<2;i++)ln(fx[i],yF,cx,yC+ch,cw_&&fw_[i]&&cw_===fw_[i]);
+  var h='<svg class="ln">'+lines+'</svg>',flipNow=[];
+  function card(key,x,y,w,hh,fid,o){o=o||{};var up=o.base?DECK_DONE:!!fid,cls="pc"+(o.base?" base":"")+(o.lose?" lose":"")+(o.gold?" gold":"");
+    if(!o.base&&fid&&!REVEALED[key]){up=false;flipNow.push(key);}
+    h+='<div class="'+cls+(up?" up":"")+'" data-k="'+key+'" style="left:'+(x-w/2).toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+w.toFixed(1)+'px;height:'+hh.toFixed(1)+'px">'+(o.star?'<div class="star">★</div>':'')+
+      '<div class="in"><div class="bk">'+(o.crown?'<div class="thr"></div>':CARD_BACK)+'</div>'+(fid?frontHtml(fid,w):'<div class="fr"></div>')+'</div></div>';}
+  for(i=0;i<8;i++){var fid=QF[i>>1][i%2],w=sw_[i>>1];card("b"+i,qx[i],yQ,bw,bh,fid,{base:true,lose:w&&w!==fid,star:S.champ===fid});}
+  for(i=0;i<4;i++)card("s"+i,sx[i],yS,sw,sh,sw_[i],{lose:fw_[i>>1]&&sw_[i]&&fw_[i>>1]!==sw_[i],star:sw_[i]&&S.champ===sw_[i]});
+  for(i=0;i<2;i++)card("f"+i,fx[i],yF,fw,fh,fw_[i],{lose:cw_&&fw_[i]&&cw_!==fw_[i],star:fw_[i]&&S.champ===fw_[i]});
+  card("c",cx,yC,cw,ch,cw_,{gold:true,crown:true,star:cw_&&S.champ===cw_});
+  h+='<div class="plbl" style="top:'+(yC+ch+4)+'px;left:0;right:0;text-align:center;color:#E0BC4A">CAMPION</div>';
+  box.innerHTML=h;
+  box.querySelectorAll(".pc.base").forEach(function(c){c.onclick=function(){c.classList.toggle("up");};});
+  flipNow.forEach(function(k,j){REVEALED[k]=true;var el=box.querySelector('[data-k="'+k+'"]');setTimeout(function(){el&&el.classList.add("up","pop");},250+j*180);});
 }
-
+window.addEventListener("resize",function(){if(!th.classList.contains("on"))drawPyr();});
 function openPick(){
   var p=$("pick");
   p.innerHTML='<div class="top" style="max-width:460px;margin:0 auto"><div><div class="kick">30 de puncte</div><div class="ttl" style="font-size:22px">Cine ia turneul?</div></div><button class="snd" id="pkx">✕</button></div><div class="grid">'+

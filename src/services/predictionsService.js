@@ -14,19 +14,25 @@ async function resolveCurrentSeason() {
   if (seasons.length === 0) return null;
 
   const now = Date.now();
-  const withinRange = seasons.find((s) => {
-    const start = s.startDate?.toMillis ? s.startDate.toMillis() : null;
+  const startOf = (s) => (s.startDate?.toMillis ? s.startDate.toMillis() : null);
+  // Dacă două sezoane se suprapun, câștigă cel care a început mai recent (sezonul nou preia la data lui de start).
+  const withinRange = seasons.filter((s) => {
+    const start = startOf(s);
     const end = s.endDate?.toMillis ? s.endDate.toMillis() : null;
     return start !== null && end !== null && now >= start && now <= end;
-  });
+  }).sort((a, b) => startOf(b) - startOf(a))[0];
   if (withinRange) return withinRange;
 
-  seasons.sort((a, b) => {
+  // Rezervă: cel mai nou sezon DEJA ÎNCEPUT. Un sezon pregătit din timp (start în viitor)
+  // nu devine curent înainte de data lui — ca Sezonul 5 să poată fi creat dinainte fără riscuri.
+  const started = seasons.filter((s) => startOf(s) === null || startOf(s) <= now);
+  const pool = started.length ? started : seasons;
+  pool.sort((a, b) => {
     const at = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
     const bt = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
     return bt - at;
   });
-  return seasons[0];
+  return pool[0];
 }
 
 // Alege etapa curentă a sezonului: STRICT cea a cărei săptămână

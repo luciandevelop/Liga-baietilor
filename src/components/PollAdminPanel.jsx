@@ -88,7 +88,7 @@ export default function PollAdminPanel({ gameweek, matches, onApply }) {
 
         <div style={st.label}>3 · Cât durează votul</div>
         <div style={st.row}>
-          {[6, 12, 24].map((h) => <button key={h} type="button" style={{ ...st.chip, ...(hours === h ? st.chipOn : null) }} onClick={() => setHours(h)}>{h} ore</button>)}
+          {[6, 12, 24, 48, 72].map((h) => <button key={h} type="button" style={{ ...st.chip, ...(hours === h ? st.chipOn : null) }} onClick={() => setHours(h)}>{h} ore</button>)}
         </div>
 
         <button type="button" style={{ ...st.primary, ...(canPublish ? null : st.off) }} disabled={!canPublish} onClick={() => run(async () => {

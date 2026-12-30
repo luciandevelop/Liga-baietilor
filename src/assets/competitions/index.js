@@ -7,6 +7,10 @@ import coppaItalia from "./coppa-italia.webp";
 import eflCup from "./efl-cup.webp";
 import englishPremierLeague from "./english-premier-league.svg";
 import eredivisie from "./eredivisie.svg";
+// Adăugate manual (dec. 2026, Sezonul 5), din fișierele trimise de Lu.
+import faCup from "./fa-cup.svg";
+import tacaDaLiga from "./taca-da-liga.svg";
+import supercupaTurciei from "./supercupa-turciei.svg";
 import fifaClubWorldCup from "./fifa-club-world-cup.svg";
 import laLiga from "./la-liga.svg";
 import ligue1 from "./ligue-1.svg";
@@ -31,6 +35,9 @@ export const COMPETITION_LOGOS = {
   "efl-cup": eflCup,
   "english-premier-league": englishPremierLeague,
   "eredivisie": eredivisie,
+  "fa-cup": faCup,
+  "taca-da-liga": tacaDaLiga,
+  "supercupa-turciei": supercupaTurciei,
   "fifa-club-world-cup": fifaClubWorldCup,
   "la-liga": laLiga,
   "ligue-1": ligue1,
@@ -56,6 +63,9 @@ export const COMPETITION_NAMES = {
   "efl-cup": "EFL Cup",
   "english-premier-league": "Premier League",
   "eredivisie": "Eredivisie",
+  "fa-cup": "FA Cup",
+  "taca-da-liga": "Taça da Liga",
+  "supercupa-turciei": "Supercupa Turciei",
   "fifa-club-world-cup": "FIFA Club World Cup",
   "la-liga": "La Liga",
   "ligue-1": "Ligue 1",

@@ -273,8 +273,7 @@ export const COMPETITION_THEMES = {
     badgeTextColor: "#B4BBC7",
     pattern: "diagonal",
   },
-  // Adăugate pentru Sezonul 5 (dec. 2026). Sigla există doar la Super League Grecia;
-  // celelalte apar cu banda colorată și numele, fără siglă.
+  // Adăugate pentru Sezonul 5 (dec. 2026), cu siglele trimise de Lu.
   "fa-cup": {
     name: "FA Cup",
     primaryColor: "#141B3D",

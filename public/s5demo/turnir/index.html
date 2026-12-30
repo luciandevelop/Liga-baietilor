@@ -48,6 +48,26 @@ button{font-family:inherit;cursor:pointer}
 .step.on{background:rgba(224,188,74,.16);color:var(--gold2);border-color:rgba(224,188,74,.45)}
 .step.ok{color:#9fd88a}
 #pyr{display:block;width:100%;height:auto;margin-top:6px}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px;perspective:900px}
+.fc{position:relative;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.75,.2,1);cursor:pointer}
+.fc.up{transform:rotateY(180deg)}
+.fc .bk,.fc .fr{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.fc .bk{background:radial-gradient(120% 80% at 50% 30%,#5a1d16 0%,#2a0e0b 70%,#160706 100%);border:1px solid rgba(224,188,74,.55);box-shadow:inset 0 0 0 3px #1a0907,inset 0 0 0 4px rgba(224,188,74,.45),0 6px 16px -6px rgba(0,0,0,.8)}
+.fc .bk svg{position:absolute;inset:0;width:100%;height:100%}
+.fc .fr{transform:rotateY(180deg);background:#121212 center/cover no-repeat;border:1px solid rgba(224,188,74,.6);box-shadow:0 8px 18px -6px rgba(0,0,0,.85)}
+.fc .fr .sil{position:absolute;inset:8% 10% 0;background:url(img/silueta.webp) center bottom/contain no-repeat;filter:brightness(0)}
+.fc .fr .ini{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Cinzel,serif;font-weight:900;font-size:22px;color:rgba(255,255,255,.85);text-shadow:0 2px 8px #000}
+.fc .fr .nb{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 5px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.92) 45%);text-align:center}
+.fc .fr .nb b{display:block;font-family:Cinzel,serif;font-size:9.5px;line-height:1.1;color:#fff;letter-spacing:.02em}
+.fc .fr .nb i{display:block;font-style:normal;font-size:7.5px;color:var(--gold2);margin-top:2px;line-height:1.1}
+.fc .fr .sq{position:absolute;top:4px;left:4px;font-size:7.5px;font-weight:800;letter-spacing:.08em;color:#1a1305;background:var(--gold);border-radius:4px;padding:1px 4px}
+.fc.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{filter:brightness(1)}40%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+.voters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.voters .vc{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.voters .vc:last-child{justify-content:flex-end}
+.va{width:26px;height:26px;border-radius:50%;background:#1a1a1a 50% 10%/210% no-repeat;border:1.5px solid rgba(255,255,255,.18)}
+.va.me{border-color:var(--gold)}
 
 .fight{border-top:1px solid rgba(255,255,255,.07);padding:12px 0 2px;margin-top:10px}
 .fight:first-of-type{border-top:0;margin-top:4px}
@@ -143,6 +163,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div class="rules">Alege <b>campionul turneului (30 pct)</b> și câștigătorul fiecărei lupte: <b>sferturile marți (5)</b>, <b>semifinalele joi (10)</b>, <b>finala sâmbătă (30)</b>. Luptele se decid la noroc, 50–50, și le urmărești când vrei.</div>
   <div class="steps" id="steps"></div>
+  <div class="card"><h3>Luptătorii turneului</h3><div class="sub">Atinge o carte ca s-o întorci.</div><div class="deck" id="deck"></div></div>
   <div class="card"><h3>Piramida turneului</h3><div class="sub" id="pyrsub"></div><svg id="pyr" viewBox="0 0 380 300"></svg></div>
   <div class="card" id="champCard"></div>
   <div class="card" id="roundCard"></div>
@@ -278,6 +299,7 @@ function render(){
   var st=[["Campion","până marți"],["Sferturi","marți"],["Semifinale","joi"],["Finala","sâmbătă"]];
   $("steps").innerHTML=st.map(function(x,i){var cl="";
     if(i===0)cl=S.champ?"ok":(S.phase===1?"on":"");else if(S.phase>i)cl="ok";else if(S.phase===i)cl="on";return'<div class="step '+cl+'">'+x[0]+'<br><span style="font-weight:500">'+x[1]+'</span></div>';}).join("");
+  if(!$("deck").children.length)renderDeck();
   drawPyr();
   // campion
   var cc=$("champCard");
@@ -300,6 +322,8 @@ function render(){
       h+='</div>';
       if(done){var o=S.others[id]||{},a=0,b=0;Object.keys(o).forEach(function(u){if(o[u]===p[0])a++;else if(o[u]===p[1])b++;});
         h+='<div class="cnt"><span>🗳 '+a+' au mizat pe '+F[p[0]].n+'</span><span>'+b+' pe '+F[p[1]].n+'</span></div>';
+        var va=function(fid){return PL.filter(function(x){return o[x[0]]===fid;}).map(function(x){return'<div class="va'+(x[0]===ME?" me":"")+'" title="'+x[1]+'" style="background-image:url('+FACE+x[0]+'_victorie.webp)"></div>';}).join("");};
+        h+='<div class="voters"><div class="vc">'+va(p[0])+'</div><div class="vc">'+va(p[1])+'</div></div>';
         h+='<button class="btn watch'+(see?" ghost":"")+'" data-watch="'+id+'">'+(see?"↻ Revezi lupta":"▶ Vezi lupta")+'</button>';}
       h+='</div>';
     });
@@ -316,6 +340,16 @@ function render(){
   $("dNext").disabled=S.phase>=4;$("dShow").textContent=S.showAll?"🙈 Ascunde rezultatele":"👁 Arată rezultatele";
 }
 
+var DECK_DONE=false;
+function cardFront(id,slot){var f=F[id];var bgi=f.shots?"background-image:url("+SRC(id,"intrare")+");background-position:50% "+(f.shots.intrare.f[1]*100*.55)+"%;background-size:190%":"background:radial-gradient(90% 70% at 50% 35%,"+f.col+"66,#111 75%)";
+  return'<div class="fr" style="'+bgi+'">'+(f.shots?'':'<div class="sil"></div><div class="ini">'+f.ini+'</div>')+'<span class="sq">'+slot+'</span><div class="nb"><b>'+f.n.toUpperCase()+'</b><i>'+f.por+'</i></div></div>';}
+var CARD_BACK='<svg viewBox="0 0 100 150"><g fill="none" stroke="#E0BC4A" stroke-opacity=".75"><rect x="7" y="7" width="86" height="136" rx="6"/><rect x="11" y="11" width="78" height="128" rx="4" stroke-opacity=".35"/>'+
+  '<path d="M30 105 L70 45 M70 105 L30 45" stroke-width="3.2" stroke-linecap="round"/><path d="M26 99 l8 8 M74 99 l-8 8" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="75" r="19" stroke-width="1.4"/></g>'+
+  '<circle cx="50" cy="75" r="12" fill="#8e1d16" stroke="#3d0a07" stroke-width="1.5"/><text x="50" y="80" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="13" fill="#E9C7A0">M</text>'+
+  '<text x="50" y="132" text-anchor="middle" font-family="Cinzel" font-weight="800" font-size="7" letter-spacing="1.6" fill="#E0BC4A" fill-opacity=".8">MEEREEN</text></svg>';
+function renderDeck(){var d=$("deck"),h="";QF.forEach(function(pr,i){pr.forEach(function(id,k){h+='<div class="fc'+(DECK_DONE?" up":"")+'" data-i="'+(i*2+k)+'"><div class="bk">'+CARD_BACK+'</div>'+cardFront(id,"S"+(i+1))+'</div>';});});
+  d.innerHTML=h;d.querySelectorAll(".fc").forEach(function(c){c.onclick=function(){c.classList.toggle("up");};});}
+function flipDeck(){if(DECK_DONE)return;DECK_DONE=true;var cs=$("deck").querySelectorAll(".fc");cs.forEach(function(c,i){setTimeout(function(){c.classList.add("up","pop");},350+i*130);});}
 function drawPyr(){
   var svg=$("pyr"),h="",defs="";
   var Y={q:262,s:182,f:104,c:34},R={q:19,s:21,f:23,c:27};
@@ -402,7 +436,7 @@ function shake(ms,px){var k=[];for(var i=0;i<8;i++)k.push({transform:"translate(
 function caption(html){var d=document.createElement("div");d.innerHTML=html;var el=d.firstChild;cap.appendChild(el);return el;}
 function setGrade(kind){grade.style.background=kind==="apus"?"linear-gradient(180deg,#ff9a4a,#c8602a)":kind==="noapte"?"linear-gradient(180deg,#2a3a70,#141c38)":"none";grade.style.opacity=kind==="apus"?.42:kind==="noapte"?.62:0;}
 function lowerThird(id,bettors,pos){var f=F[id];var band=caption(pos==="bottom"?'<div class="topband" style="top:auto;bottom:0;height:44vh;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.5) 50%,rgba(0,0,0,0))"></div>':'<div class="topband"></div>');anim(band,[{opacity:0},{opacity:1}],400);var el=caption('<div class="c-low"'+(pos==="bottom"?' style="top:auto;bottom:calc(8vh + env(safe-area-inset-bottom))"':'')+'><div class="n">'+f.n.toUpperCase()+'</div><div class="p">'+f.por+'</div><div class="l"></div>'+(bettors!=null?'<div class="b">🗳 '+bettors+' dintre voi au mizat pe el</div>':'')+'</div>');
-  anim(el,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],420,"ease-out");var l=el.querySelector(".l");typeText(l,f.intro,26);return el;}
+  anim(el,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],420,"ease-out");var l=el.querySelector(".l");typeText(l,f.intro,20);return el;}
 function typeText(el,txt,ms){var i=0,t=RUN;(function st(){if(t!==RUN)return;el.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(st,ms);})();}
 function shout(t){var el=caption('<div class="c-shout">'+t+'</div>');anim(el,[{opacity:0,transform:"scale(1.25)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:1,offset:.75},{opacity:0}],1300,"ease-out");}
 
@@ -459,15 +493,31 @@ async function playFight(id){
       clearCam();clearCap();bg("img/arena-poarta.webp",.5,{z:1.0});
       var ah=VH*.56,a=actor(fid,{x:VW/2,y:VH*.88,h:ah,mir:false,f:F[fid].img?"brightness(.08) contrast(1.2)":undefined});feetShadow(VW/2,VH*.88,ah*.62);cam.style.transformOrigin="50% 52%";
       anim(a,[{filter:F[fid].img?"brightness(.08) contrast(1.2)":"brightness(0) drop-shadow(0 0 10px "+F[fid].col+")"},{filter:F[fid].img?"brightness(1.04) contrast(1.03) drop-shadow(0 0 18px rgba(255,200,120,.35))":"brightness(0) drop-shadow(0 0 16px "+F[fid].col+")"}],1300,"ease-out");
-      camMove("scale(1)","scale(1.22)",2900,"cubic-bezier(.3,0,.2,1)");spawnDust(8,VH*.72);
-      await wait(380,t);lowerThird(fid,cnt);await wait(2550,t);
+      camMove("scale(1)","scale(1.26)",4800,"cubic-bezier(.3,0,.2,1)");spawnDust(8,VH*.72);
+      await wait(380,t);lowerThird(fid,cnt);await wait(4400,t);
     }
     async function introCine(fid,cnt){clearCam();clearCap();var s0=F[fid].shots.intrare,im=frame(fid,"intrare",{z:1.02,p:s0.f});focusOn(im,s0.f,false);
       anim(im,[{filter:"brightness(.3) contrast(1.1)"},{filter:"brightness(1) contrast(1)"}],900,"ease-out");
-      camMove("scale(1)","scale(1.2)",2900,"cubic-bezier(.3,0,.2,1)");spawnDust(10,VH*.8);
-      await wait(380,t);lowerThird(fid,cnt,"bottom");await wait(2550,t);}
+      camMove("scale(1)","scale(1.24)",4800,"cubic-bezier(.3,0,.2,1)");spawnDust(10,VH*.8);
+      await wait(380,t);lowerThird(fid,cnt,"bottom");await wait(4400,t);}
     th.classList.remove("lb");
     if(CINE){await introCine(A,cntA);await introCine(B,cntB);}else{await intro(A,cntA);await intro(B,cntB);}
+    // tribuna fiecăruia: cei din grup care au mizat pe el
+    async function tribune(fid,fx,dir){
+      clearCam();clearCap();var z=2.05,h=VH*z;bg("img/arena-zi.webp",fx,{z:z,f:"brightness(.9) saturate(.95)"});
+      var wall=(VH-h)/2+.585*h,fans=PL.filter(function(x){return o[x[0]]===fid;});
+      var box=document.createElement("div");box.className="layer";box.style.cssText="left:0;top:0;width:"+VW+"px;height:"+wall+"px;overflow:hidden";cam.appendChild(box);
+      var per=5,ah=Math.min(VH*.24,215),aw=ah*.75,rows=Math.ceil(fans.length/per)||1;
+      fans.forEach(function(x,i){var row=Math.floor(i/per),inRow=Math.min(per,fans.length-row*per),col=i%per,sc=1-(rows-1-row)*.14,hh=ah*sc,ww=aw*sc;
+        var step=Math.min(ww*.72,(VW-ww*.9)/Math.max(1,inRow-1)),span=step*(inRow-1),cx=VW/2-span/2+col*step,y=wall+hh*.42-(rows-1-row)*hh*.38;
+        var im=document.createElement("img");im.src=FACE+x[0]+"_victorie.webp";im.style.cssText="position:absolute;height:"+hh+"px;width:"+ww+"px;left:"+(cx-ww/2)+"px;top:"+(y-hh)+"px;z-index:"+(row+1)+";filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))";box.appendChild(im);
+        anim(im,[{transform:"translateY(14px)"},{transform:"translateY(0)"},{transform:"translateY(5px)"},{transform:"translateY(0)"}],1500+((i*137)%400),"ease-out");});
+      cam.style.transformOrigin="50% 55%";camMove("translateX("+(dir*18)+"px) scale(1.04)","translateX("+(-dir*18)+"px) scale(1.1)",2200,"linear");
+      var names=fans.map(function(x){return x[1];}).join(", ");
+      var c=caption('<div class="c-title" style="top:calc(8vh + env(safe-area-inset-top));padding:0 18px"><div style="font-size:11px;letter-spacing:.26em;color:#E0BC4A">TRIBUNA LUI</div><div style="font-size:26px;margin-top:3px">'+F[fid].n.toUpperCase()+' · '+fans.length+'</div><div style="font-family:Inter;font-weight:600;font-size:12.5px;letter-spacing:0;margin-top:6px;color:#efe4c8;line-height:1.35">'+(names||"Nimeni n-a mizat pe el. Tribună goală, curaj zero.")+'</div></div>');
+      anim(c,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],380,"ease-out");
+      await wait(2200,t);}
+    await tribune(A,.17,1);await whip(-1,t);await tribune(B,.83,-1);
     // 4 · față în față
     clearCam();clearCap();cam.style.transformOrigin="50% 50%";
     var mirA=F[A].look==="L",mirB=F[B].look==="R";
@@ -626,7 +676,7 @@ $("thClose").onclick=closeTh;
 $("thSkip").onclick=function(){var id=th._id;if(!id)return;var p=pairOf(id),W=S.res[id],L=W===p[0]?p[1]:p[0];var t=++RUN;$("load").style.display="none";Snd.duck(.42,200);frozen=false;showWinner(id,W,L,t);};
 
 /* ═══════════════ PORNIRE ═══════════════ */
-$("enter").onclick=function(){Snd.unlock();$("gate").style.display="none";Snd.music("turneu",.28,true);};
+$("enter").onclick=function(){Snd.unlock();$("gate").style.display="none";Snd.music("turneu",.28,true);setTimeout(flipDeck,250);};
 $("snd").onclick=function(){Snd.unlock();var on=Snd.toggle();$("snd").textContent=on?"🔊":"🔇";};
 $("snd").textContent=Snd.on?"🔊":"🔇";
 $("dNext").onclick=function(){if(S.phase>=4)return;if(S.phase===1&&!S.champ&&!confirm("N-ai ales campionul. Treci totuși termenul?"))return;var r=S.phase;resolveRound(r);render();toast(r===1?"Sferturile s-au dat. Vezi luptele!":r===2?"Semifinalele s-au dat.":"Finala s-a dat!");};

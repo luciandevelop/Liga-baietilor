@@ -152,7 +152,8 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
         const s = await getCurrentSeason();
         setSeason(s);
         // Lista tuturor sezoanelor — pentru selector, o singură dată.
-        const seasons = await listSeasons();
+        // Un sezon pregătit din timp (start în viitor) nu apare la jucători până la data lui de start.
+        const seasons = (await listSeasons()).filter((sn) => !(sn.startDate?.toMillis && sn.startDate.toMillis() > Date.now()));
         setAllSeasons(seasons);
         setSelectedSeasonId(s?.id || (seasons[0]?.id ?? null));
 

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141015">
+<title>Arena din Meereen · PLAY LEAGUE</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda90;--dim:#bfb5a7;--line:#ffffff24}
+body{margin:0;color:#fffaee;background:radial-gradient(ellipse at 50% 0,#45231d,#141015 58%) fixed;font:15px/1.4 system-ui,sans-serif}
+main{width:min(100%,480px);margin:auto;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+button{color:inherit;background:#211e23;border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;min-height:44px;touch-action:manipulation}
+button:active{filter:brightness(1.25)}button:disabled{opacity:.52;cursor:default}
+header,.row,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{height:56px}header b,small,.gold{color:var(--gold)}
+header b,small{font:700 10px/1.4 system-ui;letter-spacing:1.55px}
+header button,footer button,.quiet{border:0;background:transparent;font-size:13px;color:#dfcdb3}
+header span{font-size:13px;font-weight:600}
+.hero{margin:0 -14px;position:relative;overflow:hidden;text-align:center;border-block:1px solid #d5a15577;isolation:isolate;background:#271b19}
+#land{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(#1b111342,transparent 42%,#110f13ed),radial-gradient(ellipse,transparent 42%,#170c1044);z-index:-1}
+#banner{height:170px;display:flex;flex-direction:column;justify-content:end;padding-bottom:15px;text-shadow:0 2px 6px black}
+h1,h2,h3,p{margin:0}h1{font:small-caps 32px Georgia;letter-spacing:.4px}h2{font:24px Georgia;margin:15px 0 5px}h3{font:20px Georgia}
+p{font-size:13px;color:var(--dim);margin:7px 0 13px}#rules{font-size:13px;line-height:1.48}
+nav{margin:13px 0 8px;gap:3px}nav span{text-align:center;border-radius:6px;line-height:32px;min-height:38px;font-size:12px;flex:1;padding:3px 1px;color:var(--dim);border-color:transparent;background:#ffffff06}
+nav .current{color:var(--gold);border-color:#ce9b56;background:#9765342b}
+nav .done{color:#8fdbb5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{position:relative;display:flex;align-items:center;gap:6px;text-align:left;background:linear-gradient(112deg,var(--tone),#231f23 78%);padding:9px 5px;min-height:78px;overflow:hidden}
+.pick svg{width:31%;height:56px;flex-shrink:0;filter:drop-shadow(0 3px 3px #0007)}
+.pick b{font:600 16px/1.05 Georgia}.pick em{display:block;color:#efe2cd;font:11px/1.3 system-ui;margin-top:5px}
+.pick[aria-pressed=true]{border-color:#ffda90;box-shadow:inset 0 0 0 1px #e6b968;background:linear-gradient(125deg,var(--tone),#66421d)}
+.pick[aria-pressed=true]:after{content:'✓';position:absolute;right:2px;top:-2px;color:var(--gold);font-size:14px}
+.duel{position:relative;margin:8px 0}.duel:after{content:'VS';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:bold 10px Georgia;background:#17141a;padding:5px;border-radius:50%;color:var(--gold);pointer-events:none}
+.duel .pick:last-child{flex-direction:row-reverse;text-align:right}
+.action{width:100%;background:linear-gradient(110deg,#c99452,#ffe2a3,#dca660);color:#241914;font-weight:750;border:1px solid #ffe4a8;padding:12px;min-height:49px;box-shadow:0 5px 16px #0004}
+.dock{position:sticky;bottom:0;background:linear-gradient(transparent,#141015 18%);padding:14px 0 calc(6px + env(safe-area-inset-bottom));z-index:3}
+footer{color:#b4a797;font-size:11px}details{font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:5px 0}
+.result{padding:9px 0;border-bottom:1px solid var(--line);text-align:left}.result button{padding:5px 10px;font-size:13px}
+.result span{font-size:12px;color:var(--dim)}.result strong{display:block}
+#stage{height:clamp(285px,42svh,410px);position:relative;overflow:hidden}
+#stage>div{position:absolute;inset:13% 0 21%;display:flex;align-items:center;justify-content:center;transform-origin:50% 60%;will-change:transform}
+#stage svg{width:41%;height:100%;filter:drop-shadow(0 6px 6px #29120f99)}
+#stage h3{position:absolute;bottom:20px;width:100%;text-shadow:0 2px 6px #000}
+#stage small{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#140e12d9;padding:5px 12px;border-radius:20px}
+#progress{height:3px;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fight{text-align:center}.pair{display:flex;justify-content:space-between;font:18px Georgia;align-items:center;margin-top:17px}
+#total{font:46px Georgia;color:var(--gold)}.center{text-align:center}
+dialog{background:#211c20;border:1px solid #996f40;border-radius:14px;color:#fff4df;max-width:min(360px,92vw)}dialog::backdrop{background:#080709cc}
+[hidden]{display:none!important}
+@media(max-width:365px){.pick b{font-size:14px}.pick em{font-size:10px}.pick{gap:2px}.pick svg{width:27%}header b{letter-spacing:.4px}nav span{text-align:center;border-radius:6px;line-height:32px;min-height:38px;font-size:11px}}
+</style>
+<main>
+<header><b>PLAY LEAGUE · S5</b><span id="points">0 / 100 pct</span><button id="sound">♫ Sunet</button></header>
+<div class="hero">
+<svg id="land" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<div id="banner"><small>◆ &nbsp; TURNEUL CELOR 8 &nbsp; ◆</small><h1>Arena din Meereen</h1></div>
+<div id="stage" hidden><div id="left"></div><div id="right"></div><canvas width="840" height="740" id="dust"></canvas><small id="round"></small><h3 id="caption"></h3></div>
+</div>
+<div id="progress"></div>
+<nav id="steps"></nav>
+<section id="view"></section>
+<div id="warning" role="status"></div>
+<footer><span>DEMO · Simulare locală 50/50</span><button id="reset">Reîncepe</button></footer>
+<dialog id="modal"><form method="dialog"><h3 id="question"></h3><p id="desc"></p><button class="action" value="yes" id="yes">Confirm</button><button class="quiet" value="no">Înapoi</button></form></dialog>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const base=location.protocol==='file:'?'https://baietilor.vercel.app/s5demo/':new URL('/s5demo/',location.href).href
+const sfx=document.createElement('script')
+sfx.src=base+'sfx-real.js'
+document.head.append(sfx)
+const music=new Audio(base+'audio/muzica.mp3')
+music.preload='none'
+music.loop=true
+music.volume=.26
+let sound=false
+function audio(on){
+  sound=on
+  $('warning').textContent=''
+  $('sound').textContent=on?'♫ Oprește':'♫ Sunet'
+  if(!on){music.pause();window.SFX?.stopAll();return}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  window.SFX?.unlock()
+  music.play().catch(()=>{if(sound){audio(false);$('warning').textContent='Muzica nu a pornit. Apasă din nou pe Sunet.'}})
+}
+function cue(effect){
+  if(!sound)return
+  if(window.SFX?.enabled)window.SFX.play(effect,{vol:.65})
+  else if(!window.SFX)$('warning').textContent='Efectele nu sunt disponibile.'
+}
+$('sound').onclick=()=>{if(!sound&&window.SFX&&!SFX.enabled)SFX.setEnabled(true);audio(!sound)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio(false)})
+window.addEventListener('pagehide',()=>audio(false))
+
+// Eight anonymous tournament slots. Artwork can be replaced without changing saved picks.
+const fighters=[
+ ['Spadă','Oțel greu','#83382f','blade'],
+ ['Scut','Pavăză de aur','#345473','guard'],
+ ['Suliță','Vârf de bronz','#8b5622','spear'],
+ ['Iatagan','Tăiș curbat','#604035','curve'],
+ ['Flacără','Lamă aprinsă','#9a3821','fire'],
+ ['Lance','Scut de fier','#1f645e','lance'],
+ ['Gemene','Două săbii','#5d4c83','double'],
+ ['Argint','Sabie regală','#485b69','royal']
+]
+const names=fighters.map(x=>x[0])
+function weapon(i){
+ const type=fighters[i][3],id='m'+i
+ const pole=type==='spear'||type==='lance'
+ const blade=pole?'M47 122V49L37 53 50 4 63 53 53 49V122Z':type==='curve'?'M45 99Q18 49 76 7Q41 58 57 99Z':'M43 99L42 27 50 5 58 27 57 99Z'
+ const sword='<path fill="url(#'+id+')" stroke="#4b3935" d="'+blade+'"/><path d="M50 16V96" stroke="#fff9d6" opacity=".8"/><path fill="#daa85a" stroke="#41261c" d="M26 93L50 99 74 93 76 103 54 105 54 128 59 131 50 138 41 131 46 128 46 105 24 103Z"/>'
+ const guard='<path fill="#302833" stroke="#fcce79" stroke-width="4" d="M12 47L50 36 88 47Q91 100 50 121Q9 100 12 47Z"/><path d="M50 41V115L80 57Z" fill="#ffffff38"/>'
+ return '<svg viewBox="0 0 100 145" aria-hidden="true"><defs><linearGradient id="'+id+'"><stop stop-color="#817271"/><stop offset=".46" stop-color="#fff5ce"/><stop offset=".51" stop-color="#877877"/><stop offset="1" stop-color="#ecdbb8"/></linearGradient></defs>'+
+ (['guard','lance'].includes(type)?guard:'')+
+ (type==='fire'?'<path fill="#ff712b" d="M37 99Q9 67 35 40L38 66 64 1Q54 41 76 50L66 43Q87 95 52 99Z"/>':'')+
+ (type==='royal'?'<path fill="#e1ae58" d="M12 58L26 78H74L88 58 65 67 50 47 35 67Z"/>':'')+
+ (type==='double'?'<g transform="rotate(-29 50 72)">'+sword+'</g><g transform="rotate(29 50 72)">'+sword+'</g>':sword)+'</svg>'
+}
+function arena(r){
+ const sky=['#ffbe6e','#ffbe6e','#d07755','#36304c','#92623e'][r]
+ let art='<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset="1" stop-color="#e99c54"/></linearGradient></defs><rect width="420" height="300" fill="url(#sky)"/><circle cx="238" cy="85" r="37" fill="#fff2b6"/><path d="M80 160L194 64 285 155M220 150L294 96 365 154" fill="#895033" opacity=".65"/><path d="M194 64L285 155H213Z" fill="#4a292a"/>'
+ for(let i=0;i<22;i++){
+  const x=i*20-10,y=113-63*((x-210)/210)**2
+  art+='<g transform="translate('+x+' '+y+')"><rect width="21" height="142" fill="#633522"/><path d="M2 32V16Q10 1 18 16V32Z" fill="#24171c"/><path d="M0 0H21M0 35H21M0 79H21" stroke="#e5a056" stroke-width="3"/>'
+  for(let j=0;j<68;j++)art+='<circle cx="'+j*17%20+'" cy="'+(39+j*11%38)+'" r="1.45" fill="'+['#2a1921','#c28b56','#fbc284','#491d20','#241519'][j%5]+'"/>'
+  if([2,6,15,19].includes(i))art+='<path d="M0 -47V4" stroke="#391f16" stroke-width="2"/><path d="M1 -47Q15 -52 35 -40L26 -34 30 -28 1 -31Z" fill="'+(i<10?'#811d1e':'#165153')+'"/><path d="M2 0H19V64L10 76 2 64Z" fill="'+(i<10?'#821d1e':'#165153')+'" stroke="#e4b46f"/><path d="M10 19L16 32 10 45 5 32Z" fill="#ffc16e"/>'
+  art+='</g>'
+ }
+ $('land').innerHTML=art+'<ellipse cx="210" cy="277" rx="340" ry="76" fill="#d39152"/><path d="M180 209V174Q210 131 240 174V209Z" fill="#22141a" stroke="#bb7a43" stroke-width="7"/>'
+}
+
+// Demo only. A production adapter must return the shared draw after the server deadline.
+const rounds=['Campion','Sferturi','Semifinale','Finală'],days=['Luni','Marți','Joi','Sâmbătă'],pts=[0,5,10,30]
+const key='pl.arena.demo.v1'
+const initial=()=>({champ:null,games:[],picks:[],shown:0})
+let state=initial(),playing=false,anim=0
+try{
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(saved&&Array.isArray(saved.games)&&Array.isArray(saved.picks)&&saved.games.length<=3)state=saved
+}catch{}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}
+ catch{$('warning').textContent='Progresul se păstrează doar cât pagina e deschisă.'}
+}
+function points(){
+ return state.games.reduce((sum,g,index)=>sum+g.filter((m,j)=>j<(index===state.games.length-1?state.shown:g.length)&&m.pick===m.win).length*pts[index+1],0)
+ + (state.games.length===3&&state.shown&&state.games[2][0].win===state.champ?30:0)
+}
+function pending(){
+ const g=state.games.at(-1)
+ return !!g&&state.shown<g.length
+}
+function phase(){return state.champ===null?0:state.games.length+(pending()?0:1)}
+function pairs(){
+ const people=state.games.length?state.games.at(-1).map(m=>m.win):names.map((_,i)=>i)
+ return Array.from({length:Math.floor(people.length/2)},(_,i)=>people.slice(i*2,i*2+2))
+}
+function lockRound(){
+ if(pending()||phase()===4)return
+ if(state.champ===null){
+  if(!names[state.picks[0]])return
+  state.champ=state.picks[0]
+ }else{
+  const fixtures=pairs()
+  if(!fixtures.every((p,i)=>p.includes(state.picks[i])))return
+  const bits=crypto.getRandomValues(new Uint8Array(fixtures.length))
+  const votes=crypto.getRandomValues(new Uint8Array(fixtures.length*15))
+  state.games.push(fixtures.map((p,i)=>({
+    pair:p,win:p[bits[i]&1],pick:state.picks[i],
+    fans:Array.from(votes.slice(i*15,i*15+15),v=>p[v&1])
+  })))
+  state.shown=0
+ }
+ state.picks=[]
+ save()
+}
+function card(i,j){
+ const [name,style,tone]=fighters[i]
+ return '<button class="pick" data-f="'+i+'" data-j="'+j+'" style="--tone:'+tone+'" aria-pressed="'+(state.picks[j]===i)+'">'+weapon(i)+'<span><b>'+name+'</b><em>'+style+'</em></span></button>'
+}
+function gallery(m){
+ if(!m.fans)return ''
+ const split=m.pair.map(id=>{
+  const who=[m.pick===id?'Tu':'',...m.fans.map((f,k)=>f===id?'J'+(k+2):'')].filter(Boolean)
+  return '<p><b class="gold">'+names[id]+' · '+who.length+'</b><br>'+ (who.join(' · ')||'Niciun susținător')+'</p>'
+ })
+ return '<details><summary>Tribune · 16 voturi simulate</summary>'+split.join('')+'</details>'
+}
+function recap(){
+ return state.games.map((g,r)=>{
+  const seen=g.slice(0,r===state.games.length-1?state.shown:g.length)
+  if(!seen.length)return ''
+  return '<details '+(phase()===4?'open':'')+'><summary>'+rounds[r+1]+' · '+seen.filter(m=>m.pick===m.win).length+' din '+g.length+' corecte</summary>'+seen.map((m,i)=>
+   '<div class="row result"><div><strong>'+m.pair.map(x=>names[x]).join(' – ')+'</strong><span>Victorios: '+names[m.win]+' · Tu: '+names[m.pick]+' · +'+(m.win===m.pick?pts[r+1]:0)+'</span></div><button data-replay="'+r+','+i+'">▶ Reia</button></div>'+gallery(m)).join('')+'</details>'
+ }).join('')
+}
+function summary(){
+ if(state.champ===null)return ''
+ const lost=state.games.some((g,r)=>g.some((m,j)=>(r<state.games.length-1||j<state.shown)&&m.pair.includes(state.champ)&&m.win!==state.champ))
+ return '<p>Campionul ales · <b class="gold">'+names[state.champ]+'</b> · '+(lost?'Eliminat':phase()===4?'Câștigător · +30 pct':'În turneu · 30 pct')+'</p>'
+}
+function render(){
+ const r=phase(),g=state.games.at(-1)
+ $('points').textContent=points()+' / 100 pct'
+ $('banner').hidden=false
+ $('stage').hidden=true
+ $('progress').style.transform='scaleX(0)'
+ $('steps').hidden=false
+ $('reset').disabled=false
+ $('steps').innerHTML=rounds.map((title,i)=>'<span class="'+(r===i?'current':r>i?'done':'')+'">'+(r>i?'✓ ':'')+title+'</span>').join('')
+ arena(r)
+ let html=''
+ if(pending()){
+  const m=g[state.shown]
+  html='<small>'+days[r].toUpperCase()+' · '+rounds[r].toUpperCase()+' · '+(state.shown+1)+'/'+g.length+'</small><h2>'+m.pair.map(i=>names[i]).join(' vs ')+'</h2><p>Ai ales '+names[m.pick]+'. Duelul valorează '+pts[r]+' pct.</p><button class="action" id="watch">▶ Urmărește duelul · 18 s</button><button class="quiet" id="skip">Vezi toate rezultatele rundei</button>'+gallery(m)+summary()+recap()
+ }else if(r===4){
+  const victory=g[0].win===state.champ
+  html='<div class="center"><small>ÎNVINGĂTORUL TURNEULUI</small><h2>♛ '+names[g[0].win]+'</h2><div id="total">'+points()+' / 100</div><p>'+(points()===100?'Se suspendă turneul pentru verificări.':victory?'Ai văzut viitorul de luni. La fotbal cum stai?':'Așa se duce o coroană. Mai avem și meciuri!')+'</p></div>'+summary()+recap()
+ }else{
+  const valid=r===0?names[state.picks[0]]:pairs().every((p,i)=>p.includes(state.picks[i]))
+  html=r===0?'<h2>Alege campionul <small>+30 PCT</small></h2><p id="rules">Până luni seara alege definitiv campionul pentru 30 de puncte, apoi alege învingătorii înaintea fiecărei runde. Fiecare duel e 50/50 și îți aduce 5 puncte marți, 10 joi sau 30 sâmbătă, până la 100 în total.</p><div class="grid">'+names.map((_,i)=>card(i,0)).join('')+'</div>':
+  '<div class="row"><h2>'+days[r]+' · '+rounds[r]+'</h2><small>'+pairs().length+' × '+pts[r]+' PCT</small></div>'+summary()+'<p>Alege câte un învingător pentru fiecare duel.</p>'+pairs().map((p,j)=>'<div class="grid duel">'+p.map(i=>card(i,j)).join('')+'</div>').join('')
+  html+='<div class="dock"><button class="action" id="lock" '+(valid?'':'disabled')+'>'+(r?'Închide votul · '+state.picks.filter(Number.isInteger).length+'/'+pairs().length:valid?'Confirmă · '+names[state.picks[0]]:'Alege un luptător')+'</button></div>'+recap()
+ }
+ $('view').innerHTML=html
+}
+function confirmAction(title,text,yes,fn){
+ const modal=$('modal')
+ $('question').textContent=title
+ $('desc').textContent=text
+ $('yes').textContent=yes
+ modal.returnValue=''
+ modal.onclose=()=>{if(modal.returnValue==='yes'){fn();render();window.scrollTo(0,0)}}
+ modal.showModal()
+}
+$('reset').onclick=()=>confirmAction('Reîncepi turneul?','Se șterg doar alegerile și punctele din această simulare.','Reîncepe',()=>{state=initial();save()})
+function revealAll(){state.shown=state.games.at(-1).length;save();render()}
+$('view').onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ if(b.id==='fast'){finish();return}
+ if(playing)return
+ if(b.dataset.f!==undefined){
+  if(!sound&&window.SFX?.enabled!==false&&!explicitMute)audio(true)
+  state.picks[+b.dataset.j]=+b.dataset.f
+  save();render()
+ }else if(b.id==='lock'){
+  if(!phase())confirmAction('Confirmi '+names[state.picks[0]]+'?','Alegerea rămâne blocată până la finalul turneului.','Da, acesta e campionul meu',lockRound)
+  else confirmAction('Închizi pronosticurile?','În demo, confirmarea simulează termenul rundei. Rezultatele rămân aceleași la reluare.','Închide și trage la sorți',lockRound)
+ }else if(b.id==='watch')play(state.games.length-1,state.shown,false)
+ else if(b.id==='skip')revealAll()
+ else if(b.dataset.replay)play(...b.dataset.replay.split(',').map(Number),true)
+ else if(b.id==='back'){render();window.scrollTo(0,0)}
+}
+let explicitMute=false
+$('sound').addEventListener('click',()=>{explicitMute=!sound})
+let finish=()=>{}
+function play(r,j,replay){
+ const m=state.games[r][j],a=m.pair[0],b=m.pair[1],side=m.win===a?1:-1
+ playing=true
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!sound&&!explicitMute&&window.SFX?.enabled!==false)audio(true)
+ else if(sound)window.SFX?.unlock()
+ $('banner').hidden=$('steps').hidden=$('reset').disabled=true
+ $('stage').hidden=false
+ $('left').innerHTML=weapon(a)
+ $('right').innerHTML=weapon(b)
+ $('round').textContent=rounds[r+1]+'  ◆  '+(j+1)+' / '+state.games[r].length
+ $('view').innerHTML='<div id="fight"><div class="pair">'+names[a]+'<small>VS</small>'+names[b]+'</div><p>Pronosticul tău · '+names[m.pick]+'</p><button class="quiet" id="fast">Sari la rezultat ›</button></div>'
+ window.scrollTo(0,0)
+ arena(r+1)
+ const c=$('dust').getContext('2d')
+ const start=performance.now()
+ let last=-1
+ // Keyframes: time, left and right displacement (%), blade angles, caption.
+ const frames=[
+ [0,-65,65,-35,35,'Se deschid porțile'],[2,-23,23,12,-12,'În gardă!'],
+ [4,-18,18,-34,-10,'Primul atac'],[4.45,-8,8,47,-28,'Parată!'],[5.6,-22,27,8,-9,''],
+ [7,-21,18,4,50,'Contraatac'],[7.45,-7,7,23,-60,'La un fir de păr'],[8.7,-30,20,-7,6,''],
+ [10,-7,7,52,-52,'Al treilea schimb'],[11,-16,16,6,-6,''],[12,-24,24,-48,48,'O clipă de liniște…'],
+ [13.6,-6,6,56,-56,'Lovitura decisivă'],[14.7,side===1?0:-38,side===1?38:0,side===1?2:-120,side===1?120:-2,'Dezarmare!'],
+ [16,side===1?0:-70,side===1?70:0,0,0,names[m.win]+' câștigă!'],[18,0,0,0,0,'']]
+ finish=()=>{
+  if(!playing)return
+  cancelAnimationFrame(anim);playing=false
+  window.SFX?.stopAll()
+  if(!replay){state.shown=j+1;save()}
+  render()
+  const won=m.pick===m.win
+  $('view').innerHTML='<div class="center"><small>'+(replay?'RELUARE':rounds[r+1].toUpperCase())+'</small><h2>♛ '+names[m.win]+' câștigă</h2><h3 class="gold">+'+(won?pts[r+1]:0)+' pct'+(r===2&&m.win===state.champ?' · +30 campion':'')+'</h3><p>'+(won?'Ai citit lupta. Sau ai apăsat bine.':'Două variante. Ai ales-o pe cealaltă.')+'</p><button class="action" id="back">'+(replay?'Înapoi':pending()?'Următorul duel':phase()===4?'Vezi punctajul final':'Continuă spre '+rounds[phase()].toLowerCase())+'</button></div>'+summary()+recap()
+ }
+ function tick(now){
+  const t=Math.max(0,(now-start)/1000)
+  if(t>=18){finish();return}
+  let k=0
+  while(frames[k+1][0]<=t)k++
+  const f=frames[k],next=frames[k+1],d=t-f[0],u=d/(next[0]-f[0]),mix=u*u*(3-2*u)
+  if(last!==k){
+   last=k;$('caption').textContent=f[5]
+   if(k===0)cue('horn')
+   if(k===3||k===11)cue('clash')
+  }
+  $('progress').style.transform='scaleX('+t/18+')'
+  c.clearRect(0,0,840,740)
+  for(let n=0;n<2;n++){
+   const el=$(n?'right':'left'),lost=m.pair[n]!==m.win
+   const value=x=>f[x]+(next[x]-f[x])*mix
+   const fall=lost?Math.max(0,Math.min(1,(t-13.6)/1.2)):0
+   el.style.opacity=lost?Math.max(0,Math.min(1,16-t)):1
+   el.style.transform=reduced?'translateX('+(n?22:-22)+'%)':'translate('+value(n+1)+'%,'+fall*65+'%) rotate('+value(n+3)+'deg) scale('+(!lost&&t>15?1+.2*Math.min(t-15,1):1)+')'
+  }
+  if(!reduced&&[3,5,8,11].includes(k)&&d<1){
+   c.fillStyle='rgba(255,230,150,'+(1-d)+')'
+   for(let z=1;z<76;z++){
+    const v=d*(180+z*6)
+    c.fillRect(420+v*Math.sin(z*12),315+v*Math.cos(z*12)+220*d*d,3+z%8,4)
+   }
+  }
+  anim=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
+render()
+</script>
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fețele lui Arya · PLAY LEAGUE</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#E0BC4A;--txt:#e9e4d8;--mut:#9d978a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#07080b;color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100%}
+.app{max-width:440px;margin:0 auto;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:14px 14px 28px;position:relative;z-index:1}
+.screen.on{display:block;animation:fadein .5s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+h1{font-family:Cinzel,'Trajan Pro',Georgia,serif;font-size:29px;line-height:1.12;text-align:center;letter-spacing:1px;color:var(--g);text-shadow:0 2px 14px #000,0 0 30px rgba(224,188,74,.25)}
+h2{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:18px;text-align:center}
+.kicker{font-family:Oswald,sans-serif;letter-spacing:4px;font-size:11px;text-align:center;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.card{background:rgba(20,21,27,.82);border:1px solid rgba(224,188,74,.22);border-radius:16px;padding:12px 14px;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rules{font-size:14px;line-height:1.5}
+.small{font-size:12px;color:var(--mut);line-height:1.45}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;margin-top:12px;font-family:Oswald,sans-serif;font-weight:600;font-size:18px;letter-spacing:3px;text-transform:uppercase;color:#1b1304;background:linear-gradient(180deg,#f3d77c,#E0BC4A 50%,#a8862a);box-shadow:0 6px 22px rgba(224,188,74,.28),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer}
+.btn:disabled{filter:grayscale(1) brightness(.55);box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--g);border:1px solid rgba(224,188,74,.45);box-shadow:none;font-size:14px;min-height:44px}
+.mute{position:fixed;top:10px;right:max(10px,calc(50% - 210px));z-index:90;width:44px;height:44px;border-radius:50%;border:1px solid rgba(224,188,74,.35);background:rgba(8,9,12,.72);font-size:19px;cursor:pointer}
+.field{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px}
+.field span{flex:0 0 74px;color:var(--mut)}
+.field select,.field label{flex:1;min-width:0;min-height:44px;border-radius:12px;background:#111218;color:var(--txt);border:1px solid rgba(255,255,255,.12);padding:0 12px;font:13px Inter,system-ui,sans-serif}
+.field label{display:flex;align-items:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field label b{overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ph{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(224,188,74,.5);background:radial-gradient(ellipse at 50% 30%,#2b2622,#0b0a0c 75%);box-shadow:inset 0 0 0 4px #0b0a0c,inset 0 0 0 5px rgba(224,188,74,.25),0 10px 30px #000}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph em{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:italic 10px Cinzel,Georgia,serif;color:var(--mut);letter-spacing:1px}
+.ph strong{position:absolute;left:0;right:0;bottom:23px;text-align:center;font:600 12px Cinzel,Georgia,serif;color:var(--g);text-shadow:0 1px 6px #000}
+.pf{width:44px;height:56px;border-radius:10px;object-fit:cover;object-position:50% 15%;border:1.5px solid var(--hc,#777);background:#111}
+.vs{display:flex;align-items:center;justify-content:center;gap:12px}
+.vs .pl{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font:600 14px Oswald,sans-serif;letter-spacing:.5px}
+.vs .pl:last-child{flex-direction:row-reverse;text-align:right}
+.vs .pl small{display:block;font:11px Inter,sans-serif;color:var(--mut)}
+.vs i{font:700 15px Cinzel,Georgia,serif;color:var(--g);font-style:normal}
+.pts{font:700 74px/1 Oswald,sans-serif;text-align:center;color:var(--g);text-shadow:0 0 36px rgba(224,188,74,.4);margin:6px 0 0}
+.pts small{font-size:18px;letter-spacing:3px;color:var(--mut)}
+.quip{font:italic 15px/1.5 Cinzel,Georgia,serif;text-align:center;padding:4px 6px}
+.list .row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.list .row .pf{width:32px;height:40px;border-radius:7px}
+.list .row b{margin-left:auto;font:600 17px Oswald,sans-serif;color:var(--g)}
+.list .row.me{background:linear-gradient(90deg,rgba(224,188,74,.16),transparent);border-radius:8px}
+.list h2{font-size:13px;color:var(--mut);margin-bottom:6px}
+.frames{display:flex;justify-content:center;gap:14px}
+.frames .ph{width:148px;height:196px}
+
+body{background:radial-gradient(ellipse at 50% 0,#241a14,#060506 70%)}
+#start h1{margin:44px 0 6px}
+.wall{position:relative;margin:10px -14px 0;padding:16px 12px 30px;background:radial-gradient(ellipse at 50% 108%,rgba(255,150,50,.24),transparent 55%),repeating-linear-gradient(0deg,transparent 0 52px,rgba(0,0,0,.6) 52px 55px,rgba(255,255,255,.035) 55px 56px),repeating-linear-gradient(90deg,#17151a 0 63px,#09080a 63px 66px,#1b181c 66px 141px,#09080a 141px 144px,#131116 144px 190px,#09080a 190px 193px);box-shadow:inset 0 0 70px 18px #030203}
+.faces{display:grid;gap:12px;justify-content:center;grid-template-columns:repeat(3,1fr);position:relative}
+.faces.n4{grid-template-columns:repeat(2,142px)}
+.niche{position:relative;border:0;padding:0;aspect-ratio:100/130;border-radius:50% 50% 14px 14px/38% 38% 14px 14px;background:radial-gradient(ellipse at 50% 55%,#060405 40%,#19140f);box-shadow:inset 0 6px 18px #000,0 0 0 2px #2a241f,0 0 0 4px #0a0809,0 10px 22px #000;cursor:pointer;overflow:visible;color:inherit;transition:box-shadow .25s}
+.niche>svg.mask{position:absolute;inset:6% 7% 7%;width:86%;height:87%;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s,filter .3s;filter:drop-shadow(0 6px 10px #000);animation:candle 3.2s ease-in-out infinite}
+@keyframes candle{0%,100%{filter:brightness(1) drop-shadow(0 6px 10px #000)}40%{filter:brightness(.86) drop-shadow(0 6px 10px #000)}65%{filter:brightness(1.08) drop-shadow(0 6px 10px #000)}}
+.niche .who{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .45s}
+.niche .who img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.niche.open .who{opacity:1}.niche.open>svg.mask{transform:translateY(-58%) scale(.55);opacity:0}
+.niche.sel{box-shadow:inset 0 6px 18px #000,0 0 0 2px var(--g),0 0 22px rgba(224,188,74,.45)}
+.strikemode .niche.sel{box-shadow:inset 0 6px 18px #000,0 0 0 2px #c4383c,0 0 22px rgba(196,56,60,.55)}
+.niche.hit{box-shadow:0 0 0 3px #e0423f,0 0 34px #c22;animation:jolt .4s}
+.niche.miss{box-shadow:0 0 0 2px #8a929c,0 0 16px rgba(160,175,190,.35)}
+@keyframes jolt{25%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
+.tags{position:absolute;left:0;right:0;bottom:-9px;display:flex;justify-content:center;gap:4px;z-index:3}
+.tags i{width:22px;height:22px;border-radius:50%;background:var(--g);color:#1b1304;font:700 12px/22px Oswald,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px #000}
+.strikemode .tags i{background:#c4383c;color:#fff}
+.candles{display:flex;justify-content:space-between;padding:0 16px;margin-top:6px;height:34px;align-items:flex-end;position:relative;margin-bottom:-30px}
+.candles span{width:7px;height:18px;border-radius:2px;background:linear-gradient(90deg,#8d7d62,#e6d8b6 45%,#75664f);position:relative}
+.candles span:nth-child(even){height:11px}
+.candles span:before{content:"";position:absolute;left:0;top:-13px;width:7px;height:13px;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 70%,#fff6c8,#ffb03a 55%,rgba(255,90,0,0));box-shadow:0 0 16px 7px rgba(255,150,40,.3);animation:fl .9s ease-in-out infinite alternate}
+.candles span:nth-child(3n):before{animation-delay:.4s}
+@keyframes fl{to{transform:scale(.82,1.12) rotate(3deg)}}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-right:52px;min-height:44px}
+.rh h2{font-size:17px}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:5px;border-radius:3px;background:#2a262b}.dots i.on{background:var(--g)}
+.prompt{text-align:center;margin-top:14px;font:600 19px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.prompt small{display:block;font:13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-top:3px}
+.strikemode .prompt{color:#ff8a86}
+.row2{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.score div{display:flex;align-items:center;gap:8px;font:600 14px Oswald,sans-serif;min-width:0}
+.score div:last-child{justify-content:flex-end}
+.score b{font:700 30px Oswald,sans-serif;color:var(--g);white-space:nowrap}
+.needle{position:fixed;z-index:30;width:10px;height:112px;margin:-4px 0 0 -5px;pointer-events:none;filter:drop-shadow(0 0 7px rgba(220,235,255,.9))}
+#verdict{position:absolute;left:14px;right:14px;top:36%;z-index:20;text-align:center;padding:18px;border-radius:18px;background:rgba(9,7,9,.94);border:1px solid var(--g);box-shadow:0 20px 50px #000;font:700 24px Cinzel,Georgia,serif;color:var(--g);display:none;animation:pop .4s}
+#verdict small{display:block;margin-top:6px;font:14px Inter,sans-serif;color:var(--txt)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+</style></head><body>
+<div class="app">
+<button class="mute" id="mute" aria-label="sunet">🔊</button>
+
+<section class="screen on" id="start">
+  <h1>FEȚELE<br>LUI ARYA</h1>
+  <div class="kicker">Surpriză mică · duel 1v1 · max 100</div>
+  <div class="frames" style="margin-top:12px"><div class="ph" id="f1"></div><div class="ph" id="f2"></div></div>
+  <div class="card rules">3 runde: în fiecare te ascunzi de 3 ori în spatele uneia dintre fețele de pe zid, apoi lovești de 3 ori cu acul ca să-l găsești pe adversar. Cine nimerește mai des ia runda (20, 30, 50 de puncte; la egal se împart), max 100.</div>
+  <div class="card"><div class="field"><span>Joci ca</span><select id="who"></select></div>
+    <div class="field" style="margin-top:8px"><span>Muzica</span><label><b id="mname">Alege un fișier audio</b><input type="file" accept="audio/*" id="mfile" hidden></label></div></div>
+  <button class="btn" id="play">Joacă</button>
+</section>
+<section class="screen" id="choose">
+  <div class="rh"><h2 id="rname"></h2><div class="dots" id="dots"></div></div>
+  <div class="card" id="vs0" style="padding:8px 10px"></div>
+  <div class="prompt" id="prompt"></div>
+  <div class="wall"><div class="faces" id="faces"></div><div class="candles"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="row2"><button class="btn ghost" id="undo">Șterge</button><button class="btn" id="ok"></button></div>
+</section>
+<section class="screen" id="reveal">
+  <div class="rh"><h2 id="r2name"></h2></div>
+  <div class="card score" id="score"></div>
+  <div class="prompt" id="banner" style="min-height:52px"></div>
+  <div class="wall"><div class="faces" id="faces2"></div><div class="candles"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div id="verdict"></div>
+  <button class="btn ghost" id="skip">Sari la rezultat</button>
+</section>
+<section class="screen" id="result">
+  <div class="kicker" style="margin-top:14px">Sala Fețelor</div>
+  <h2 id="rtitle"></h2>
+  <div class="pts" id="pts"><span>0</span> <small>PUNCTE</small></div>
+  <div class="card quip" id="quip"></div>
+  <div class="card" id="sum"></div>
+  <div class="card list" id="list"></div>
+  <button class="btn ghost" id="again">Joacă din nou (demo)</button>
+</section>
+</div>
+<script>window.SFX_MAP={hit:"sabii",clash:"sabii"}</script><script src="../sfx-real.js"></script>
+<script>
+{
+window.SFX=window.SFX||{unlock(){},asked(){return true},enabled:true,setEnabled(){},play(){return 0},stopAll(){}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)], wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sfx=(n,o)=>{try{SFX.play(n,o)}catch(e){}};
+const HOUSE={stark:['Stark','#b8c4cc'],lannister:['Lannister','#e9b949'],baratheon:['Baratheon','#f2c230'],targaryen:['Targaryen','#ea5a3c']};
+const RIVAL={stark:'lannister',lannister:'stark',baratheon:'targaryen',targaryen:'baratheon'};
+const PLAYERS=[['luck87','Luck87','stark'],['utzy','Utzy','stark'],['cristian','Cristian','stark'],['sammy20','sammy20','stark'],
+['ursuleo','UrsuLeo','lannister'],['vladinhuu','vladinhuu','lannister'],['doctoru','Doctoru','lannister'],['pannnnn','Pannnnn','lannister'],
+['ghioca','ghioca','baratheon'],['bogdanb','Bogdan B','baratheon'],['sexu-ciobanu','Lauren8486','baratheon'],['alex-nicoara','Robert','baratheon'],
+['adireal','AdiReal','targaryen'],['bona','Bona','targaryen'],['vikigbt','VikiGBT','targaryen'],['rzvn','RLeonardoo','targaryen']]
+.map(([id,name,house])=>({id,name,house}));
+const pf=p=>`<img class="pf" src="img/p/${p.id}.webp" alt="" style="--hc:${HOUSE[p.house][1]}">`;
+let ME=PLAYERS[0];
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+/* muzică de fundal: fișier ales de Lu, ținut minte în IndexedDB */
+const music=new Audio();music.loop=true;music.volume=.5;let musicUrl=null;
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('pl_s5_mici',1);r.onupgradeneeded=()=>r.result.createObjectStore('music');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function setMusic(file,name){if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);music.src=musicUrl;$('#mname').textContent='🎵 '+name}
+async function loadMusic(){try{const db=await idb();const q=db.transaction('music').objectStore('music').get(GAME);q.onsuccess=()=>{if(q.result)setMusic(q.result.blob,q.result.name);else defMusic()};q.onerror=defMusic}catch(e){defMusic()}}
+function defMusic(){fetch('../audio/muzica.mp3').then(r=>r.blob()).then(b=>{if(!musicUrl)setMusic(b,'Muzica sezonului')}).catch(()=>{})}
+function startMusic(){if(musicUrl&&SFX.enabled!==false)music.play().catch(()=>{})}
+function paintMute(){$('#mute').textContent=SFX.enabled===false?'🔇':'🔊'}
+function initShell(){
+  const sel=$('#who');
+  if(sel){sel.innerHTML=PLAYERS.map(p=>`<option value="${p.id}">${p.name} (${HOUSE[p.house][0]})</option>`).join('');
+    try{const s=localStorage.getItem('pl_s5_me');if(PLAYERS.some(p=>p.id===s))sel.value=s}catch(e){}}
+  $('#mfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;setMusic(f,f.name);
+    try{const db=await idb();db.transaction('music','readwrite').objectStore('music').put({blob:f,name:f.name},GAME)}catch(x){}};
+  $('#mute').onclick=()=>{const on=SFX.enabled===false;SFX.setEnabled(on);if(on){SFX.unlock();if($('.screen.on').id!=='start')startMusic()}else{music.pause();SFX.stopAll()}paintMute()};
+  $('#play').onclick=()=>{SFX.unlock();if(sel){ME=PLAYERS.find(p=>p.id===sel.value)||ME;try{localStorage.setItem('pl_s5_me',ME.id)}catch(e){}}startMusic();newGame()};
+  $('#again').onclick=()=>{SFX.stopAll();newGame()};
+  paintMute();loadMusic();
+}
+const rival=()=>pick(PLAYERS.filter(p=>p.house===RIVAL[ME.house]));
+function vsHTML(a,b){return `<div class="vs"><div class="pl">${pf(a)}<div>Tu<small>${a.name}</small></div></div><i>VS</i><div class="pl">${pf(b)}<div>${b.name}<small>Casa ${HOUSE[b.house][0]}</small></div></div></div>`}
+function finishedList(myPts,pool,skip){
+  const others=PLAYERS.filter(p=>p.id!==ME.id&&(!skip||p.id!==skip.id)).sort(()=>Math.random()-.5).slice(0,5);
+  const rows=others.map(p=>({p,pts:pick(pool)}));if(skip)rows.push({p:skip,pts:skip.pts});rows.push({p:ME,pts:myPts,me:true});
+  rows.sort((a,b)=>b.pts-a.pts);
+  $('#list').innerHTML='<h2>Au terminat jocul</h2>'+rows.map(r=>`<div class="row${r.me?' me':''}">${pf(r.p)}<span>${r.p.name}${r.me?' (tu)':''}</span><b>${r.pts}</b></div>`).join('');
+}
+function countUp(el,to){let t0=null;const f=t=>{t0??=t;const k=Math.min(1,(t-t0)/900);el.firstChild.textContent=Math.round(to*k);if(k<1)requestAnimationFrame(f)};el.firstChild.textContent='0';requestAnimationFrame(f)}
+/* siluete pentru cadrele „aici vine imaginea” */
+const SIL={
+arya:`<path d="M62 196 C62 150 72 126 88 118 C80 112 74 102 73 88 C68 60 80 44 102 44 C124 44 134 60 129 86 C128 102 122 112 114 118 C132 126 142 150 144 196Z"/><path d="M73 90 C66 56 82 40 103 41 C126 42 136 58 130 92 C127 74 121 66 116 62 C102 72 86 72 78 68 C75 74 74 82 73 90Z" fill="#050406"/><path d="M38 186 L122 122" stroke="#aeb9c4" stroke-width="1.6" fill="none"/><path d="M115 120 L129 132 M122 126 L134 115" stroke="#c9a64a" stroke-width="3" fill="none"/>`,
+fara:`<path d="M38 196 C40 150 52 132 68 122 C62 70 74 34 100 30 C126 34 138 70 132 122 C150 132 160 150 162 196Z"/><path d="M80 66 C84 52 116 52 120 66 C124 92 112 114 100 116 C88 114 76 92 80 66Z" fill="#6f665a" opacity=".55"/>`,
+varys:`<path d="M26 196 C30 150 46 124 80 112 C70 102 68 86 70 72 C73 50 85 40 101 40 C118 40 130 52 131 72 C132 88 129 102 121 112 C154 124 170 150 174 196Z"/><path d="M52 134 C68 158 86 162 100 160 C114 162 132 158 148 134 C150 156 134 176 112 174 L100 170 L88 174 C66 176 50 156 52 134Z" fill="#27202a"/><path d="M100 118 V160 M100 172 V196 M78 114 Q100 132 122 114" stroke="#c9a64a" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`};
+const frame=(k,label)=>`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" fill="#151217" style="filter:drop-shadow(0 0 7px rgba(224,188,74,.5))">${SIL[k]}</svg>${label?`<strong>${label}</strong><em>aici vine imaginea</em>`:''}`;
+
+const GAME='arya';
+
+$('#f1').innerHTML=frame('arya','Arya');$('#f2').innerHTML=frame('fara','Omul fără chip');
+const VAL=[20,30,50],NF=[4,3,3];
+/* mască palidă, umbrită, generată în SVG */
+function mask(i){
+  const tone=['#e4d9c6','#cfc6b8','#dccab2','#c9c3ba','#e8e0d2','#cbb9a2','#d6d0c4','#dfd0bc','#c4bcb0','#e1d6c8'][i%10];
+  const w=[37,34,39,35,33,38,36,34,39,35][i%10], chin=[121,126,118,124,128,119,122,125,117,123][i%10];
+  const closed=[1,0,0,1,0,1,0,0,1,0][i%10], mouth=[0,1,2,3,0,2,1,3,0,1][i%10], id='m'+i;
+  const face=`M50 6 C${50+w*.8} 6 ${50+w+3} 30 ${50+w} 58 C${50+w-2} 88 ${64} ${chin-4} 50 ${chin} C36 ${chin-4} ${50-w+2} 88 ${50-w} 58 C${50-w-3} 30 ${50-w*.8} 6 50 6Z`;
+  const eye=s=>{const x=50+s*16;return `<ellipse cx="${x}" cy="57" rx="13" ry="10" fill="#2a1c17" opacity=".55" filter="url(#${id}b)"/>`+(closed
+    ?`<path d="M${x-9} 57 Q${x} 50 ${x+9} 57 Q${x} 63 ${x-9} 57Z" fill="${tone}" opacity=".85"/><path d="M${x-9} 58 Q${x} 63 ${x+9} 58" stroke="#3a2a22" stroke-width="1.3" fill="none"/>`
+    :`<path d="M${x-9} 58 Q${x} 50 ${x+9} ${57+s*(i%3-1)} Q${x} 64 ${x-9} 58Z" fill="#050304"/><path d="M${x-10} 56 Q${x} 47.5 ${x+10} 55" stroke="#4a362b" stroke-width="1.1" fill="none" opacity=".8"/>`)+`<path d="M${x-12} ${47+(i%4===2?s*-2:0)} Q${x} ${40+(i%3)*2} ${x+12} ${47+(i%4===2?s*2:0)}" stroke="#3b2b22" stroke-width="3.2" fill="none" opacity=".45" filter="url(#${id}a)"/>`};
+  const m=[`<path d="M37 97 Q44 93 50 95 Q56 93 63 97 Q50 99 37 97Z" fill="#6b3f3a"/><path d="M39 98 Q50 106 61 98 Q50 100 39 98Z" fill="#8a5a50"/>`,
+   `<path d="M38 96 Q50 92 62 96 Q50 110 38 96Z" fill="#100807"/><path d="M38 96 Q50 92 62 96" stroke="#7b4a41" stroke-width="2.4" fill="none"/>`,
+   `<path d="M36 99 Q50 93 64 99" stroke="#5d352f" stroke-width="2.6" fill="none"/><path d="M42 102 Q50 105 58 102" stroke="#8a5a50" stroke-width="2" fill="none"/>`,
+   `<path d="M37 95 Q50 104 64 93" stroke="#5d352f" stroke-width="2.8" fill="none"/>`][mouth];
+  return `<svg class="mask" viewBox="0 0 100 132" style="animation-delay:-${(i*.7)%3}s">
+  <defs><radialGradient id="${id}g" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="${tone}"/><stop offset=".55" stop-color="${tone}" stop-opacity=".82"/><stop offset="1" stop-color="#2b221d"/></radialGradient>
+  <linearGradient id="${id}w" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".35"/><stop offset=".55" stop-color="#ff9a3c" stop-opacity="0"/></linearGradient>
+  <filter id="${id}b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter><filter id="${id}a" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="1.1"/></filter><clipPath id="${id}c"><path d="${face}"/></clipPath></defs>
+  <path d="${face}" fill="#0a0706"/><path d="${face}" fill="url(#${id}g)"/>
+  <g clip-path="url(#${id}c)"><ellipse cx="${50+w}" cy="66" rx="15" ry="58" fill="#120c0a" opacity=".65" filter="url(#${id}b)"/>
+  <ellipse cx="28" cy="86" rx="9" ry="14" fill="#3c2a21" opacity=".35" filter="url(#${id}b)"/><ellipse cx="72" cy="86" rx="9" ry="14" fill="#2c1d16" opacity=".55" filter="url(#${id}b)"/>
+  ${eye(-1)}${eye(1)}
+  <path d="M53 52 Q55 70 59 80 Q54 84 50 83" fill="#3a2a21" opacity=".4" filter="url(#${id}a)"/><path d="M48 54 Q47 70 45 78" stroke="#fff6e6" stroke-width="2" opacity=".35" fill="none" filter="url(#${id}a)"/>
+  <path d="M43 81 Q45 84 48 82 M52 82 Q55 84 57 81" stroke="#3a241c" stroke-width="1.4" fill="none"/>
+  <ellipse cx="50" cy="107" rx="12" ry="3.5" fill="#2c1d16" opacity=".4" filter="url(#${id}a)"/>${m}
+  ${i%3===1?'<path d="M62 9 L58 24 L65 33 L61 47" stroke="#2a1c15" stroke-width=".8" fill="none"/>':''}${i%4===3?'<path d="M30 70 l5 22 l-3 8" stroke="#2a1c15" stroke-width=".7" fill="none"/>':''}
+  <rect width="100" height="132" fill="url(#${id}w)"/></g></svg>`;
+}
+const OFF=[0,4,7];
+function wall(el,r,who){el.className='faces'+(NF[r]===4?' n4':'');el.innerHTML=Array.from({length:NF[r]},(_,f)=>`<button class="niche" data-f="${f}">${who?'<span class="who"><img alt=""></span>':''}${mask(OFF[r]+f)}<span class="tags"></span></button>`).join('')}
+let opp,R,phase,picks,mine,their,run=0;
+function newGame(){
+  run++;opp=rival();R=0;mine=[];
+  their=NF.map(n=>({h:[rnd(n),rnd(n),rnd(n)],s:[rnd(n),rnd(n),rnd(n)]}));
+  $('#vs0').innerHTML=vsHTML(ME,opp);startRound();show('choose');
+}
+function startRound(){mine[R]={h:[],s:[]};phase='h';$('#rname').textContent=`Runda ${R+1} din 3 · ${VAL[R]}p`;
+  $('#dots').innerHTML=[0,1,2].map(i=>`<i class="${i<=R?'on':''}"></i>`).join('');wall($('#faces'),R);
+  $$('#faces .niche').forEach(b=>b.onclick=()=>{if(picks.length>=3)return;picks.push(+b.dataset.f);sfx(phase==='h'?'whisper':'swing');paint()});
+  setPhase('h')}
+function setPhase(p){phase=p;picks=mine[R][p];$('#choose').classList.toggle('strikemode',p==='s');paint()}
+function paint(){
+  const n=picks.length,h=phase==='h';
+  $('#prompt').innerHTML=n<3?(h?`Ascunde-te · ${n+1} din 3<small>Atinge fața în spatele căreia stai.</small>`:`Lovește · ${n+1} din 3<small>Unde crezi că se ascunde ${opp.name}?</small>`)
+    :(h?`Ești ascuns<small>Ordinea contează. Confirmi?</small>`:`Acul e ascuțit<small>Confirmi loviturile?</small>`);
+  $$('#faces .niche').forEach(b=>{const f=+b.dataset.f,t=picks.map((x,i)=>x===f?`<i>${i+1}</i>`:'').join('');b.querySelector('.tags').innerHTML=t;b.classList.toggle('sel',!!t)});
+  $('#undo').disabled=!n;$('#undo').style.opacity=n?1:.35;
+  $('#ok').disabled=n<3;$('#ok').textContent=h?'La atac':R<2?'Runda '+(R+2):'Dezvăluie';
+}
+$('#undo').onclick=()=>{picks.pop();paint()};
+$('#ok').onclick=()=>{if(phase==='h'){sfx('unsheath');setPhase('s')}else if(R<2){R++;sfx('seal');startRound();window.scrollTo(0,0)}else waitOpp()};
+async function waitOpp(){const k=run;$('#ok').disabled=true;$('#undo').disabled=true;$('#ok').textContent='Aștepți…';$('#prompt').innerHTML=`${opp.name} își alege fețele<small>În jocul real primești rezultatul când termină.</small>`;sfx('seal');await wait(1600);if(k===run)reveal()}
+const roundPts=(a,b,v)=>a>b?v:a===b?v/2:0;
+function tally(){let m=0,t=0;const rows=mine.map((c,r)=>{const a=c.s.filter((x,i)=>x===their[r].h[i]).length,b=their[r].s.filter((x,i)=>x===c.h[i]).length;const pm=roundPts(a,b,VAL[r]),pt=roundPts(b,a,VAL[r]);m+=pm;t+=pt;return{a,b,pm,pt}});return{m,t,rows}}
+function needle(target){
+  const r=target.getBoundingClientRect(),n=document.createElement('div');n.className='needle';
+  n.innerHTML=`<svg width="10" height="112" viewBox="0 0 10 112"><defs><linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#6d7783"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#6d7783"/></linearGradient></defs><path d="M5 0 L7 74 L3 74Z" fill="url(#bl)"/><rect x="0" y="74" width="10" height="3.5" rx="1.5" fill="#c9a64a"/><rect x="3.3" y="77" width="3.4" height="26" rx="1.6" fill="#2c2019"/><circle cx="5" cy="107" r="3.6" fill="#c9a64a"/></svg>`;
+  document.body.appendChild(n);const x=r.left+r.width/2,y=r.top+r.height*.45;n.style.left=x+'px';n.style.top=y+'px';
+  n.animate([{transform:`translate(${(x>innerWidth/2?-1:1)*30}px,330px) scale(1.7)`,opacity:0},{opacity:1,offset:.25},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.5,0,.9,.6)'});
+  return n;
+}
+async function reveal(){
+  const k=run,dead=()=>k!==run||!$('#reveal').classList.contains('on');
+  show('reveal');let tm=0,tt=0;
+  const board=(a,b)=>$('#score').innerHTML=`<div>${pf(ME)}<span>Tu</span></div><b>${a} : ${b}</b><div><span>${opp.name}</span>${pf(opp)}</div>`;
+  for(let r=0;r<3;r++){
+    let a=0,b=0;board(0,0);$('#verdict').style.display='none';$('#r2name').textContent=`Runda ${r+1} · ${VAL[r]} puncte`;
+    $('#banner').innerHTML='';wall($('#faces2'),r,true);await wait(700);if(dead())return;
+    for(let i=0;i<3;i++)for(const side of [0,1]){
+      const strike=side?their[r].s[i]:mine[r].s[i],hide=side?mine[r].h[i]:their[r].h[i],victim=side?ME:opp,hit=strike===hide;
+      const ns=$$('#faces2 .niche');ns.forEach(x=>x.classList.remove('open','hit','miss'));
+      $('#banner').innerHTML=side?`${opp.name} lovește<small>Lovitura ${i+1}. Ține-ți răsuflarea.</small>`:`Lovești tu<small>Lovitura ${i+1}.</small>`;
+      $('#banner').style.color=side?'#ff8a86':'var(--g)';
+      ns[hide].querySelector('img').src=`img/p/${victim.id}.webp`;await wait(350);if(dead())return;
+      sfx('swing');const n=needle(ns[strike]);await wait(340);if(dead()){n.remove();return}
+      ns[hide].classList.add('open');ns[strike].classList.add(hit?'hit':'miss');sfx(hit?'hit':'block');
+      if(hit)side?b++:a++;board(a,b);
+      $('#banner').innerHTML=hit?(side?'Te-a găsit!<small>Fix sub nas erai.</small>':'Nimerit!<small>Fața a căzut.</small>'):(side?'Pe lângă<small>Ai scăpat.</small>':`Ratat<small>${opp.name} era în altă parte.</small>`);
+      await wait(1000);n.remove();if(dead())return;
+    }
+    const pm=roundPts(a,b,VAL[r]);tm+=pm;tt+=VAL[r]-pm;
+    $('#verdict').innerHTML=`${a>b?'Runda e a ta':a<b?'Runda '+opp.name:'Egalitate'}<small>${a} la ${b} · tu iei ${pm}, total ${tm}</small>`;$('#verdict').style.display='block';
+    sfx(a>b?'win':a<b?'lose':'coins');await wait(2100);if(dead())return;
+  }
+  result();
+}
+$('#skip').onclick=()=>result();
+function result(){
+  run++;$$('.needle').forEach(n=>n.remove());$('#verdict').style.display='none';
+  const {m,t,rows}=tally();
+  const [title,q]=m===100?['Fără chip, fără milă',['Trei runde, trei victorii. Adversarul tău cere analiza VAR.',`${opp.name} s-a ascuns ca un elefant după perdea.`]]
+   :m>t?['Ai câștigat duelul',['Ai ochi de asasin. Păcat că nu și la pronosticuri.',`${opp.name} rămâne fără față. La propriu și la figurat.`]]
+   :m===t?['Egalitate',['Doi asasini la fel de orbi. Sala Fețelor își cere scuze.','50–50. Exact ca șansele să recunoască vreunul că a avut noroc.']]
+   :m===0?['Masacru',['Ai dat cu acul în zid până s-a tocit. Croitoria nu e pentru toți.','Zero. Până și fețele de pe perete se uită ciudat la tine.']]
+   :['Ai pierdut duelul',['Te ascunzi ca omul care „nu vede mesajele” de pe grup.','Acul era în mâna ta. Talentul, nu.']];
+  $('#rtitle').textContent=title;$('#quip').textContent=pick(q);
+  $('#sum').innerHTML=rows.map((r,i)=>`<div class="small" style="display:flex;justify-content:space-between"><span>Runda ${i+1}: nimeriri ${r.a} – ${r.b}</span><b style="color:var(--g)">${r.pm}p din ${VAL[i]}</b></div>`).join('')+`<div class="small" style="margin-top:6px">${opp.name} a luat ${t}p.</div>`;
+  show('result');countUp($('#pts'),m);sfx(m>=t?'victory':'defeat');
+  finishedList(m,[0,20,25,30,35,45,50,60,70,75,80,100],{...opp,pts:t});
+}
+
+initShell();
+}
+</script></body></html>

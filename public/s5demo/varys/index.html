@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Șoaptele lui Varys · PLAY LEAGUE</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#E0BC4A;--txt:#e9e4d8;--mut:#9d978a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#07080b;color:var(--txt);font-family:Inter,system-ui,sans-serif;min-height:100%}
+.app{max-width:440px;margin:0 auto;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:14px 14px 28px;position:relative;z-index:1}
+.screen.on{display:block;animation:fadein .5s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+h1{font-family:Cinzel,'Trajan Pro',Georgia,serif;font-size:29px;line-height:1.12;text-align:center;letter-spacing:1px;color:var(--g);text-shadow:0 2px 14px #000,0 0 30px rgba(224,188,74,.25)}
+h2{font-family:Oswald,'Arial Narrow',sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:18px;text-align:center}
+.kicker{font-family:Oswald,sans-serif;letter-spacing:4px;font-size:11px;text-align:center;color:var(--mut);text-transform:uppercase;margin-bottom:4px}
+.card{background:rgba(20,21,27,.82);border:1px solid rgba(224,188,74,.22);border-radius:16px;padding:12px 14px;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rules{font-size:14px;line-height:1.5}
+.small{font-size:12px;color:var(--mut);line-height:1.45}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;margin-top:12px;font-family:Oswald,sans-serif;font-weight:600;font-size:18px;letter-spacing:3px;text-transform:uppercase;color:#1b1304;background:linear-gradient(180deg,#f3d77c,#E0BC4A 50%,#a8862a);box-shadow:0 6px 22px rgba(224,188,74,.28),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer}
+.btn:disabled{filter:grayscale(1) brightness(.55);box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.04);color:var(--g);border:1px solid rgba(224,188,74,.45);box-shadow:none;font-size:14px;min-height:44px}
+.mute{position:fixed;top:10px;right:max(10px,calc(50% - 210px));z-index:90;width:44px;height:44px;border-radius:50%;border:1px solid rgba(224,188,74,.35);background:rgba(8,9,12,.72);font-size:19px;cursor:pointer}
+.field{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13px}
+.field span{flex:0 0 74px;color:var(--mut)}
+.field select,.field label{flex:1;min-width:0;min-height:44px;border-radius:12px;background:#111218;color:var(--txt);border:1px solid rgba(255,255,255,.12);padding:0 12px;font:13px Inter,system-ui,sans-serif}
+.field label{display:flex;align-items:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field label b{overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ph{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(224,188,74,.5);background:radial-gradient(ellipse at 50% 30%,#2b2622,#0b0a0c 75%);box-shadow:inset 0 0 0 4px #0b0a0c,inset 0 0 0 5px rgba(224,188,74,.25),0 10px 30px #000}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph em{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:italic 10px Cinzel,Georgia,serif;color:var(--mut);letter-spacing:1px}
+.ph strong{position:absolute;left:0;right:0;bottom:23px;text-align:center;font:600 12px Cinzel,Georgia,serif;color:var(--g);text-shadow:0 1px 6px #000}
+.pf{width:44px;height:56px;border-radius:10px;object-fit:cover;object-position:50% 15%;border:1.5px solid var(--hc,#777);background:#111}
+.vs{display:flex;align-items:center;justify-content:center;gap:12px}
+.vs .pl{display:flex;align-items:center;gap:8px;min-width:0;flex:1;font:600 14px Oswald,sans-serif;letter-spacing:.5px}
+.vs .pl:last-child{flex-direction:row-reverse;text-align:right}
+.vs .pl small{display:block;font:11px Inter,sans-serif;color:var(--mut)}
+.vs i{font:700 15px Cinzel,Georgia,serif;color:var(--g);font-style:normal}
+.pts{font:700 74px/1 Oswald,sans-serif;text-align:center;color:var(--g);text-shadow:0 0 36px rgba(224,188,74,.4);margin:6px 0 0}
+.pts small{font-size:18px;letter-spacing:3px;color:var(--mut)}
+.quip{font:italic 15px/1.5 Cinzel,Georgia,serif;text-align:center;padding:4px 6px}
+.list .row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px}
+.list .row .pf{width:32px;height:40px;border-radius:7px}
+.list .row b{margin-left:auto;font:600 17px Oswald,sans-serif;color:var(--g)}
+.list .row.me{background:linear-gradient(90deg,rgba(224,188,74,.16),transparent);border-radius:8px}
+.list h2{font-size:13px;color:var(--mut);margin-bottom:6px}
+.frames{display:flex;justify-content:center;gap:14px}
+.frames .ph{width:148px;height:196px}
+
+body{background:radial-gradient(ellipse at 50% 20%,#2b140d,#070506 70%)}
+#start h1{margin:44px 0 6px}
+#start .ph{width:190px;height:236px;margin:12px auto 0}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-right:52px;min-height:44px}
+.rh h2{font-size:17px}
+.rh b{font:700 20px Oswald,sans-serif;color:var(--g)}
+.hall{position:relative;margin:8px -14px 0;height:420px;overflow:hidden;background:#0a0605}
+.hall>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.glow{position:absolute;width:190px;height:230px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,140,40,.42),rgba(255,90,20,.12) 55%,transparent);mix-blend-mode:screen;animation:flick 1.3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes flick{0%{opacity:.75;transform:scale(.96)}30%{opacity:1}60%{opacity:.82;transform:scale(1.03)}100%{opacity:.95}}
+.flame{position:absolute;width:16px;height:34px;border-radius:50% 50% 45% 45%/68% 68% 32% 32%;background:radial-gradient(ellipse at 50% 72%,#fff7cf,#ffb63a 40%,#e8551a 70%,transparent 72%);box-shadow:0 0 18px 6px rgba(255,130,30,.3);animation:fl .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes fl{to{transform:scale(.85,1.15) rotate(4deg)}}
+.stick{position:absolute;width:8px;height:44px;border-radius:2px;background:linear-gradient(90deg,#170d07,#5a3a20,#170d07)}
+.chests{position:absolute;left:4px;right:4px;bottom:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:3}
+.chest{background:none;border:0;padding:0;cursor:pointer;position:relative;color:var(--txt);min-width:0}
+.chest svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 8px 10px #000)}
+.chest span{display:block;font:600 12px Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;text-shadow:0 1px 4px #000;margin-top:2px}
+.chest .lid,.chest .lidopen,.chest .gold,.chest .void{transition:opacity .25s}
+.chest .lidopen,.chest .gold,.chest .void{opacity:0}
+.chest.open .lid{opacity:0}.chest.open .lidopen{opacity:1}
+.chest.open.g .gold{opacity:1}.chest.open.e .void{opacity:1}
+.chest.pointed svg{filter:drop-shadow(0 0 12px rgba(190,140,255,.85))}
+.chest.pointed:before{content:"";position:absolute;left:50%;top:-24px;margin-left:-9px;border:9px solid transparent;border-top:13px solid #c9a6ff;animation:bob .8s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #a06cff)}
+@keyframes bob{to{transform:translateY(7px)}}
+.chest.wait svg{animation:trem .45s linear infinite}
+@keyframes trem{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.beam{position:absolute;left:8%;right:8%;bottom:46px;height:190px;background:linear-gradient(0deg,rgba(255,214,100,.6),transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);pointer-events:none;animation:beam 2s ease forwards}
+@keyframes beam{0%{opacity:0}20%{opacity:1}100%{opacity:.35}}
+.coin{position:fixed;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#E0BC4A 55%,#8a6a16);z-index:30;pointer-events:none}
+.bird{position:absolute;width:34px;height:18px;z-index:4;pointer-events:none;left:0;top:0}
+.bird svg{width:100%;height:100%;overflow:visible;fill:#050304;filter:drop-shadow(0 0 2px rgba(255,160,80,.55))}
+.bird .w{transform-origin:17px 9px;animation:flap .22s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.7)}}
+.talk{display:flex;gap:10px;margin-top:-22px;position:relative;z-index:6;align-items:stretch}
+.talk .ph{flex:0 0 86px;height:112px}
+.bubble{flex:1;border-radius:16px 16px 16px 4px;padding:12px 14px;background:rgba(32,22,40,.95);border:1px solid rgba(190,140,255,.4);font:italic 14px/1.5 Cinzel,Georgia,serif;display:flex;align-items:center;min-height:112px}
+#next{visibility:hidden}
+.steps{display:flex;gap:8px;margin-top:10px}
+.steps div{flex:1;text-align:center;border-radius:12px;padding:6px;border:1px solid rgba(255,255,255,.1);font:600 13px Oswald,sans-serif;color:var(--mut)}
+.steps div.cur{border-color:var(--g);color:var(--g)}
+.steps div.w{background:rgba(224,188,74,.18);color:var(--g)}
+.steps div.l{background:rgba(120,30,30,.25);color:#d98a84}
+.rec{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;align-items:center}
+.rec:first-child{border:0}
+.rec em{font-style:normal;font:600 13px Oswald,sans-serif;color:var(--mut)}
+.rec b{color:var(--g);font:600 15px Oswald,sans-serif}
+.rec.lie{background:linear-gradient(90deg,rgba(150,90,230,.25),transparent);border-radius:8px;padding-left:6px}
+.rec.lie i{grid-column:2/4;font-style:normal;color:#cfa8ff;font:600 11px Oswald,sans-serif;letter-spacing:3px}
+</style></head><body>
+<div class="app">
+<button class="mute" id="mute" aria-label="sunet">🔊</button>
+
+<section class="screen on" id="start">
+  <h1>ȘOAPTELE<br>LUI VARYS</h1>
+  <div class="kicker">Surpriză mică · noroc · max 100</div>
+  <div class="ph" id="f1"></div>
+  <div class="card rules">3 runde, 3 cufere, aurul e într-unul singur. Varys îți șoptește unde e – dar te minte o singură dată din trei; alegi orice cufăr: 20, 30, 50 de puncte, max 100.</div>
+  <div class="card"><div class="field"><span>Joci ca</span><select id="who"></select></div>
+    <div class="field" style="margin-top:8px"><span>Muzica</span><label><b id="mname">Alege un fișier audio</b><input type="file" accept="audio/*" id="mfile" hidden></label></div></div>
+  <button class="btn" id="play">Joacă</button>
+</section>
+<section class="screen" id="game">
+  <div class="rh"><h2 id="rname"></h2><b id="total"></b></div>
+  <div class="steps" id="steps"></div>
+  <div class="hall" id="hall"></div>
+  <div class="talk"><div class="ph" id="f2"></div><div class="bubble" id="say"></div></div>
+  <button class="btn" id="next">Runda următoare</button>
+</section>
+<section class="screen" id="result">
+  <div class="kicker" style="margin-top:14px">Fortăreața Roșie</div>
+  <h2 id="rtitle"></h2>
+  <div class="pts" id="pts"><span>0</span> <small>PUNCTE</small></div>
+  <div class="card quip" id="quip"></div>
+  <div class="card" id="sum"></div>
+  <div class="card list" id="list"></div>
+  <button class="btn ghost" id="again">Joacă din nou (demo)</button>
+</section>
+</div>
+<script>window.SFX_MAP={}</script><script src="../sfx-real.js"></script>
+<script>
+{
+window.SFX=window.SFX||{unlock(){},asked(){return true},enabled:true,setEnabled(){},play(){return 0},stopAll(){}};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)], wait=ms=>new Promise(r=>setTimeout(r,ms));
+const sfx=(n,o)=>{try{SFX.play(n,o)}catch(e){}};
+const HOUSE={stark:['Stark','#b8c4cc'],lannister:['Lannister','#e9b949'],baratheon:['Baratheon','#f2c230'],targaryen:['Targaryen','#ea5a3c']};
+const RIVAL={stark:'lannister',lannister:'stark',baratheon:'targaryen',targaryen:'baratheon'};
+const PLAYERS=[['luck87','Luck87','stark'],['utzy','Utzy','stark'],['cristian','Cristian','stark'],['sammy20','sammy20','stark'],
+['ursuleo','UrsuLeo','lannister'],['vladinhuu','vladinhuu','lannister'],['doctoru','Doctoru','lannister'],['pannnnn','Pannnnn','lannister'],
+['ghioca','ghioca','baratheon'],['bogdanb','Bogdan B','baratheon'],['sexu-ciobanu','Lauren8486','baratheon'],['alex-nicoara','Robert','baratheon'],
+['adireal','AdiReal','targaryen'],['bona','Bona','targaryen'],['vikigbt','VikiGBT','targaryen'],['rzvn','RLeonardoo','targaryen']]
+.map(([id,name,house])=>({id,name,house}));
+const pf=p=>`<img class="pf" src="img/p/${p.id}.webp" alt="" style="--hc:${HOUSE[p.house][1]}">`;
+let ME=PLAYERS[0];
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+/* muzică de fundal: fișier ales de Lu, ținut minte în IndexedDB */
+const music=new Audio();music.loop=true;music.volume=.5;let musicUrl=null;
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('pl_s5_mici',1);r.onupgradeneeded=()=>r.result.createObjectStore('music');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function setMusic(file,name){if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(file);music.src=musicUrl;$('#mname').textContent='🎵 '+name}
+async function loadMusic(){try{const db=await idb();const q=db.transaction('music').objectStore('music').get(GAME);q.onsuccess=()=>{if(q.result)setMusic(q.result.blob,q.result.name);else defMusic()};q.onerror=defMusic}catch(e){defMusic()}}
+function defMusic(){fetch('../audio/muzica.mp3').then(r=>r.blob()).then(b=>{if(!musicUrl)setMusic(b,'Muzica sezonului')}).catch(()=>{})}
+function startMusic(){if(musicUrl&&SFX.enabled!==false)music.play().catch(()=>{})}
+function paintMute(){$('#mute').textContent=SFX.enabled===false?'🔇':'🔊'}
+function initShell(){
+  const sel=$('#who');
+  if(sel){sel.innerHTML=PLAYERS.map(p=>`<option value="${p.id}">${p.name} (${HOUSE[p.house][0]})</option>`).join('');
+    try{const s=localStorage.getItem('pl_s5_me');if(PLAYERS.some(p=>p.id===s))sel.value=s}catch(e){}}
+  $('#mfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;setMusic(f,f.name);
+    try{const db=await idb();db.transaction('music','readwrite').objectStore('music').put({blob:f,name:f.name},GAME)}catch(x){}};
+  $('#mute').onclick=()=>{const on=SFX.enabled===false;SFX.setEnabled(on);if(on){SFX.unlock();if($('.screen.on').id!=='start')startMusic()}else{music.pause();SFX.stopAll()}paintMute()};
+  $('#play').onclick=()=>{SFX.unlock();if(sel){ME=PLAYERS.find(p=>p.id===sel.value)||ME;try{localStorage.setItem('pl_s5_me',ME.id)}catch(e){}}startMusic();newGame()};
+  $('#again').onclick=()=>{SFX.stopAll();newGame()};
+  paintMute();loadMusic();
+}
+const rival=()=>pick(PLAYERS.filter(p=>p.house===RIVAL[ME.house]));
+function vsHTML(a,b){return `<div class="vs"><div class="pl">${pf(a)}<div>Tu<small>${a.name}</small></div></div><i>VS</i><div class="pl">${pf(b)}<div>${b.name}<small>Casa ${HOUSE[b.house][0]}</small></div></div></div>`}
+function finishedList(myPts,pool,skip){
+  const others=PLAYERS.filter(p=>p.id!==ME.id&&(!skip||p.id!==skip.id)).sort(()=>Math.random()-.5).slice(0,5);
+  const rows=others.map(p=>({p,pts:pick(pool)}));if(skip)rows.push({p:skip,pts:skip.pts});rows.push({p:ME,pts:myPts,me:true});
+  rows.sort((a,b)=>b.pts-a.pts);
+  $('#list').innerHTML='<h2>Au terminat jocul</h2>'+rows.map(r=>`<div class="row${r.me?' me':''}">${pf(r.p)}<span>${r.p.name}${r.me?' (tu)':''}</span><b>${r.pts}</b></div>`).join('');
+}
+function countUp(el,to){let t0=null;const f=t=>{t0??=t;const k=Math.min(1,(t-t0)/900);el.firstChild.textContent=Math.round(to*k);if(k<1)requestAnimationFrame(f)};el.firstChild.textContent='0';requestAnimationFrame(f)}
+/* siluete pentru cadrele „aici vine imaginea” */
+const SIL={
+arya:`<path d="M62 196 C62 150 72 126 88 118 C80 112 74 102 73 88 C68 60 80 44 102 44 C124 44 134 60 129 86 C128 102 122 112 114 118 C132 126 142 150 144 196Z"/><path d="M73 90 C66 56 82 40 103 41 C126 42 136 58 130 92 C127 74 121 66 116 62 C102 72 86 72 78 68 C75 74 74 82 73 90Z" fill="#050406"/><path d="M38 186 L122 122" stroke="#aeb9c4" stroke-width="1.6" fill="none"/><path d="M115 120 L129 132 M122 126 L134 115" stroke="#c9a64a" stroke-width="3" fill="none"/>`,
+fara:`<path d="M38 196 C40 150 52 132 68 122 C62 70 74 34 100 30 C126 34 138 70 132 122 C150 132 160 150 162 196Z"/><path d="M80 66 C84 52 116 52 120 66 C124 92 112 114 100 116 C88 114 76 92 80 66Z" fill="#6f665a" opacity=".55"/>`,
+varys:`<path d="M26 196 C30 150 46 124 80 112 C70 102 68 86 70 72 C73 50 85 40 101 40 C118 40 130 52 131 72 C132 88 129 102 121 112 C154 124 170 150 174 196Z"/><path d="M52 134 C68 158 86 162 100 160 C114 162 132 158 148 134 C150 156 134 176 112 174 L100 170 L88 174 C66 176 50 156 52 134Z" fill="#27202a"/><path d="M100 118 V160 M100 172 V196 M78 114 Q100 132 122 114" stroke="#c9a64a" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`};
+const frame=(k,label)=>`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice" fill="#151217" style="filter:drop-shadow(0 0 7px rgba(224,188,74,.5))">${SIL[k]}</svg>${label?`<strong>${label}</strong><em>aici vine imaginea</em>`:''}`;
+
+const GAME='varys';
+
+$('#f1').innerHTML=frame('varys','Varys');$('#f2').innerHTML=frame('varys','')+'<em style="font-size:8px;letter-spacing:0">aici vine imaginea</em>';
+const VAL=[20,30,50],POS=['stânga','mijloc','dreapta'],LOC=['din stânga','din mijloc','din dreapta'];
+function corridor(){
+  let s='<svg class="bg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#4a241a"/><stop offset="1" stop-color="#140907"/></linearGradient><linearGradient id="wr" x1="1" x2="0"><stop offset="0" stop-color="#4a241a"/><stop offset="1" stop-color="#140907"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0706"/><stop offset="1" stop-color="#3d241a"/></linearGradient><radialGradient id="end"><stop offset="0" stop-color="#8a4a28"/><stop offset="1" stop-color="#160a08"/></radialGradient></defs>';
+  s+='<rect width="400" height="420" fill="#100807"/><path d="M0 0L150 90V250L0 420Z" fill="url(#wl)"/><path d="M400 0L250 90V250L400 420Z" fill="url(#wr)"/><path d="M0 420L150 250H250L400 420Z" fill="url(#fl)"/><path d="M0 0L150 90H250L400 0Z" fill="#0b0505"/><path d="M160 250V140Q200 84 240 140V250Z" fill="url(#end)"/>';
+  for(let i=1;i<9;i++){const t=i/9;s+=`<path d="M0 ${420*t}L150 ${90+160*t}M400 ${420*t}L250 ${90+160*t}" stroke="#000" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`}
+  [ .1,.27,.47,.72].forEach(t=>{const x=150*t,top=90*t,bot=420-170*t;s+=`<path d="M${x} ${top}V${bot}M${400-x} ${top}V${bot}" stroke="#000" stroke-opacity=".5" stroke-width="2"/>`});
+  [1,.62,.34,.14].forEach(k=>{const hw=50+165*k,top=108-112*k,bot=250+150*k,sp=top+90+60*k;s+=`<path d="M${200-hw} ${bot}V${sp}Q${200-hw*.92} ${top+8} 200 ${top}Q${200+hw*.92} ${top+8} ${200+hw} ${sp}V${bot}" fill="none" stroke="#24110c" stroke-width="${7+22*k}"/><path d="M${200-hw+4+10*k} ${bot}V${sp}Q${200-hw*.86} ${top+18} 200 ${top+6+11*k}Q${200+hw*.86} ${top+18} ${200+hw-4-10*k} ${sp}V${bot}" fill="none" stroke="#c0653a" stroke-opacity=".28" stroke-width="1.5"/>`});
+  [-4,-2,-1,0,1,2,4].forEach(i=>s+=`<path d="M${200+i*16} 250L${200+i*105} 420" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>`);
+  [266,290,325,375].forEach(y=>s+=`<path d="M0 ${y}H400" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>`);
+  s+='</svg>';
+  const torch=(x,y,k)=>`<div class="glow" style="left:${x-95}px;top:${y-115}px;transform-origin:center;scale:${k}"></div><div class="stick" style="left:${x-4}px;top:${y+4}px;scale:${k}"></div><div class="flame" style="left:${x-8}px;top:${y-24}px;scale:${k}"></div>`;
+  const W=Math.min(innerWidth,440);
+  return s+torch(34,130,1.1)+torch(W-34,130,1.1)+torch(W*.3,160,.55)+torch(W*.7,160,.55);
+}
+function chest(i){
+  const band=x=>`<rect x="${x}" y="48" width="8" height="42" fill="url(#br${i})"/><circle cx="${x+4}" cy="55" r="1.6" fill="#2c2008"/><circle cx="${x+4}" cy="82" r="1.6" fill="#2c2008"/>`;
+  let coins='';for(let k=0;k<34;k++){const x=16+rnd(88),y=49-Math.max(0,14-Math.abs(x-60)/3.4)*Math.random()-rnd(5);coins+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.2" fill="url(#br${i})" stroke="#6d4f0c" stroke-width=".7"/>`}
+  return `<button class="chest" data-i="${i}" aria-label="cufărul ${LOC[i]}"><svg viewBox="0 0 120 96">
+  <defs><linearGradient id="wd${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3f22"/><stop offset="1" stop-color="#241208"/></linearGradient><linearGradient id="br${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe79a"/><stop offset=".5" stop-color="#c99b32"/><stop offset="1" stop-color="#6e5012"/></linearGradient></defs>
+  <ellipse cx="60" cy="92" rx="58" ry="6" fill="#000" opacity=".6"/>
+  <g class="lidopen"><path d="M10 46L16 6Q60 -8 104 6L110 46Z" fill="url(#wd${i})" stroke="#c99b32" stroke-width="2.5"/><path d="M18 42L22 12Q60 2 98 12L102 42Z" fill="#160a05"/></g>
+  <rect x="9" y="42" width="102" height="14" fill="#070302"/>
+  <g class="gold">${coins}</g>
+  <g class="void"><path d="M14 44L34 52M14 44L26 55M14 44L40 45M20 47Q24 50 22 52M26 48Q32 50 31 53" stroke="#9a9a9a" stroke-width=".6" fill="none"/></g>
+  <rect x="8" y="50" width="104" height="40" rx="4" fill="url(#wd${i})"/><path d="M8 63H112M8 77H112" stroke="#1a0c05" stroke-width="1.4"/>
+  ${band(16)}${band(96)}<rect x="8" y="49" width="104" height="5" fill="url(#br${i})"/><rect x="8" y="86" width="104" height="4" fill="url(#br${i})"/>
+  <g class="lid"><path d="M8 50V38Q8 18 60 18Q112 18 112 38V50Z" fill="url(#wd${i})"/><path d="M10 34Q60 24 110 34" stroke="#1a0c05" stroke-width="1.4" fill="none"/><path d="M16 50V28L24 24V50ZM96 50V24L104 28V50Z" fill="url(#br${i})"/><path d="M8 38Q8 18 60 18Q112 18 112 38" fill="none" stroke="#e8b876" stroke-opacity=".35" stroke-width="1.5"/><rect x="8" y="46" width="104" height="5" fill="url(#br${i})"/><rect x="51" y="44" width="18" height="20" rx="3" fill="url(#br${i})"/><circle cx="60" cy="52" r="3" fill="#1a0f03"/><path d="M59 53h2l1 6h-4Z" fill="#1a0f03"/></g>
+  </svg><span>${POS[i]}</span></button>`;
+}
+function bird(from,to,dur,stay){
+  const h=$('#hall');if(!h)return;const b=document.createElement('div');b.className='bird';
+  b.innerHTML='<svg viewBox="0 0 34 18"><g class="w"><path d="M17 9Q10 -4 0 1Q8 4 13 11Z"/><path d="M17 9Q24 -4 34 1Q26 4 21 11Z"/></g><ellipse cx="17" cy="10" rx="4" ry="5"/><circle cx="17" cy="5" r="2.6"/><path d="M15 14L17 19L19 14Z"/></svg>';
+  h.appendChild(b);const mid=[(from[0]+to[0])/2,Math.min(from[1],to[1])-40-rnd(60)];
+  const a=b.animate([from,mid,to].map(([x,y])=>({transform:`translate(${x}px,${y}px) scale(${.6+y/400})`})),{duration:dur,easing:'ease-in-out',fill:'forwards'});
+  if(!stay)a.onfinish=()=>b.remove();
+}
+setInterval(()=>{if($('#game').classList.contains('on')&&Math.random()<.5){const l=Math.random()<.5,w=Math.min(innerWidth,440);bird([l?-40:w+10,60+rnd(90)],[l?w+20:-50,40+rnd(120)],2600+rnd(1200))}},1700);
+const WHISPER=[x=>`„O păsărică mi-a spus: aurul e în cufărul ${x}.”`,x=>`„Între noi doi… caută în cel ${x}. Nu mă trăda.”`,x=>`„Am văzut multe prin gaura cheii. Aur: cel ${x}.”`,x=>`„Nu țin de partea nimănui. Azi țin de cel ${x}.”`,x=>`„Eu aș merge pe cel ${x}. Dar eu am și alte defecte.”`];
+const Q={
+ trustGold:['„Păsărelele mele nu mint niciodată. Aproape niciodată.”','„M-ai ascultat și te-ai îmbogățit. Ține minte cine ți-a fost prieten.”','„Încredere oarbă. Îmi place la un om.”'],
+ trustEmpty:['„Te-am mințit. Nu e nimic personal. Bine, e puțin personal.”','„Ai crezut un bărbat care șoptește pe coridoare. Curajos.”','„Păsărica era beată. Se întâmplă în familiile bune.”'],
+ doubtGold:['„Nu m-ai crezut și ai avut dreptate. Deranjant.”','„Suspicios și bogat. Ai viitor în politică.”'],
+ doubtEmpty:['„N-ai vrut să mă asculți. Cufărul gol îți mulțumește.”','„Pe cont propriu, ca la biletul cu 14 meciuri.”','„Gol. Ca promisiunea „de luni mă las”.”']};
+let R,total,log,lieAt,gold,hint,busy,run=0;
+function newGame(){run++;R=0;total=0;log=[];lieAt=rnd(3);show('game');$('#hall').innerHTML=corridor()+'<div class="chests" id="chests"></div>';round()}
+function steps(){$('#steps').innerHTML=VAL.map((v,i)=>`<div class="${log[i]?(log[i].pts?'w':'l'):i===R?'cur':''}">${log[i]?(log[i].pts?'+'+v:'0'):v+'p'}</div>`).join('')}
+async function round(){
+  const k=run;busy=true;$('#next').style.visibility='hidden';$$('.bird,.beam').forEach(x=>x.remove());
+  gold=rnd(3);hint=R===lieAt?pick([0,1,2].filter(x=>x!==gold)):gold;
+  $('#rname').textContent=`Runda ${R+1} din 3`;$('#total').textContent=total+'p';steps();
+  $('#chests').innerHTML=[0,1,2].map(chest).join('');$('#say').textContent='Varys se apropie fără să facă zgomot…';
+  await wait(1000);if(k!==run)return;
+  const W=Math.min(innerWidth,440),tx=W/6+hint*W/3-17;
+  sfx('whisper');sfx('wings');for(let i=0;i<5;i++)bird([-40-rnd(90),20+rnd(190)],[tx+rnd(150)-75,130+rnd(130)],900+rnd(900));
+  bird([W+20,80],[tx,306],1500,true);
+  $('#say').textContent=WHISPER[(R*2+rnd(2))%5](LOC[hint]);
+  await wait(900);if(k!==run)return;
+  $$('.chest')[hint].classList.add('pointed');busy=false;
+  $$('.chest').forEach(b=>b.onclick=()=>open(+b.dataset.i));
+}
+async function open(i){
+  if(busy)return;busy=true;const k=run,c=$$('.chest')[i],hit=i===gold,trust=i===hint;
+  $$('.bird').forEach(x=>x.remove());c.classList.add('wait');sfx('tick');await wait(400);sfx('tick');await wait(400);if(k!==run)return;
+  c.classList.remove('wait');$$('.chest').forEach(x=>x.classList.remove('pointed'));c.classList.add('open',hit?'g':'e');
+  const pts=hit?VAL[R]:0;total+=pts;log[R]={i,hint,gold,pts};
+  if(hit){sfx('coins');sfx('win');c.insertAdjacentHTML('afterbegin','<div class="beam"></div>');burst(c)}else sfx('lose');
+  $('#say').textContent=pick(Q[(trust?'trust':'doubt')+(hit?'Gold':'Empty')]);$('#total').textContent=total+'p';steps();
+  $('#next').textContent=R<2?'Runda următoare':'Vezi când a mințit';$('#next').style.visibility='visible';
+}
+function burst(el){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.4;
+  for(let i=0;i<26;i++){const d=document.createElement('div');d.className='coin';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);const dx=rnd(180)-90,up=60+rnd(130);
+  d.animate([{transform:'none'},{transform:`translate(${dx*.6}px,${-up}px) rotateY(360deg)`,offset:.45},{transform:`translate(${dx}px,${40+rnd(50)}px) rotateY(900deg)`,opacity:0}],{duration:900+rnd(600),easing:'ease-in-out',delay:rnd(200),fill:'both'}).onfinish=()=>d.remove()}}
+$('#next').onclick=()=>{if(R<2){R++;round()}else result()};
+function result(){
+  const [title,q]=total===100?['Trei din trei',['Varys te vrea în Consiliu. Sau mort. Încă se gândește.','Ai noroc cât pentru toată liga. Restul pot pleca acasă.']]
+   :total>=50?['Ai ieșit pe plus',['Ai plecat cu aurul și cu o ușoară paranoia.','Nu e rău. Nici bine. E ca un 1X2 nimerit din greșeală.']]
+   :total>0?['Mărunțiș',['Ai strâns cât pentru o bere. Caldă.','Păsărelele au râs. Am auzit eu.']]
+   :['Sărac lipit',['Trei cufere goale. Până și Varys se simte prost pentru tine.','Zero. Cu talentul ăsta, pariază invers și te îmbogățești.']];
+  $('#rtitle').textContent=title;$('#quip').textContent=pick(q);
+  $('#sum').innerHTML=log.map((l,r)=>`<div class="rec${r===lieAt?' lie':''}"><em>R${r+1}</em><span>Varys: ${POS[l.hint]} · aurul: ${POS[l.gold]} · tu: ${POS[l.i]}</span><b>${l.pts}p</b>${r===lieAt?'<i>AICI A MINȚIT</i>':''}</div>`).join('');
+  show('result');countUp($('#pts'),total);sfx(total>=50?'victory':'defeat');
+  finishedList(total,[0,20,30,50,50,70,80,100]);
+}
+
+initShell();
+}
+</script></body></html>

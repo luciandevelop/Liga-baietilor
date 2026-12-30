@@ -2933,6 +2933,26 @@ export default function AdminScreen({ onBack }) {
                         </div>
                       </SectionCard>
 
+                      <SectionCard title="🐺 Sezonul 5 — demo-uri (doar tu le vezi)">
+                        <p style={s.hint}>Se deschid într-o pagină nouă, cu date de test. Nu schimbă nimic în joc și jucătorii nu le văd.</p>
+                        <div style={{ display: "grid", gap: 8 }}>
+                          {[
+                            ["⚔️ Toate demo-urile Sezonului 5", "/s5demo/index.html"],
+                            ["🎬 Ceremonia caselor (intro)", "/s5demo/ceremonie/index.html"],
+                            ["👑 Aplicația în Sezonul 5", "/s5demo/aplicatie/index.html"],
+                            ["🛡️ Bătălia caselor · Etapa 1", "/s5demo/batalie/index.html"],
+                            ["🚪 Hodor, ține ușa!", "/s5demo/hodor/index.html"],
+                            ["🎭 Fețele lui Arya", "/s5demo/arya/index.html"],
+                            ["🕊️ Șoaptele lui Varys", "/s5demo/varys/index.html"],
+                          ].map(([t, u]) => (
+                            <a key={u} href={u} target="_blank" rel="noopener noreferrer"
+                              style={{ ...s.smallBtn, display: "block", textAlign: "center", textDecoration: "none", fontSize: 13, padding: "12px 10px", borderRadius: 10 }}>
+                              {t}
+                            </a>
+                          ))}
+                        </div>
+                      </SectionCard>
+
                       <SectionCard title="🎄 Sezonul 4 — echipe, personaje, ACTIVARE">
                         <SeasonCastPanel cfg={SEASON_CASTS.s4} players={players} onChanged={() => listAllUsersWithStatus().then(setPlayers).catch(() => {})} />
                       </SectionCard>

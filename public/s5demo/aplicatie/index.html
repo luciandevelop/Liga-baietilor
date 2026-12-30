@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Sezonul 5</title>
+<meta name="claude:search" content="Demo de aplicație mobilă pentru un joc de pronosticuri fotbal cu tema Game of Thrones. Alegi una din cele patru case și vezi ecranul principal în culorile ei, cu efect animat (ceață și frunze de weirwood, praf de aur, ploaie cu fulgere, jar), duelurile etapei, tabelul grupei și clasamentul. Arată ca un ecran de telefon întunecat, cu auriu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#E0BC4A;--ink:#F5F5F0;--ink2:#C9CFE0;--mute:#8B93A8;--a:#b8c4cc;--a2:#5b6670;--bgA:#0b0e11;--bgB:#20262b;--glow:rgba(184,196,204,.35);--card:rgba(20,24,28,.80);--weir:#a3262a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bgA);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;transition:background .6s}
+h1,h2,h3,.num{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;margin:0}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="fxn" aria-hidden="true"></canvas>
+<div id="flash" aria-hidden="true"></div>
+<div id="dragon" aria-hidden="true"><svg viewBox="0 0 220 110"><path d="M4 62C34 58 58 55 80 58L92 38L100 8L110 36L126 18L150 2L148 32L172 26L200 40L166 50L146 56C160 60 180 62 216 74C184 74 156 70 134 66C122 74 106 78 84 76C62 74 36 70 4 62Z"/></svg></div>
+
+<style>
+#fx,#fxn{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#fxn{z-index:2}
+#flash{position:fixed;inset:0;z-index:0;pointer-events:none;background:#dfe8ff;opacity:0}
+#flash.on{animation:fl .55s ease-out}
+@keyframes fl{0%{opacity:0}8%{opacity:.32}16%{opacity:.06}26%{opacity:.22}100%{opacity:0}}
+#dragon{position:fixed;top:14vh;left:0;width:min(70vw,420px);z-index:0;pointer-events:none;opacity:0;transform:translateX(-110%)}
+#dragon svg{width:100%;fill:#000}
+#dragon.go{animation:dr 7s linear}
+@keyframes dr{0%{opacity:0;transform:translate(-110%,0) scale(.8)}10%{opacity:.34}90%{opacity:.34}100%{opacity:0;transform:translate(140vw,-8vh) scale(1)}}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 14px 96px}
+.demo{padding:14px 0 6px}
+.demo p{margin:0 0 8px;color:var(--mute);font-size:13px}
+.sim{width:100%;min-height:48px;margin:2px 0 4px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(224,188,74,.22),rgba(224,188,74,.08));color:var(--ink);font-weight:700;cursor:pointer}
+.simt{font-size:12px!important;color:var(--ink2)!important;min-height:1.4em}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:8px 4px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.pick button img{width:30px;height:30px;border-radius:50%}
+.pick button[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 16%,transparent);color:var(--ink)}
+</style>
+<div class="app">
+<section class="demo">
+  <p>Demo Sezonul 5 · Aplicația are culorile casei <b>liderului sezonului</b>, la fel pentru toți. Se schimbă doar când liderul e din altă casă. Datele sunt de test.</p>
+  <button type="button" class="sim" id="sim">▶ Simulează etapa următoare</button>
+  <p class="simt" id="simt"></p>
+  <p style="margin-top:12px">Tu ești în casa (pentru cardurile „Casa ta” și „Câmpul de luptă”):</p>
+  <div class="pick" id="pick"></div>
+  <button type="button" class="reset" id="sndReset">Resetează întrebarea despre sunet</button>
+</section>
+
+<style>
+.hdr{display:flex;align-items:center;gap:12px;padding:14px 12px;margin-top:8px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 55%,#0a0d16),#0a0d16 70%);border:1px solid color-mix(in srgb,var(--a) 30%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06)}
+.hero{width:80px;height:80px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(224,188,74,.35),0 6px 18px rgba(0,0,0,.5)}
+.hero img{width:100%;height:100%;object-fit:cover}
+.ht{flex:1}
+.ht h1{white-space:nowrap;font-size:min(25px,6.4vw);line-height:1.05;color:var(--gold);letter-spacing:.02em}
+.ht .sn{font-family:Oswald,sans-serif;font-size:13.5px;color:var(--ink);margin-top:3px}
+.ht .sub{font-size:12px;color:var(--mute);font-style:italic}
+.me{position:relative;flex:none}
+.me .av{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--a)}
+.me .sg{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;border:2px solid #0a0d16}
+.hside{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.snd{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);background:rgba(255,255,255,.06);font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+/* accentul de weirwood: doar cu tema Stark */
+body.t-stark .hdr{border-bottom:2px solid var(--weir)}
+body.t-stark .card{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.ld{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--a);vertical-align:1px;animation:ld 1.6s ease-in-out infinite}
+body.t-stark .ld{background:#d0343a;box-shadow:0 0 8px var(--weir)}
+@keyframes ld{50%{opacity:.35}}
+.replay{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.replay .i{font-size:24px;flex:none}
+.replay b{flex:1;font-family:Cinzel,Oswald,serif;font-size:15.5px;line-height:1.25}
+.replay .go{color:var(--a);font-size:22px;flex:none}
+.reset{display:inline-block;min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font-size:13px;text-decoration:underline;cursor:pointer}
+</style>
+<header class="hdr">
+  <div class="hero"><img src="img/hero.webp" alt="Cele patru maimuțe ale caselor, la Tronul de Fier"></div>
+  <div class="ht">
+    <h1>PLAY LEAGUE</h1>
+    <div class="sn">Sezonul 5 · Poate anul ăsta</div>
+    <div class="sub">Winter is coming · nume provizoriu</div>
+  </div>
+  <div class="hside"><div class="me"><img class="av" id="meAv" alt=""><img class="sg" id="meSg" alt=""></div><button type="button" class="snd" id="snd"></button></div>
+</header>
+
+<style>
+.card{position:relative;margin-top:14px;padding:16px 14px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--a) 26%,transparent);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card .wm{position:absolute;right:-18px;top:-18px;width:120px;opacity:.07;pointer-events:none}
+.kick{font-size:12px;font-weight:600;color:var(--a);margin:0 0 4px}
+.card h2{font-size:21px;line-height:1.1}
+.house{background:linear-gradient(160deg,color-mix(in srgb,var(--a2) 60%,#0b0e17),#0b0e17 75%)}
+.house .top{display:flex;align-items:center;gap:12px}
+.house .top img{width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 2px var(--a),0 0 24px var(--glow)}
+.house .motto{color:var(--ink2);font-style:italic;font-size:14px}
+.mates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.mate{position:relative;text-align:center}
+.mate img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid color-mix(in srgb,var(--a) 35%,transparent)}
+.mate b{display:block;font-size:12.5px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate span{display:block;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate .lead{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:99px;background:var(--gold);color:#0a0e1a;font-size:10.5px;font-weight:700}
+.mate.you img{box-shadow:0 0 0 2px var(--a)}
+</style>
+<style>
+.throne{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,var(--a) 22%,#0b0e17),#0b0e17 70%)}
+.throne .pa{position:relative;flex:none}
+.throne .pa img.p{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold);box-shadow:0 0 18px var(--glow)}
+.throne .pa img.s{position:absolute;right:-8px;bottom:-6px;width:30px;height:30px}
+.throne .pa .cr{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:18px}
+.throne .tx{flex:1}
+.throne .tx b{display:block;font-family:Oswald,sans-serif;font-size:19px;line-height:1.1}
+.throne .tx span{font-size:12.5px;color:var(--ink2)}
+.throne .pt{font-family:Oswald,sans-serif;font-size:24px;color:var(--gold);text-align:right;line-height:1}
+.throne .pt small{display:block;font-family:Inter,sans-serif;font-size:11px;color:var(--mute)}
+</style>
+<section class="card throne" id="throne"></section>
+<section class="card house" id="houseCard"></section>
+<a class="card replay" href="../ceremonie/index.html" target="_blank" rel="noopener"><span class="i" aria-hidden="true">🎬</span><b>Revezi ceremonia caselor</b><span class="go" aria-hidden="true">›</span></a>
+<p class="note">Demo: se deschide într-un tab nou. În aplicația reală pornește intro-ul direct.</p>
+
+<style>
+.vsrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.vsrow .hs{display:flex;align-items:center;gap:8px;font-family:Oswald,sans-serif;font-size:17px}
+.vsrow .hs img{width:38px;height:38px;border-radius:50%;flex:none}
+.vsrow .hs.r{flex-direction:row-reverse}
+.score{font-family:Oswald,sans-serif;font-size:34px;line-height:1;color:var(--gold);text-align:center}
+.score small{display:block;font-family:Inter,sans-serif;font-size:11.5px;color:var(--mute);margin-top:4px}
+.stage{position:relative;height:250px;margin:14px -14px 0;background:radial-gradient(60% 60% at 50% 100%,color-mix(in srgb,var(--a) 22%,transparent),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+.stage::after{content:"";position:absolute;left:8%;right:8%;bottom:16px;height:12px;border-radius:50%;background:rgba(0,0,0,.55)}
+.fig{position:absolute;bottom:4px;width:52%;height:240px;z-index:1}
+.fig img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.fig.l{left:-4%}
+.fig.r{right:-4%}
+.fig.r img.flip{transform:scaleX(-1)}
+.pts{position:absolute;top:6px;z-index:2;font-family:Oswald,sans-serif;font-size:28px;line-height:1;text-shadow:0 2px 10px #000}
+.pts.l{left:16px}.pts.r{right:16px;text-align:right}
+.pts small{display:block;font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--ink2)}
+.vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;font-family:Oswald,sans-serif;font-size:26px;color:var(--gold);text-shadow:0 0 18px var(--glow)}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08)}
+.bar i{display:block;height:100%}
+.bar .bl{background:var(--a)}.bar .br{background:rgba(255,255,255,.28)}
+.mode{display:flex;gap:6px;margin-top:12px}
+.mode button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;font-weight:600}
+.mode button[aria-pressed=true]{background:color-mix(in srgb,var(--a) 20%,transparent);border-color:var(--a)}
+.duels{margin-top:12px;display:grid;gap:8px}
+.duel{display:grid;grid-template-columns:34px minmax(0,1fr) auto minmax(0,1fr) 34px;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.035)}
+.duel img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top}
+.duel .n{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duel .n.r{text-align:right}
+.duel .p{font-family:Oswald,sans-serif;font-size:16px;text-align:center;white-space:nowrap}
+.duel .w{color:var(--a)}
+.duel.mine{box-shadow:inset 0 0 0 1px var(--a)}
+</style>
+<section class="card" id="battle"></section>
+
+<style>
+.map{position:relative;margin:12px -14px 0;aspect-ratio:2/3;background:#0b1218 url(img/map/harta.webp) center/cover no-repeat;overflow:hidden}
+.rg{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;opacity:0;transition:opacity .9s ease}
+.rg.on{opacity:.5}
+.rg.new{animation:pulse 1.6s ease 2}
+@keyframes pulse{50%{opacity:.85}}
+.lbl{position:absolute;transform:translate(-50%,-50%);padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,16,.72);color:#fff;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;min-height:24px}
+.lbl[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.mk{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.6);transition:opacity .6s}
+.mk.big{width:44px;height:44px;box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(224,188,74,.7)}
+.crown{position:absolute;transform:translate(-50%,-120%);font-family:Oswald,sans-serif;font-size:11px;color:var(--gold);background:rgba(8,10,16,.8);padding:2px 7px;border-radius:99px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:12px}
+.steps button{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer;font-weight:600;font-size:12.5px}
+.steps button[aria-pressed=true]{background:color-mix(in srgb,var(--a) 20%,transparent);border-color:var(--a)}
+.info{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13.5px;min-height:64px}
+.info b{display:block;font-family:Oswald,sans-serif;font-size:16px;font-weight:600;margin-bottom:2px}
+.keyrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--ink2)}
+.keyrow span{display:flex;align-items:center;gap:5px}
+.keyrow i{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+<section class="card">
+  <p class="kick">Harta Westerosului · exemplu de sezon</p>
+  <h2>Fiecare meci câștigat colorează o regiune</h2>
+  <div class="map" id="map"></div>
+  <div class="steps" id="steps"></div>
+  <div class="info" id="info"></div>
+  <div class="keyrow" id="key"></div>
+  <p class="note">Apasă pe numele unei regiuni. Rezultatele sunt un exemplu; harta nu dă puncte.</p>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+th{font-size:11.5px;color:var(--mute);font-weight:600;text-align:center;padding:4px 2px}
+th:first-child{text-align:left}
+td{padding:8px 2px;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
+td:first-child{text-align:left}
+td .hn{display:flex;align-items:center;gap:8px;font-weight:600}
+td .hn img{width:26px;height:26px;border-radius:50%}
+tr.me td{background:color-mix(in srgb,var(--a) 12%,transparent)}
+td.pt{font-family:Oswald,sans-serif;font-size:16px;color:var(--gold)}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="card">
+  <p class="kick">Grupa · după Etapa 1, exemplu</p>
+  <h2>Primele două case joacă finala mare</h2>
+  <table id="grp"><thead><tr><th>Casa</th><th>M</th><th>V</th><th>E</th><th>Î</th><th>Dueluri</th><th>Pct</th></tr></thead><tbody></tbody></table>
+</section>
+
+<style>
+.match{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.team{flex:1;font-weight:600;font-size:14.5px}
+.team.r{text-align:right}
+.pred{display:flex;align-items:center;gap:6px;font-family:Oswald,sans-serif;font-size:24px}
+.pred span{display:grid;place-items:center;width:44px;height:48px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
+.chip{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+</style>
+<section class="card" id="matchCard">
+  <img class="wm" id="wm1" alt="">
+  <p class="kick">Meciul săptămânii · ×2</p>
+  <div class="match"><div class="team">Real Madrid</div><div class="pred"><span>2</span>:<span>1</span></div><div class="team r">Barcelona</div></div>
+  <span class="chip">Pronosticul tău · se blochează cu 30 de minute înainte</span>
+</section>
+
+<style>
+.lb{display:grid;gap:6px;margin-top:10px}
+.lr{display:grid;grid-template-columns:22px 34px minmax(0,1fr) 22px auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px}
+.lr .k{font-family:Oswald,sans-serif;color:var(--mute);text-align:center}
+.lr img.a{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top}
+.lr img.s{width:22px;height:22px;border-radius:50%}
+.lr .nm{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .nm small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.lr .v{font-family:Oswald,sans-serif;font-size:17px;color:var(--gold)}
+.lr.me{background:color-mix(in srgb,var(--a) 14%,transparent)}
+</style>
+<section class="card">
+  <p class="kick">Clasament · Sezonul 5, exemplu</p>
+  <h2>Fiecare jucător cu sigiliul casei</h2>
+  <div class="lb" id="lb"></div>
+</section>
+<p class="note">Efectul din spate se schimbă după casă: ceață rece și frunze de weirwood la Stark, praf de aur la Lannister, ploaie cu fulgere la Baratheon, jar și umbra unui dragon la Targaryen.</p>
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center;background:rgba(8,10,18,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid transparent;border-image:linear-gradient(90deg,var(--a2),var(--a) 50%,var(--a2)) 1;padding-bottom:env(safe-area-inset-bottom,0)}
+.tabs nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:480px}
+.tabs a{display:grid;place-items:center;min-height:56px;font-size:11.5px;font-weight:600;color:var(--mute);text-decoration:none}
+.tabs a.on{color:var(--a)}
+</style>
+<style>
+#toast{position:fixed;left:50%;top:10px;z-index:30;width:min(94vw,452px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(10,12,20,.94);border:1px solid var(--gold);box-shadow:0 12px 30px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+#toast.on{transform:translate(-50%,0)}
+#toast img.p{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold);flex:none}
+#toast img.s{width:34px;height:34px;flex:none}
+#toast div{flex:1;font-size:13px;line-height:1.3}
+#toast b{display:block;font-family:Oswald,sans-serif;font-size:15px;color:var(--gold);letter-spacing:.03em}
+html.lock{overflow:hidden}
+#tko{position:fixed;inset:0;z-index:40;display:none;background:#000;overflow:hidden;--nc:#b8c4cc}
+#tko.on{display:flex;flex-direction:column;animation:tkin .45s ease}
+@keyframes tkin{from{opacity:0}}
+#tkdust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0;transition:opacity 1.2s}
+#tko.s1 #tkdust{opacity:1}
+/* 1. coroana */
+.tk-floor{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .9s}
+.tk-crown{position:absolute;left:50%;top:60%;width:96px;height:78px;margin:-39px 0 0 -48px;scale:1.06;transition:opacity .6s}
+.tk-crown .sh{position:absolute;left:4px;right:4px;top:68px;height:17px;border-radius:50%;background:radial-gradient(50% 50%,rgba(0,0,0,.95),rgba(0,0,0,.6) 45%,transparent);animation:sh 1.7s ease-out both}
+@keyframes sh{0%{opacity:0;transform:translateX(calc(-50vw - 100px)) scale(.6)}72%,100%{opacity:1;transform:none}}
+.tk-crown .mv{position:absolute;inset:0;animation:crx 1.7s cubic-bezier(.2,.6,.35,1) both}
+.tk-crown .bn{animation:cry 1.7s linear both}
+.tk-crown svg{display:block;width:96px;height:78px;overflow:visible;transform:translateY(4px) rotate(-21deg);animation:crr 1.7s cubic-bezier(.2,.6,.35,1) both;filter:brightness(.96) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+/* urme de mișcare cât se rostogolește */
+.tk-crown .gh{opacity:0;animation:crx 1.7s cubic-bezier(.2,.6,.35,1) both,gh 1.7s linear both}
+.tk-crown .gh svg{filter:blur(3px) brightness(1.05)}
+.tk-crown .g1,.tk-crown .g1 *{animation-delay:45ms!important}
+.tk-crown .g2,.tk-crown .g2 *{animation-delay:90ms!important}
+@keyframes gh{0%,40%{opacity:.34}66%,100%{opacity:0}}
+.tk-crown .mv:not(.gh) .bn{animation:cry 1.7s linear both,mb 1.7s linear both}
+@keyframes mb{0%,30%{filter:blur(1.4px)}70%,100%{filter:blur(0)}}
+@keyframes crx{from{transform:translateX(calc(-50vw - 100px))}}
+@keyframes cry{0%{transform:translateY(-60px)}22%{transform:translateY(0)}38%{transform:translateY(-28px)}55%{transform:translateY(0)}66%{transform:translateY(-10px)}76%,100%{transform:translateY(0)}}
+@keyframes crr{0%{transform:translateY(0) rotate(-742deg)}72%{transform:translateY(0) rotate(-34deg)}82%{transform:translateY(4px) rotate(-9deg)}91%{transform:translateY(4px) rotate(-27deg)}100%{transform:translateY(4px) rotate(-21deg)}}
+/* praful ridicat la cădere */
+.tk-crown .puff{position:absolute;left:48px;top:74px}
+.tk-crown .puff i{position:absolute;width:var(--w);height:calc(var(--w)*.6);margin:calc(var(--w)*-.3) 0 0 calc(var(--w)*-.5);border-radius:50%;background:radial-gradient(50% 50%,rgba(232,208,160,.5),rgba(200,175,130,.18) 55%,transparent);opacity:0;animation:puff 1.1s cubic-bezier(.15,.7,.3,1) 1.2s both}
+@keyframes puff{0%{opacity:0;transform:scale(.25)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
+#tko.s1 .tk-crown,#tko.s1 .tk-floor{opacity:0}
+/* 2. tronul */
+.tk-head{position:relative;z-index:3;flex:none;height:calc(62px + env(safe-area-inset-top,0px));display:flex;align-items:flex-end;justify-content:center;padding:0 12px 8px}
+.tk-k{font-family:Cinzel,Oswald,serif;font-size:17px;font-weight:600;letter-spacing:.2em;color:#d9d3c3;opacity:0;transition:opacity 1s}
+#tko.s1 .tk-k{opacity:1}
+#tko.s2 .tk-k{opacity:0}
+.tk-stage{position:relative;z-index:1;flex:1;min-height:0;display:flex;justify-content:center;align-items:center;container-type:size}
+.tk-frame{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;opacity:0;transition:opacity 1.6s ease}
+#tko.s1 .tk-frame{opacity:1}
+.tk-pic{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 9%,#000 86%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.tk-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 35%}
+.tk-empty{filter:brightness(.72)}
+#tko.s1 .tk-empty{transform:scale(1.07);transition:transform 2.8s linear}
+.tk-king{opacity:0;transform:scale(1)}
+#tko.s2 .tk-king{opacity:1;transform:scale(1.11);transition:opacity .35s ease .3s,transform 7s cubic-bezier(.2,.5,.3,1) .3s}
+.tk-smoke{position:absolute;inset:-10% -20%;pointer-events:none;opacity:0;background:radial-gradient(35% 30% at 30% 60%,rgba(200,195,185,.95),transparent 70%),radial-gradient(40% 35% at 70% 45%,rgba(160,155,148,.95),transparent 70%),radial-gradient(50% 45% at 50% 55%,#fff1d0,rgba(120,110,100,.7) 45%,transparent 72%)}
+#tko.s2 .tk-smoke{animation:smoke .95s ease-out both}
+@keyframes smoke{0%{opacity:0;transform:scale(.6)}35%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.35)}}
+.tk-seal{position:absolute;right:0;bottom:-2%;width:29%;opacity:0;filter:drop-shadow(0 6px 10px #000) drop-shadow(0 0 16px var(--nc))}
+#tko.s2 .tk-seal{opacity:1;animation:slam .42s cubic-bezier(.5,0,.75,0) .7s both}
+@keyframes slam{from{opacity:0;transform:scale(3.2) rotate(-14deg)}to{opacity:1;transform:none}}
+.tk-ring{position:absolute;right:0;bottom:-2%;width:29%;aspect-ratio:1;border-radius:50%;border:4px solid var(--nc);box-shadow:0 0 18px var(--nc),inset 0 0 18px var(--nc);opacity:0;pointer-events:none}
+#tko.s2 .tk-ring{animation:ring .9s ease-out 1.1s}
+@keyframes ring{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(2.7)}}
+#tko.s2 .tk-stage{animation:shake .4s 1.1s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+.tk-glow{position:absolute;inset:0;background:radial-gradient(75% 45% at 50% 45%,color-mix(in srgb,var(--nc) 30%,transparent),transparent 75%);opacity:0;transition:opacity .9s;pointer-events:none}
+#tko.s2 .tk-glow{opacity:1}
+/* 3. textul */
+.tk-foot{position:relative;z-index:3;flex:none;height:calc(226px + env(safe-area-inset-bottom,0px));padding:4px 14px 0;text-align:center}
+.tk-foot>*{opacity:0;transform:translateY(12px);transition:opacity .55s,transform .55s}
+.tk-foot h2{font-family:Cinzel,Oswald,serif;font-weight:800;font-size:min(8.4vw,36px);line-height:1.1;color:#fff;text-shadow:0 0 24px var(--nc),0 2px 6px #000}
+.tk-sub{margin:8px auto 0;max-width:380px;font-size:14.5px;line-height:1.4;color:#eceef4;text-wrap:balance}
+.tk-sub b{color:var(--gold)}
+.tk-lost{margin:10px 0 0;font-size:13px;color:#8f95a6;font-style:italic}
+.tk-foot .ok{margin-top:16px;min-height:50px;padding:0 30px;border-radius:99px;border:0;background:var(--gold);color:#0a0e1a;font-weight:800;font-size:15px;cursor:pointer;visibility:hidden}
+#tko.s3 .tk-foot h2,#tko.s3 .tk-sub,#tko.s4 .tk-lost{opacity:1;transform:none}
+#tko.s5 .tk-foot .ok{opacity:1;transform:none;visibility:visible}
+.tk-skip{position:absolute;z-index:6;right:10px;top:calc(8px + env(safe-area-inset-top,0px));min-height:44px;min-width:60px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.45);color:#c9cfe0;font-size:13px;font-weight:600;cursor:pointer}
+#tko.s5 .tk-skip{display:none}
+#tko.skip,#tko.skip *{animation:none!important;transition:none!important}
+/* întrebarea despre sunet */
+#sask{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;overflow:auto;background:rgba(3,4,7,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sask.on{display:grid;animation:tkin .4s ease}
+#sask .bx{width:min(100%,380px);padding:18px 18px 20px;text-align:center;border-radius:18px;border:1px solid var(--gold);background:radial-gradient(90% 55% at 50% 0%,#2a2b36,#0c0d13 70%);box-shadow:0 24px 60px rgba(0,0,0,.75),inset 0 0 0 4px #0c0d13,inset 0 0 0 5px rgba(224,188,74,.35)}
+#sask img{width:172px;margin:2px auto 8px;filter:drop-shadow(0 0 22px rgba(224,188,74,.28))}
+#sask h2{font-family:Cinzel,Oswald,serif;font-weight:800;font-size:23px;line-height:1.2;color:var(--gold);text-wrap:balance}
+#sask p{margin:10px 0 16px;color:#d9dce6;font-size:14.5px;text-wrap:balance}
+#sask button{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:14px;font-weight:700;font-size:15.5px;cursor:pointer}
+#sask .yes{border:0;background:var(--gold);color:#0a0e1a}
+#sask .no{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:#d9dce6}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sask" role="dialog" aria-modal="true" aria-labelledby="saskh"><div class="bx">
+  <img src="img/corb.webp" alt="">
+  <h2 id="saskh">Vrei sunetele sezonului?</h2>
+  <p>Corbi, săbii, dragoni. Le poți opri oricând din 🔊.</p>
+  <button type="button" class="yes" data-s="1">🔊 Da, cu sunet</button>
+  <button type="button" class="no" data-s="0">🔇 Fără sunet</button>
+</div></div>
+<div id="tko" role="dialog" aria-modal="true" aria-label="Tronul și-a schimbat stăpânul">
+  <div class="tk-glow"></div>
+  <canvas class="tk-floor" id="tkfloor" aria-hidden="true"></canvas>
+  <div class="tk-crown"><div class="sh"></div><div class="mv"><div class="bn">
+      <svg viewBox="0 0 200 162" aria-hidden="true">
+        <defs>
+          <linearGradient id="au" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="190" y2="0">
+            <stop offset="0" stop-color="#3b2405"/><stop offset=".09" stop-color="#8c5f14"/><stop offset=".2" stop-color="#e9c35a"/><stop offset=".27" stop-color="#fff6c8"/><stop offset=".34" stop-color="#d9a934"/><stop offset=".48" stop-color="#8a5c12"/><stop offset=".62" stop-color="#d5a632"/><stop offset=".73" stop-color="#ffe892"/><stop offset=".8" stop-color="#b9861f"/><stop offset=".92" stop-color="#6a4308"/><stop offset="1" stop-color="#2e1b03"/></linearGradient>
+          <linearGradient id="auv" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="124">
+            <stop offset="0" stop-color="#fff3c0" stop-opacity=".35"/><stop offset=".45" stop-color="#fff3c0" stop-opacity="0"/><stop offset=".72" stop-color="#1c0f00" stop-opacity="0"/><stop offset="1" stop-color="#1c0f00" stop-opacity=".65"/></linearGradient>
+          <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="186" y2="0">
+            <stop offset="0" stop-color="#7a5210"/><stop offset=".22" stop-color="#2b1903"/><stop offset=".5" stop-color="#5d3d0a"/><stop offset=".72" stop-color="#a5761c"/><stop offset="1" stop-color="#3a2404"/></linearGradient>
+          <linearGradient id="bez" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ac"/><stop offset=".5" stop-color="#a7761a"/><stop offset="1" stop-color="#4a2e05"/></linearGradient>
+          <radialGradient id="ruby" cx=".62" cy=".68" r=".75"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".4" stop-color="#b0101c"/><stop offset="1" stop-color="#2b0006"/></radialGradient>
+          <radialGradient id="saph" cx=".62" cy=".68" r=".75"><stop offset="0" stop-color="#6fb8ff"/><stop offset=".4" stop-color="#14489c"/><stop offset="1" stop-color="#030a24"/></radialGradient>
+          <radialGradient id="pearl" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e8dfcc"/><stop offset="1" stop-color="#76684d"/></radialGradient>
+          <filter id="grain" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .18  0 0 0 0 .1  0 0 0 0 0  1.4 0 0 0 -.55" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in" result="dd"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="dd"/></feMerge></filter>
+        </defs>
+        <!-- spatele coroanei (interiorul) -->
+        <path d="M14 92 L18 60 Q30 70 36 68 Q46 56 52 44 Q60 66 72 66 Q84 52 76 66 L76 62 Q90 56 100 38 Q110 56 124 62 L124 66 Q140 66 148 44 Q154 56 164 68 Q172 70 182 60 L186 92 C170 62 30 62 14 92Z" fill="url(#back)" stroke="#1d1002" stroke-width="1"/>
+        <path d="M14 92C30 62 170 62 186 92" fill="none" stroke="#c99a30" stroke-width="3" opacity=".75"/>
+        <path d="M14 92C30 66 170 66 186 92C170 118 30 118 14 92Z" fill="#140b01" opacity=".72"/>
+        <circle cx="52" cy="43" r="3.6" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="100" cy="37" r="3.6" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="148" cy="43" r="3.6" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/>
+        <!-- fața -->
+        <g filter="url(#grain)">
+          <path d="M14 92 L10 46 Q24 62 32 76 Q42 62 50 30 Q58 62 72 80 Q88 58 100 14 Q112 58 128 80 Q142 62 150 30 Q158 62 168 76 Q176 62 190 46 L186 92 C170 122 30 122 14 92Z" fill="url(#au)"/>
+          <path d="M14 92 L10 46 Q24 62 32 76 Q42 62 50 30 Q58 62 72 80 Q88 58 100 14 Q112 58 128 80 Q142 62 150 30 Q158 62 168 76 Q176 62 190 46 L186 92 C170 122 30 122 14 92Z" fill="url(#auv)" stroke="#3a2403" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+        <path d="M11 49Q24 63 32 77Q42 63 50 33Q58 63 72 81Q88 59 100 17Q112 59 128 81Q142 63 150 33Q158 63 168 77Q176 63 189 49" fill="none" stroke="#fff3bd" stroke-width="1.3" opacity=".75"/>
+        <!-- banda gravată -->
+        <path d="M13 80C34 106 166 106 187 80" fill="none" stroke="#3a2403" stroke-width="2"/>
+        <path d="M13 82.4C34 108.4 166 108.4 187 82.4" fill="none" stroke="#fff0b4" stroke-width="1.2" opacity=".8"/>
+        <path d="M15 95C34 122 166 122 185 95" fill="none" stroke="url(#au)" stroke-width="6"/>
+        <path d="M15 92.6C34 119.6 166 119.6 185 92.6" fill="none" stroke="#fff2b8" stroke-width="1" opacity=".85"/>
+        <path d="M15 98.4C34 125.4 166 125.4 185 98.4" fill="none" stroke="#2a1801" stroke-width="1.4"/>
+        <path transform="translate(0 0)" d="M26.3 90.6l2.1 4.2-2.1 4.2-2.1-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M24.2 94.8l2.1 4.2 2.1-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M38.6 94.2l2.5 4.2-2.5 4.2-2.5-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M36.1 98.4l2.5 4.2 2.5-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M50.9 97.4l2.9 4.2-2.9 4.2-2.9-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M48.0 101.6l2.9 4.2 2.9-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M63.1 100.1l3.2 4.2-3.2 4.2-3.2-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M60.0 104.3l3.2 4.2 3.2-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M75.4 102.1l3.4 4.2-3.4 4.2-3.4-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M72.0 106.3l3.4 4.2 3.4-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M87.7 103.4l3.6 4.2-3.6 4.2-3.6-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M84.2 107.6l3.6 4.2 3.6-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M100.0 103.8l3.6 4.2-3.6 4.2-3.6-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M96.4 108.0l3.6 4.2 3.6-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M112.3 103.4l3.6 4.2-3.6 4.2-3.6-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M108.7 107.6l3.6 4.2 3.6-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M124.6 102.1l3.4 4.2-3.4 4.2-3.4-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M121.2 106.3l3.4 4.2 3.4-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M136.9 100.1l3.2 4.2-3.2 4.2-3.2-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M133.7 104.3l3.2 4.2 3.2-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M149.1 97.4l2.9 4.2-2.9 4.2-2.9-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M146.3 101.6l2.9 4.2 2.9-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M161.4 94.2l2.5 4.2-2.5 4.2-2.5-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M158.9 98.4l2.5 4.2 2.5-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/><path transform="translate(0 0)" d="M173.7 90.6l2.1 4.2-2.1 4.2-2.1-4.2z" fill="#6b4a0c" opacity=".85"/><path transform="translate(0 0)" d="M171.7 94.8l2.1 4.2 2.1-4.2" fill="none" stroke="#fff0b4" stroke-width=".8" opacity=".8"/>
+        <!-- reflexii -->
+        <path d="M46 46Q45 64 37 77L43 84Q52 66 51 40Z" fill="#fffbe6" opacity=".38"/>
+        <path d="M97 30Q94 60 82 76L89 82Q101 60 101 22Z" fill="#fffbe6" opacity=".3"/>
+        <ellipse cx="51" cy="101" rx="13" ry="2.6" transform="rotate(11 51 101)" fill="#fff" opacity=".55"/>
+        <ellipse cx="100" cy="77" rx="10.6" ry="13.6" fill="url(#bez)" stroke="#3a2504" stroke-width=".8"/><ellipse cx="100" cy="77" rx="8" ry="11" fill="url(#ruby)"/><ellipse cx="97.2" cy="72.38" rx="2.24" ry="1.98" fill="#fff" opacity=".9"/><circle cx="102.8" cy="81.4" r="1.12" fill="#fff" opacity=".45"/><ellipse cx="54" cy="82" rx="8.6" ry="10.1" fill="url(#bez)" stroke="#3a2504" stroke-width=".8"/><ellipse cx="54" cy="82" rx="6" ry="7.5" fill="url(#saph)"/><ellipse cx="51.9" cy="78.85" rx="1.6800000000000002" ry="1.3499999999999999" fill="#fff" opacity=".9"/><circle cx="56.1" cy="85.0" r="0.8400000000000001" fill="#fff" opacity=".45"/><ellipse cx="146" cy="82" rx="8.6" ry="10.1" fill="url(#bez)" stroke="#3a2504" stroke-width=".8"/><ellipse cx="146" cy="82" rx="6" ry="7.5" fill="url(#saph)"/><ellipse cx="143.9" cy="78.85" rx="1.6800000000000002" ry="1.3499999999999999" fill="#fff" opacity=".9"/><circle cx="148.1" cy="85.0" r="0.8400000000000001" fill="#fff" opacity=".45"/><ellipse cx="22" cy="79" rx="5.6" ry="7.6" fill="url(#bez)" stroke="#3a2504" stroke-width=".8"/><ellipse cx="22" cy="79" rx="3" ry="5" fill="url(#ruby)"/><ellipse cx="20.95" cy="76.9" rx="0.8400000000000001" ry="0.8999999999999999" fill="#fff" opacity=".9"/><circle cx="23.05" cy="81.0" r="0.42000000000000004" fill="#fff" opacity=".45"/><ellipse cx="178" cy="79" rx="5.6" ry="7.6" fill="url(#bez)" stroke="#3a2504" stroke-width=".8"/><ellipse cx="178" cy="79" rx="3" ry="5" fill="url(#ruby)"/><ellipse cx="176.95" cy="76.9" rx="0.8400000000000001" ry="0.8999999999999999" fill="#fff" opacity=".9"/><circle cx="179.05" cy="81.0" r="0.42000000000000004" fill="#fff" opacity=".45"/>
+        <circle cx="10" cy="45" r="5.4" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="50" cy="28" r="6.4" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="100" cy="11" r="7.6" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="150" cy="28" r="6.4" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/><circle cx="190" cy="45" r="5.4" fill="url(#pearl)" stroke="#6b4a0c" stroke-width=".8"/>
+      </svg>
+  </div></div><div class="puff"><i style="--w:56px;--x:-52px;--y:-6px"></i><i style="--w:46px;--x:48px;--y:-10px"></i><i style="--w:64px;--x:-18px;--y:-14px"></i><i style="--w:50px;--x:22px;--y:-18px"></i><i style="--w:34px;--x:-70px;--y:2px"></i><i style="--w:34px;--x:70px;--y:0px"></i><i style="--w:40px;--x:4px;--y:-30px"></i><i style="--w:26px;--x:-40px;--y:-26px"></i><i style="--w:26px;--x:44px;--y:-30px"></i></div></div>
+  <div class="tk-head"><div class="tk-k">TRONUL E LIBER…</div></div>
+  <div class="tk-stage"><div class="tk-frame">
+    <div class="tk-pic"><img class="tk-empty" src="img/tron/gol.webp" alt="Tronul de Fier, gol"><img class="tk-king" id="tkking" alt=""><div class="tk-smoke"></div></div>
+    <div class="tk-ring"></div><img class="tk-seal" id="tkseal" alt="">
+  </div></div>
+  <div class="tk-foot">
+    <h2>TRĂIASCĂ REGELE!</h2>
+    <p class="tk-sub" id="tksub"></p>
+    <p class="tk-lost" id="tklost"></p>
+    <button type="button" class="ok" id="tkok">Intră în Westeros</button>
+  </div>
+  <canvas id="tkdust" aria-hidden="true"></canvas>
+  <button type="button" class="tk-skip" id="tkskip">Sari ›</button>
+</div>
+<div class="tabs"><nav><a class="on" href="#">Acasă</a><a href="#">Meciuri</a><a href="#">Clasament</a><a href="#">Surprize</a><a href="#">Profil</a></nav></div>
+
+<script>window.SFX_MAP={house_stark:"corn",house_lannister:"corn",house_baratheon:"corn",house_targaryen:"corn",horn:"corn",clash:"sabii"}</script><script src="../sfx-real.js"></script>
+<script>window.SFX=window.SFX||{unlock(){},asked(){return true},enabled:true,setEnabled(){},play(){return 0},stopAll(){}};</script>
+<script>
+{
+const H={
+  stark:{name:'Stark',motto:'Iarna vine',seat:'Winterfell',fx:'weirwood',a:'#b8c4cc',a2:'#5b6670',bgA:'#0b0e11',bgB:'#20262b',glow:'rgba(184,196,204,.35)',card:'rgba(20,24,28,.80)',
+    pl:[['luck87','Luck87','Ned Stark'],['utzy','Utzy','Robb Stark'],['cristian','Cristian','Tormund'],['sammy20','sammy20','Jon Snow']]},
+  lannister:{name:'Lannister',motto:'Ascultați-mă cum răcnesc',seat:'Casterly Rock',fx:'gold',a:'#e9b949',a2:'#8f1a22',bgA:'#14090a',bgB:'#2e1013',glow:'rgba(233,185,73,.4)',card:'rgba(30,14,16,.78)',
+    pl:[['ursuleo','UrsuLeo','Bronn'],['vladinhuu','vladinhuu','Muntele'],['doctoru','Doctoru','Tywin'],['pannnnn','Pannnnn','Jaime']]},
+  baratheon:{name:'Baratheon',motto:'A noastră e furia',seat:'Storm’s End',fx:'rain',a:'#f2c230',a2:'#3d3518',bgA:'#09090b',bgB:'#1c1a12',glow:'rgba(242,194,48,.35)',card:'rgba(20,19,16,.8)',
+    pl:[['ghioca','ghioca','Robert Baratheon'],['bogdanb','Bogdan B','Stannis'],['sexu-ciobanu','Lauren8486','Gendry'],['alex-nicoara','Robert','Davos']]},
+  targaryen:{name:'Targaryen',motto:'Foc și sânge',seat:'Dragonstone',fx:'ember',a:'#ea5a3c',a2:'#7a1610',bgA:'#0d0606',bgB:'#2a0d0a',glow:'rgba(255,120,60,.45)',card:'rgba(28,12,11,.8)',
+    pl:[['adireal','AdiReal','Khal Drogo'],['bona','Bona','Daario'],['vikigbt','VikiGBT','Daemon Targaryen'],['rzvn','RLeonardoo','Jorah']]}
+};
+const OPP={stark:'lannister',lannister:'stark',baratheon:'targaryen',targaryen:'baratheon'};
+const PTS={luck87:318,ursuleo:294,utzy:241,vladinhuu:266,cristian:205,doctoru:188,sammy20:172,pannnnn:172,ghioca:302,adireal:287,bogdanb:233,bona:251,'sexu-ciobanu':199,vikigbt:226,'alex-nicoara':160,rzvn:148};
+const GRP=[['stark',1,1,0,0,'+1',3],['baratheon',1,0,1,0,'0',1],['targaryen',1,0,1,0,'0',1],['lannister',1,0,0,1,'−1',0]];
+const ALL=Object.entries(H).flatMap(([k,h])=>h.pl.map(p=>({code:p[0],nick:p[1],ch:p[2],house:k})));
+const byCode=c=>ALL.find(p=>p.code===c);
+const $=id=>document.getElementById(id);
+let cur='stark',mode='live';
+const SCEN=[
+  {lead:'luck87',t:'Start: Luck87 (Stark) e primul.'},
+  {lead:'ghioca',t:'Etapa 2: ghioca trece pe primul loc. Liderul e din altă casă → se schimbă culorile.'},
+  {lead:'bogdanb',t:'Etapa 3: Bogdan B îl depășește pe ghioca. Tot Baratheon → doar o notificare mică, culorile rămân.'},
+  {lead:'ursuleo',t:'Etapa 4: UrsuLeo urcă pe primul loc → Casa Lannister ia Tronul.'},
+  {lead:'adireal',t:'Etapa 5: AdiReal → Casa Targaryen ia Tronul.'},
+  {lead:'luck87',t:'Etapa 6: Luck87 revine → Tronul se întoarce la Stark.'}];
+let si=0;
+const leader=()=>[...ALL].sort((x,y)=>PTS[y.code]-PTS[x.code])[0];
+let lead=leader().house;
+
+$('pick').innerHTML=Object.entries(H).map(([k,h])=>`<button type="button" data-h="${k}" aria-pressed="false"><img src="img/m_${k}.webp" alt="">${h.name}</button>`).join('');
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.h}});
+
+function render(){
+  const h=H[cur],me=h.pl[0],o=H[OPP[cur]],T=H[lead],L=leader();
+  const r=document.documentElement.style;
+  document.body.className='t-'+lead;
+  r.setProperty('--a',T.a);r.setProperty('--a2',T.a2);r.setProperty('--bgA',T.bgA);r.setProperty('--bgB',T.bgB);r.setProperty('--glow',T.glow);r.setProperty('--card',T.card);
+  document.body.style.background=`radial-gradient(120% 70% at 50% -10%, ${T.bgB}, ${T.bgA} 65%)`;
+  $('throne').innerHTML=`<div class="pa"><span class="cr" aria-hidden="true">👑</span><img class="p" src="img/p/${L.code}.webp" alt="${L.nick}"><img class="s" src="img/h/sig_${L.house}.webp" alt=""></div>
+    <div class="tx"><p class="kick" style="margin:0">Pe Tronul de Fier · liderul sezonului</p><b>${L.nick}</b><span>${L.ch} · Casa ${H[L.house].name}</span></div>
+    <div class="pt">${PTS[L.code]}<small>puncte</small></div>`;
+  document.body.style.backgroundAttachment='fixed';
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===cur));
+  $('meAv').src=`img/p/${me[0]}.webp`;$('meAv').alt=me[1];$('meSg').src=`img/m_${cur}.webp`;$('wm1').src=`img/m_${lead}.webp`;
+
+  $('houseCard').innerHTML=`<img class="wm" src="img/m_${cur}.webp" alt="">
+    <p class="kick">Casa ta · ${h.seat}</p>
+    <div class="top"><img src="img/m_${cur}.webp" alt=""><div><h2>Casa ${h.name}</h2><div class="motto">„${h.motto}”</div></div></div>
+    <div class="mates">${h.pl.map((p,i)=>`<div class="mate${i===0?' you':''}">${i===0?'<span class="lead">Lider</span>':''}<img src="img/p/${p[0]}.webp" alt="${p[1]} ca ${p[2]}"><b>${p[1]}</b><span>${p[2]}</span></div>`).join('')}</div>`;
+
+  let w=0,l=0;const rows=h.pl.map((p,i)=>{const q=o.pl[i],a=PTS[p[0]],b=PTS[q[0]];if(a>b)w++;else if(b>a)l++;return{p,q,a,b,i}});
+  const mine=rows[0],fin=mode==='final';
+  const lp=fin?(mine.a>=mine.b?'victorie':'infrangere'):'atac',rp=fin?(mine.b>mine.a?'victorie':'infrangere'):'atac';
+  const tot=mine.a+mine.b||1;
+  $('battle').innerHTML=`<p class="kick">Etapa 1 · Câmpul de luptă</p>
+    <h2>Casa ${h.name} contra Casa ${o.name}</h2>
+    <div class="vsrow"><div class="hs"><img src="img/m_${cur}.webp" alt="">${h.name}</div><div class="score">${w} – ${l}<small>${fin?'final':'<i class="ld"></i>live · 14 din 20 de meciuri'}</small></div><div class="hs r"><img src="img/m_${OPP[cur]}.webp" alt="">${o.name}</div></div>
+    <div class="stage">
+      <div class="pts l">${mine.a}<small>${mine.p[1]}</small></div><div class="pts r">${mine.b}<small>${mine.q[1]}</small></div>
+      <div class="vs">VS</div>
+      <div class="fig l"><img src="img/f/${mine.p[0]}_${lp}.webp" alt="${mine.p[1]}"></div>
+      <div class="fig r"><img class="flip" src="img/f/${mine.q[0]}_${rp}.webp" alt="${mine.q[1]}"></div>
+    </div>
+    <div class="bar"><i class="bl" style="width:${(mine.a/tot*100).toFixed(1)}%"></i><i class="br" style="width:${(mine.b/tot*100).toFixed(1)}%"></i></div>
+    <div class="mode"><button type="button" data-m="live" aria-pressed="${!fin}">În timpul etapei</button><button type="button" data-m="final" aria-pressed="${fin}">La final</button></div>
+    <div class="duels">${rows.map(d=>`<div class="duel${d.i===0?' mine':''}"><img src="img/p/${d.p[0]}.webp" alt=""><div class="n">${d.p[1]}</div><div class="p"><span class="${d.a>d.b?'w':''}">${d.a}</span> – <span class="${d.b>d.a?'w':''}">${d.b}</span></div><div class="n r">${d.q[1]}</div><img src="img/p/${d.q[0]}.webp" alt=""></div>`).join('')}</div>
+    <p class="note">Perechile și punctele sunt un exemplu.</p>`;
+
+  $('grp').tBodies[0].innerHTML=GRP.map(g=>`<tr class="${g[0]===cur?'me':''}"><td><span class="hn"><img src="img/m_${g[0]}.webp" alt="">${H[g[0]].name}</span></td><td>${g[1]}</td><td>${g[2]}</td><td>${g[3]}</td><td>${g[4]}</td><td>${g[5]}</td><td class="pt">${g[6]}</td></tr>`).join('');
+
+  const lb=[...ALL].sort((x,y)=>PTS[y.code]-PTS[x.code]).slice(0,8);
+  $('lb').innerHTML=lb.map((p,i)=>`<div class="lr${p.code===me[0]?' me':''}"><span class="k">${i+1}</span><img class="a" src="img/p/${p.code}.webp" alt=""><div class="nm">${p.nick}<small>${p.ch}</small></div><img class="s" src="img/m_${p.house}.webp" alt="${H[p.house].name}"><span class="v">${PTS[p.code]}</span></div>`).join('');
+  setFx(T.fx);
+}
+$('battle').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){mode=b.dataset.m;render()}});
+
+/* harta */
+const MC={stark:'#8fc1e3',lannister:'#c62a2f',baratheon:'#f5c518',targaryen:'#ff7a1f'};
+const REG={nord:['Nordul',48.3,24],insule:['Insulele de Fier',15,29],riverane:['Ținuturile Riverane',38,49.5],valea:['Valea',72,27],vest:['Ținuturile de Vest',19,55],coroana:['Ținuturile Coroanei',61,43.5],dragonstone:['Dragonstone',89,53.5],reach:['Reach',25.8,72.5],furtuna:['Ținuturile Furtunii',66,72],dorne:['Dorne',47.5,88]};
+const SEAT={nord:'stark',vest:'lannister',furtuna:'baratheon',dragonstone:'targaryen'};
+const SEATPOS={stark:[50.8,16],lannister:[17.6,44],baratheon:[79,62],targaryen:[89.8,44.5]};
+const WAR=[
+  {st:1,r:'riverane',a:'stark',b:'lannister',w:'stark',s:'2–1'},
+  {st:1,r:'coroana',a:'baratheon',b:'targaryen',w:null,s:'2–2'},
+  {st:2,r:'valea',a:'stark',b:'baratheon',w:'baratheon',s:'1–3'},
+  {st:2,r:'reach',a:'lannister',b:'targaryen',w:'targaryen',s:'1–2'},
+  {st:3,r:'insule',a:'stark',b:'targaryen',w:'stark',s:'3–1'},
+  {st:3,r:'dorne',a:'lannister',b:'baratheon',w:'lannister',s:'2–1'}];
+const STEPS=['Start','Etapa 1','Etapa 2','Etapa 3','Finale'];
+let step=1,sel='riverane';
+const map=$('map');
+map.innerHTML=Object.keys(REG).map(k=>`<div class="rg" id="rg-${k}" style="-webkit-mask-image:url(img/map/${k}.png);mask-image:url(img/map/${k}.png)"></div>`).join('')
+ +Object.entries(SEATPOS).map(([h,[x,y]])=>`<img class="mk" src="img/m_${h}.webp" alt="Cetatea casei ${H[h].name}" style="left:${x}%;top:${y}%">`).join('')
+ +`<img class="mk big" id="kl" src="img/m_targaryen.webp" alt="" style="left:60.5%;top:51.5%;opacity:0"><span class="crown" id="klt" style="left:60.5%;top:55.5%;transform:translate(-50%,0);opacity:0">Tronul de Fier</span>`
+ +`<img class="mk" id="wall" src="img/m_lannister.webp" alt="" style="left:56%;top:4.5%;opacity:0"><span class="crown" id="wallt" style="left:56%;top:7.5%;transform:translate(-50%,0);opacity:0">trimiși la Zid</span>`
+ +Object.entries(REG).map(([k,[n,x,y]])=>`<button type="button" class="lbl" data-r="${k}" style="left:${x}%;top:${y}%">${n}</button>`).join('');
+$('steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-s="${i}">${s}</button>`).join('');
+$('key').innerHTML=Object.entries(MC).map(([h,c])=>`<span><i style="background:${c}"></i>${H[h].name}</span>`).join('')+`<span><i style="background:repeating-linear-gradient(45deg,#f5c518 0 3px,#ff7a1f 3px 6px)"></i>egal</span>`;
+function drawMap(fresh){
+  for(const k in REG){
+    const el=$('rg-'+k),seat=SEAT[k],war=WAR.find(w=>w.r===k&&w.st<=step);
+    let bg='',on=false;
+    if(seat){bg=MC[seat];on=true}
+    else if(war){on=true;bg=war.w?MC[war.w]:`repeating-linear-gradient(45deg,${MC[war.a]} 0 10px,${MC[war.b]} 10px 20px)`}
+    el.style.background=bg;el.classList.toggle('on',on);
+    el.classList.toggle('new',!!(fresh&&war&&war.st===step));
+  }
+  const fin=step===4;['kl','klt','wall','wallt'].forEach(i=>$(i).style.opacity=fin?1:0);
+  document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===step));
+  document.querySelectorAll('.lbl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===sel));
+  info();
+}
+function info(){
+  const [n]=REG[sel],seat=SEAT[sel],war=WAR.find(w=>w.r===sel);
+  let t;
+  if(seat)t=`Cetatea casei ${H[seat].name}. E a ei de la început, nu se pune în joc.`;
+  else if(war&&war.st<=step)t=`Etapa ${war.st} · ${H[war.a].name} – ${H[war.b].name} ${war.s}. `+(war.w?`A cucerit-o Casa ${H[war.w].name}.`:`Egal: regiunea rămâne împărțită.`);
+  else if(war)t=`Se dă în Etapa ${war.st}: ${H[war.a].name} – ${H[war.b].name}.`;
+  else t='';
+  if(step===4&&sel==='coroana')t+=' În finala mare, Targaryen a bătut Stark și a luat Tronul de Fier.';
+  $('info').innerHTML=`<b>${n}</b>${t}`;
+}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.s;if(step===4)sel='coroana';drawMap(true)}});
+map.addEventListener('click',e=>{const b=e.target.closest('.lbl');if(b){sel=b.dataset.r;drawMap(false)}});
+drawMap(false);
+function route(){const k=location.hash.slice(1);cur=H[k]?k:'stark';render()}
+let tt=0;
+function toast(L){$('toast').innerHTML=`<img class="p" src="img/p/${L.code}.webp" alt=""><div><b>👑 Nou lider al sezonului</b>${L.nick} e pe primul loc. Casa ${H[L.house].name} păstrează Tronul.</div><img class="s" src="img/h/sig_${L.house}.webp" alt="">`;
+  $('toast').classList.add('on');SFX.play('caw');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4800)}
+const TK=$('tko');
+let tkT=[],tkRaf=0;
+const tkClear=()=>{tkT.forEach(clearTimeout);tkT=[]};
+function takeover(L,old){
+  const nh=H[L.house];
+  tkClear();$('toast').classList.remove('on');
+  TK.className='';TK.style.setProperty('--nc',nh.a);
+  $('tkking').src=`img/tron/${L.code}.webp`;$('tkking').alt=`${L.nick} pe Tronul de Fier`;$('tkseal').src=`img/h/sig_${L.house}.webp`;
+  $('tksub').innerHTML=`<b>${L.nick}</b> · ${L.ch} · Casa ${nh.name} preia Tronul`;
+  $('tklost').textContent=`Casa ${H[old].name} a pierdut Tronul.`;
+  floor();void TK.offsetWidth;TK.classList.add('on');document.documentElement.classList.add('lock');$('tkskip').focus();
+  SFX.play('crown_roll');
+  const at=(ms,f)=>tkT.push(setTimeout(f,ms));
+  at(2000,()=>{TK.classList.add('s1');SFX.play('steps',{n:4});dust()});
+  at(4500,()=>{TK.classList.add('s2');SFX.play('house_'+L.house)});
+  at(6000,()=>{TK.classList.add('s3');SFX.play('victory')});
+  at(7500,()=>TK.classList.add('s4'));
+  at(8500,()=>{TK.classList.add('s5');$('tkok').focus()});
+}
+$('tkskip').addEventListener('click',()=>{tkClear();SFX.stopAll();TK.classList.add('skip','s1','s2','s3','s4','s5');if(!tkRaf)dust();$('tkok').focus()});
+$('tkok').addEventListener('click',()=>{
+  tkClear();cancelAnimationFrame(tkRaf);tkRaf=0;TK.className='';document.documentElement.classList.remove('lock');
+  SFX.stopAll();const L=leader();lead=L.house;render();SFX.play('house_'+lead);
+  $('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on')});
+/* urme de mișcare: două copii întârziate ale coroanei */
+{const c=document.querySelector('.tk-crown'),m=c.querySelector('.mv');[1,2].forEach(i=>{const g=m.cloneNode(true);g.classList.add('gh','g'+i);g.querySelector('defs').remove();c.insertBefore(g,c.querySelector('.puff'))})}
+/* pardoseală de piatră în perspectivă, sub o rază de lumină; desenată din cod */
+function floor(){
+  const c=$('tkfloor'),w=innerWidth,h=innerHeight,k=.75,cw=Math.round(w*k),ch=Math.round(h*k);
+  c.width=cw;c.height=ch;const x=c.getContext('2d');
+  const N=256,T=new Float32Array(N*N);let sd=9;for(let i=0;i<T.length;i++){sd=(Math.imul(sd,1664525)+1013904223)|0;T[i]=(sd>>>0)/4294967296}
+  const vn=(a,b)=>{const i=Math.floor(a),j=Math.floor(b);let u=a-i,v=b-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(p,q)=>T[((q&255)<<8)|(p&255)],m=g(i,j),n=g(i+1,j),o=g(i,j+1),r=g(i+1,j+1);return m+(n-m)*u+(o-m+(m-n+r-o)*u)*v};
+  /* lespezi neregulate: distanța până la cel mai apropiat punct (fără grilă vizibilă) */
+  const stone=(a,b)=>{const i=Math.floor(a),j=Math.floor(b);let m=9,n=9,id=0;for(let q=j-1;q<=j+1;q++)for(let p=i-1;p<=i+1;p++){const t=((q&255)<<8)|(p&255),ex=p+T[t]-a,ey=q+T[(t+977)&65535]-b,dd=ex*ex+ey*ey;if(dd<m){n=m;m=dd;id=T[(t+4111)&65535]}else if(dd<n)n=dd}return[Math.sqrt(n)-Math.sqrt(m),id]};
+  const hor=h*.44,cy=h*.66,img=x.createImageData(cw,ch),d=img.data;
+  for(let py=0;py<ch;py++){
+    const Y=py/k,below=Y-hor,z=below>0?260/(below+26):0;
+    for(let px=0;px<cw;px++){
+      const X=px/k,o=(py*cw+px)*4;let r=5,g=4,b=5;
+      if(below>0){
+        const wx=(X-w/2)*z/52,wz=z*4.6;
+        const big=vn(wx*.55+11,wz*.55),mid=vn(wx*2.1,wz*2.1+40),fine=vn(wx*7.5+90,wz*7.5),[edge,sid]=stone(wx*.44+(mid-.5)*.09,wz*.44+(big-.5)*.12),seam=Math.max(0,1-edge/.03),lip=Math.max(0,1-Math.abs(edge-.06)/.04),grit=T[(py*311+px*17)&65535];
+        const relief=(vn(wx*2.1+.11,wz*2.1+40-.16)-mid)*1.7+(vn(wx*7.5+90.2,wz*7.5-.3)-fine)*.7;
+        const vein=Math.pow(1-Math.abs(vn(wx*1.3+big*2.6+5,wz*1.3+mid)*2-1),26);
+        let tone=(.30+big*.45+mid*.24+fine*.18+(grit-.5)*.2+relief*.6-vein*.14+(sid-.5)*.34+lip*.09)*(1-seam*.48);
+        const dx=(X-w*.5)/(w*.56),dy=(Y-cy-14)/(h*.13),pool=Math.exp(-(dx*dx+dy*dy)*1.5);
+        const lum=(.10+pool*1.25)*Math.min(1,below/(h*.12));
+        tone=Math.max(0,tone)*lum;
+        r=4+tone*(92+pool*66);g=4+tone*(84+pool*42);b=5+tone*(82+pool*8);
+      }
+      d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;
+    }
+  }
+  x.putImageData(img,0,0);
+  x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='screen';
+  /* raza de la fereastră */
+  [[.62,.99,-.02,.50,.10],[.72,.90,.18,.58,.09],[.80,.86,.34,.46,.07]].forEach(([t0,t1,b0,b1,al])=>{
+    for(let s=0;s<7;s++){const e=(s-3)*w*.012,gr=x.createLinearGradient(w*.9,0,w*.35,cy);gr.addColorStop(0,`rgba(255,226,170,${al/4.5})`);gr.addColorStop(.75,`rgba(255,200,120,${al/7})`);gr.addColorStop(1,'rgba(255,190,110,0)');
+      x.fillStyle=gr;x.beginPath();x.moveTo(w*t0+e,0);x.lineTo(w*t1-e,0);x.lineTo(w*(b1+.22)-e,cy+40);x.lineTo(w*(b0+.14)+e,cy+40);x.fill()}});
+  let gr=x.createRadialGradient(w/2,cy,0,w/2,cy,w*.55);gr.addColorStop(0,'rgba(255,190,100,.13)');gr.addColorStop(1,'rgba(255,190,100,0)');x.fillStyle=gr;x.fillRect(0,0,w,h);
+  /* vignetă puternică */
+  x.globalCompositeOperation='source-over';
+  x.save();x.translate(w/2,cy-30);x.scale(1,h/w*.85);gr=x.createRadialGradient(0,0,w*.2,0,0,w*.82);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,.97)');x.fillStyle=gr;x.fillRect(-w,-h*2,w*2,h*4);x.restore();
+}
+
+/* praf în lumină peste tron */
+function dust(){
+  if(still)return;
+  const c=$('tkdust'),x=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+  c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+  const ps=Array.from({length:70},()=>({x:rnd(w*.12,w*.88),y:rnd(0,h*.75),r:rnd(.5,1.8),vx:rnd(-.08,.14),vy:rnd(.03,.22),ph:rnd(0,6.3)}));
+  cancelAnimationFrame(tkRaf);
+  (function step(){
+    const t=performance.now()/1000;x.clearRect(0,0,w,h);x.fillStyle='#ffe9bd';
+    for(const p of ps){p.x+=p.vx+Math.sin(t+p.ph)*.08;p.y+=p.vy;if(p.y>h*.75){p.y=0;p.x=rnd(w*.12,w*.88)}
+      x.globalAlpha=(.12+.45*Math.max(0,Math.sin(t*1.4+p.ph)))*Math.max(0,1-Math.abs(p.x-w/2)/(w*.48));x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}
+    tkRaf=requestAnimationFrame(step);
+  })();
+}
+
+/* sunetul */
+const sndBtn=$('snd');
+function sndUi(){const on=!!SFX.enabled;sndBtn.textContent=on?'🔊':'🔇';sndBtn.setAttribute('aria-label',on?'Oprește sunetul':'Pornește sunetul');sndBtn.setAttribute('aria-pressed',on)}
+sndBtn.addEventListener('click',()=>{const on=!SFX.enabled;if(on)SFX.unlock();else SFX.stopAll();SFX.setEnabled(on);sndUi()});
+$('sask').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const on=b.dataset.s==='1';
+  SFX.unlock();SFX.setEnabled(on);$('sask').classList.remove('on');document.documentElement.classList.remove('lock');sndUi();if(on)SFX.play('caw')});
+$('sndReset').addEventListener('click',()=>{try{localStorage.removeItem('pl_s5_sound')}catch(e){}location.reload()});
+/* la o vizită nouă, audio-ul se deblochează la prima atingere */
+addEventListener('pointerdown',function first(e){if(e.target.closest('#sask'))return;removeEventListener('pointerdown',first);if(SFX.enabled&&SFX.asked())SFX.unlock()});
+sndUi();
+if(!SFX.asked()){$('sask').classList.add('on');document.documentElement.classList.add('lock')}
+
+$('sim').addEventListener('click',()=>{
+  const before=leader();si=si%(SCEN.length-1)+1;const sc=SCEN[si];
+  const mx=Math.max(...Object.values(PTS));PTS[sc.lead]=mx+6+Math.round(Math.random()*8);
+  const L=leader();$('simt').textContent=sc.t;
+  if(L.house!==lead){takeover(L,lead)}else{if(L.code!==before.code)toast(L);render()}
+});
+addEventListener('hashchange',route);
+
+/* efectele pe casă */
+const cv=$('fx'),cx=cv.getContext('2d'),cvn=$('fxn'),nx=cvn.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,Hh=0,parts=[],kind='',bolt=null,gust=0,timer=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*d;cv.height=Hh*d;cx.setTransform(d,0,0,d,0,0);cvn.width=W*d;cvn.height=Hh*d;nx.setTransform(d,0,0,d,0,0)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* frunze de weirwood și ceață, desenate o singură dată */
+let gdir=1;
+const FOG=[[.02,.26,9,.75],[.40,.22,-13,.6],[.70,.34,16,.8]];
+const sprite=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c};
+/* conturul unei jumătăți: 5 lobi cu dinți mici */
+const HALF=[[0,-100],[10,-82],[12,-72],[21,-65],[19,-57],[26,-46],[19,-41],[17,-26],[32,-37],[42,-38],[47,-48],[60,-49],[67,-60],[88,-66],[79,-49],[79,-40],[68,-31],[69,-22],[53,-13],[32,0],[47,4],[52,13],[63,16],[73,33],[56,31],[49,37],[37,31],[29,34],[14,21],[4,22]];
+const leafArt=([top,mid,low],vein)=>sprite(220,220,g=>{
+  g.translate(110,116);
+  g.beginPath();g.moveTo(0,-100);
+  const P=[...HALF,[0,20],...HALF.slice(1).reverse().map(([x,y])=>[-x*.94,y+(x>30?3:0)]),[0,-100]];
+  for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[c,d]=P[i];g.quadraticCurveTo((a+c)/2+(d-b)*.07,(b+d)/2-(c-a)*.07,c,d)}
+  g.closePath();
+  let gr=g.createRadialGradient(-12,-34,6,0,-12,112);gr.addColorStop(0,top);gr.addColorStop(.55,mid);gr.addColorStop(1,low);g.fillStyle=gr;g.fill();
+  g.save();g.clip();
+  for(let i=0;i<240;i++){g.fillStyle=Math.random()<.5?'rgba(40,0,6,.10)':'rgba(255,120,90,.07)';g.beginPath();g.arc((Math.random()-.5)*180,Math.random()*140-100,Math.random()*4+1,0,6.3);g.fill()}
+  gr=g.createLinearGradient(-60,0,60,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,'rgba(0,0,0,0)');gr.addColorStop(.52,'rgba(20,0,4,.28)');gr.addColorStop(1,'rgba(20,0,4,.05)');g.fillStyle=gr;g.fillRect(-100,-110,200,140);
+  g.restore();
+  g.strokeStyle=vein;g.lineCap='round';
+  const v=(w,a,b,c,d,e,f)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(c,d,e,f);g.stroke()};
+  v(3,0,18,-3,-30,0,-90);v(1.9,0,8,26,-28,76,-58);v(1.9,0,8,-24,-28,-72,-54);v(1.3,0,14,28,10,60,27);v(1.3,0,14,-26,10,-56,29);
+  v(.8,-1,-34,7,-44,12,-56);v(.8,-1,-34,-9,-44,-13,-56);v(.8,30,-22,46,-22,58,-29);v(.8,-28,-22,-44,-21,-55,-27);
+  g.strokeStyle='#7c1a1c';v(3.4,0,16,3,40,13,60);
+});
+/* blur făcut pe pixeli (Safari nu are ctx.filter) */
+const soft=(src,size,r)=>sprite(size,size,g=>{
+  g.drawImage(src,r*2,r*2,size-r*4,size-r*4);const img=g.getImageData(0,0,size,size),d=img.data,n=size,A=new Float32Array(n*n*4);
+  for(let i=0;i<n*n;i++){const a=d[i*4+3]/255;A[i*4]=d[i*4]*a;A[i*4+1]=d[i*4+1]*a;A[i*4+2]=d[i*4+2]*a;A[i*4+3]=d[i*4+3]}
+  const B=new Float32Array(A.length);
+  const pass=(S,D,step,line)=>{for(let l=0;l<n;l++)for(let c=0;c<4;c++){const base=l*line+c;let sum=0;for(let i=-r;i<=r;i++)sum+=S[base+Math.min(n-1,Math.max(0,i))*step];for(let i=0;i<n;i++){D[base+i*step]=sum/(2*r+1);sum+=S[base+Math.min(n-1,i+r+1)*step]-S[base+Math.max(0,i-r)*step]}}};
+  for(let k=0;k<3;k++){pass(A,B,4,n*4);pass(B,A,n*4,4)}
+  for(let i=0;i<n*n;i++){const a=A[i*4+3],m=a>0?255/a:0;d[i*4]=A[i*4]*m;d[i*4+1]=A[i*4+1]*m;d[i*4+2]=A[i*4+2]*m;d[i*4+3]=a}
+  g.putImageData(img,0,0);
+});
+const leafImg=[[['#e0362c','#a8141c','#560710'],'rgba(255,170,140,.62)'],[['#c92128','#8a0f1d','#430512'],'rgba(240,150,135,.55)'],[['#ee4a2e','#b81d1c','#6a0b12'],'rgba(255,190,150,.6)']].map(a=>{
+  const f=leafArt(...a),b=leafArt(['#8e2a27','#6a1218','#32040b'],'rgba(215,140,125,.45)');return{f,b,fs:soft(f,96,4),bs:soft(b,96,4)}});
+/* adâncime: 3 frunze mari și neclare aproape de cameră, 6 mici departe, restul la mijloc */
+function depth(p,i){p.z=i<3?2:i<9?0:1;
+  p.s=p.z===2?rnd(34,48):p.z===0?rnd(9,12):rnd(16,23);
+  p.vy=p.z===2?rnd(.8,1.15):p.z===0?rnd(.2,.38):rnd(.4,.65);
+  p.o=p.z===2?.48:p.z===0?.7:.9}
+const fogImg=sprite(512,128,g=>{
+  for(const[x,y,r,a]of[[70,66,70,.2],[150,58,52,.14],[215,74,84,.17],[320,60,62,.12],[390,70,92,.2],[470,62,40,.1]]){
+    for(const dx of[-512,0,512]){g.save();g.translate(x+dx,y);g.scale(1.5,.6);const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,`rgba(190,205,215,${a})`);gr.addColorStop(1,'rgba(190,205,215,0)');g.fillStyle=gr;g.fillRect(-r,-r,r*2,r*2);g.restore()}}
+});
+function make(k){
+  const n=k==='rain'?150:k==='weirwood'?16:k==='gold'?80:65;
+  parts=Array.from({length:n},(_,i)=>{const p=spawn(k,true);if(k==='weirwood')depth(p,i);return p});
+}
+function spawn(k,any){
+  if(k==='weirwood')return{x:rnd(-10,W+10),y:any?rnd(0,Hh):rnd(-120,-40),ph:rnd(0,6.3),a:rnd(-1.2,1.2),va:rnd(-.008,.008),sw:rnd(.4,.9),c:Math.random()*3|0};
+  if(k==='gold')return{x:rnd(0,W),y:rnd(0,Hh),r:rnd(.7,2.2),vx:rnd(-.15,.15),vy:rnd(-.25,.1),ph:rnd(0,6.3),sp:rnd(.02,.06)};
+  if(k==='rain')return{x:rnd(-40,W),y:any?rnd(0,Hh):rnd(-60,-10),l:rnd(10,22),vy:rnd(9,15)};
+  return{x:rnd(0,W),y:any?rnd(0,Hh):Hh+10,r:rnd(1,3),vy:rnd(-1.8,-.6),vx:rnd(-.3,.3),ph:rnd(0,6.3),life:rnd(.5,1)};
+}
+function setFx(k){if(k===kind)return;kind=k;make(k);clearTimeout(timer);$('dragon').classList.remove('go');gust=0;schedule();if(still)requestAnimationFrame(frame)}
+function schedule(){
+  if(still)return;
+  if(kind==='rain')timer=setTimeout(()=>{strike();schedule()},rnd(6000,12000));
+  else if(kind==='ember')timer=setTimeout(()=>{const d=$('dragon');d.classList.remove('go');void d.offsetWidth;d.classList.add('go');schedule()},rnd(9000,16000));
+  else if(kind==='weirwood')timer=setTimeout(()=>{gust=170;gdir=Math.random()<.5?-1:1;schedule()},rnd(8000,14000));
+}
+function strike(){
+  const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  let x=rnd(W*.2,W*.8),y=0;const pts=[[x,y]];while(y<Hh*.55){y+=rnd(18,40);x+=rnd(-26,26);pts.push([x,y])}
+  bolt={pts,t:9};
+}
+function frame(){
+  cx.clearRect(0,0,W,Hh);nx.clearRect(0,0,W,Hh);
+  const t=performance.now()/1000;
+  if(kind==='weirwood'){
+    /* ceață rece: 3 benzi care alunecă lent */
+    FOG.forEach(([y,hh,v,al],i)=>{const w=Math.round(W*1.8),x=Math.round((((t*v+i*W*.7)%w)+w)%w);cx.globalAlpha=al;for(const dx of[x-w,x])cx.drawImage(fogImg,dx,Hh*y+Math.sin(t*.12+i*2)*12,w,Hh*hh)});
+    const g=gust>0?(gust--,Math.sin((1-gust/170)*Math.PI)):0;
+    for(const p of parts){
+      const sp=p.z===2?1.5:p.z?1:.6;
+      p.y+=p.vy*(1-g*.35);p.x+=Math.sin(t*p.sw+p.ph)*.45*sp+g*gdir*3.2*sp;p.a+=p.va+g*gdir*.03;
+      if(p.y>Hh+60){const z=p.z,s=p.s,vy=p.vy,o=p.o;Object.assign(p,spawn('weirwood',false),{z,s,vy,o})}
+      if(p.x>W+55)p.x=-45;if(p.x<-55)p.x=W+45;
+      /* frunza se întoarce: lățimea oscilează, pe verso e mai închisă */
+      const turn=Math.cos(t*p.sw*1.5+p.ph),img=leafImg[p.c],near=p.z===2,c=near?nx:cx,r=p.s*1.15;
+      c.save();c.globalAlpha=p.o;c.translate(p.x,p.y);c.rotate(p.a+Math.sin(t*p.sw+p.ph)*.55);
+      c.scale((turn<0?-1:1)*(.18+.82*Math.abs(turn)),1-.12*Math.abs(Math.sin(t*p.sw+p.ph*2)));
+      c.drawImage(near?(turn<0?img.bs:img.fs):(turn<0?img.b:img.f),-r,-r,r*2,r*2);c.restore();
+    }
+  }else if(kind==='gold'){
+    for(const p of parts){p.x+=p.vx+Math.sin(t*.6+p.ph)*.12;p.y+=p.vy;if(p.y<-10)p.y=Hh+10;if(p.y>Hh+10)p.y=-10;if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+      const a=.25+.75*Math.max(0,Math.sin(t*3*p.sp*20+p.ph));cx.globalAlpha=a;
+      const gr=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);gr.addColorStop(0,'rgba(255,230,150,1)');gr.addColorStop(1,'rgba(233,185,73,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y,p.r*3,0,6.3);cx.fill()}
+  }else if(kind==='rain'){
+    cx.strokeStyle='rgba(190,205,230,.42)';cx.lineWidth=1;cx.globalAlpha=1;cx.beginPath();
+    for(const p of parts){p.y+=p.vy;p.x+=p.vy*.12;if(p.y>Hh+20)Object.assign(p,spawn('rain',false));cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.l*.12,p.y-p.l)}
+    cx.stroke();
+    if(bolt&&bolt.t>0){cx.globalAlpha=bolt.t/9;cx.strokeStyle='#eef3ff';cx.lineWidth=2.2;cx.beginPath();bolt.pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke();bolt.t--}
+  }else if(kind==='ember'){
+    for(const p of parts){p.y+=p.vy;p.x+=p.vx+Math.sin(t*2+p.ph)*.3;p.life-=.0016;if(p.y<-10||p.life<=0)Object.assign(p,spawn('ember',false));
+      cx.globalAlpha=Math.max(0,p.life)*(.55+.45*Math.sin(t*8+p.ph));
+      const gr=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3.2);gr.addColorStop(0,'rgba(255,214,140,1)');gr.addColorStop(.35,'rgba(255,120,50,.9)');gr.addColorStop(1,'rgba(200,40,20,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y,p.r*3.2,0,6.3);cx.fill()}
+  }
+  cx.globalAlpha=1;
+  if(!still)requestAnimationFrame(frame);
+}
+size();addEventListener('resize',()=>{size();make(kind)});
+route();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

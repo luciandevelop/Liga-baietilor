@@ -175,10 +175,12 @@ button{font-family:inherit;cursor:pointer}
 var F={
   caine:{n:"Câinele",full:"Sandor Clegane",por:"Fără frică. În afară de foc.",img:"img/caine.webp",look:"L",col:"#9a7448",
     face:[.43,.135],hands:[.585,.383],blade:[.80,.26],boot:[.66,.93],
+    shots:{intrare:{f:[.5,.22]},atac:{f:[.52,.22],h:[.30,.46],w:[.92,.40]},parare:{f:[.63,.32],w:[.86,.12]},decisiv:{f:[.54,.29],w:[.66,.80]},victorie:{f:[.5,.36]},infrangere:{f:[.62,.28]}},
     intro:"Doi metri de ură și o cicatrice. A venit pentru bani, rămâne pentru pui.",
     win:"Câinele a câștigat. Cineva să-i aducă un pui întreg.",lose:"Câinele a căzut. Măcar n-a fost foc."},
   brienne:{n:"Brienne din Tarth",full:"Cavalerul Femeie",por:"Mai înaltă decât tine. Și mai bărbată.",img:"img/brienne.webp",look:"L",col:"#6f8fb5",
     face:[.392,.075],hands:[.57,.40],blade:[.80,.20],boot:[.66,.95],
+    shots:{intrare:{f:[.5,.13]},atac:{f:[.47,.19],h:[.30,.45],w:[.92,.40]},parare:{f:[.55,.29],w:[.88,.10]},decisiv:{f:[.52,.23],w:[.62,.82]},victorie:{f:[.5,.34]},infrangere:{f:[.55,.24]}},
     intro:"Un metru nouăzeci de onoare. A bătut mai mulți bărbați decât ai tu prieteni.",
     win:"Brienne a câștigat. Bărbații din tribună tac rușinați.",lose:"Brienne a căzut. Onoarea nu oprește oțelul."},
   oberyn:{n:"Oberyn Martell",por:"Vipera Roșie",col:"#c0502a",ini:"OM",
@@ -377,12 +379,29 @@ function close(id,reg,z,o){o=o||{};var f=F[id],ar=f.ar||1.69,h=VH*z,w=h/ar,mir=!
   var im=document.createElement("img");im.src=f.img;im.style.height=h+"px";im.style.width=w+"px";
   im.style.left=((o.cx||VW/2)-rx*w)+"px";im.style.top=((o.cy||VH/2)-reg[1]*h)+"px";im.style.transform=mir?"scaleX(-1)":"";cam.appendChild(im);return im;}
 function feetShadow(x,y,w){var d=document.createElement("div");d.className="layer shadow";d.style.cssText="left:"+(x-w/2)+"px;top:"+(y-w*.09)+"px;width:"+w+"px;height:"+(w*.18)+"px";cam.insertBefore(d,cam.children[1]||null);return d;}
+var SHOTK=["intrare","atac","parare","decisiv","victorie","infrangere"];
+function SRC(id,k){return"img/"+id+"-"+k+".webp";}
+// cadru întreg (2:3): punctul p din imagine ajunge în (cx,cy), fără să lase margini goale
+function frame(id,k,o){o=o||{};var mir=!!o.mir,z=o.z||1,h=VH*z,w=h/1.5,p=o.p||F[id].shots[k].f,px=mir?1-p[0]:p[0];
+  var cx=o.cx!=null?o.cx:VW/2,left=cx-px*w,top=o.cy!=null?o.cy-p[1]*h:(VH-h)/2;
+  left=Math.min(0,Math.max(VW-w,left));top=Math.min(0,Math.max(VH-h,top));
+  var im=document.createElement("img");im.src=SRC(id,k);im.style.cssText="left:"+left+"px;top:"+top+"px;width:"+w+"px;height:"+h+"px;"+(mir?"transform:scaleX(-1);":"")+(o.f?"filter:"+o.f+";":"");
+  im._g={l:left,t:top,w:w,h:h};cam.appendChild(im);return im;}
+function pt(im,p,mir){var g=im._g;return[g.l+(mir?1-p[0]:p[0])*g.w,g.t+p[1]*g.h];}
+function focusOn(im,p,mir){var q=pt(im,p,mir);cam.style.transformOrigin=q[0]+"px "+q[1]+"px";}
+// urmă de mișcare: două copii palide care se strâng pe direcția loviturii
+function smear(im,dx){for(var i=1;i<=2;i++){var g=im.cloneNode();g.style.opacity=.3/i;cam.appendChild(g);var l=im._g.l;anim(g,[{left:(l-dx*i)+"px",opacity:.3/i},{left:l+"px",opacity:0}],210,"ease-out");}}
+// panoramare rapidă între două cadre, cu blur de mișcare
+function whip(dir,t){shk.animate([{transform:"translateX(0)",filter:"blur(0px)"},{transform:"translateX("+(-dir*VW*.35)+"px)",filter:"blur(9px)"}],{duration:110,easing:"ease-in"});speedLines(dir);
+  return wait(100,t).then(function(){shk.animate([{transform:"translateX("+(dir*VW*.35)+"px)",filter:"blur(9px)"},{transform:"translateX(0)",filter:"blur(0px)"}],{duration:160,easing:"ease-out"});});}
+// nisip aruncat în aer
+function grit(x,y,n){for(var i=0;i<n;i++){var a=-Math.PI/2+(Math.random()-.5)*2.4,sp=150+Math.random()*580;P.push({t:"g",x:x+(Math.random()-.5)*70,y:y+(Math.random()-.5)*30,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:1.1+Math.random()*2.6,life:0,max:.7+Math.random()*.9});}}
 function camMove(from,to,ms,ease){return anim(cam,[{transform:from},{transform:to}],ms,ease||"linear");}
 function flash(ms,a){fl.getAnimations().forEach(function(x){x.cancel();});anim(fl,[{opacity:a||.9},{opacity:0}],ms||220,"ease-out");}
 function shake(ms,px){var k=[];for(var i=0;i<8;i++)k.push({transform:"translate("+((Math.random()-.5)*px*2).toFixed(1)+"px,"+((Math.random()-.5)*px*2).toFixed(1)+"px)"});k.push({transform:"translate(0,0)"});shk.animate(k,{duration:ms||320,easing:"linear"});}
 function caption(html){var d=document.createElement("div");d.innerHTML=html;var el=d.firstChild;cap.appendChild(el);return el;}
 function setGrade(kind){grade.style.background=kind==="apus"?"linear-gradient(180deg,#ff9a4a,#c8602a)":kind==="noapte"?"linear-gradient(180deg,#2a3a70,#141c38)":"none";grade.style.opacity=kind==="apus"?.42:kind==="noapte"?.62:0;}
-function lowerThird(id,bettors){var f=F[id];var band=caption('<div class="topband"></div>');anim(band,[{opacity:0},{opacity:1}],400);var el=caption('<div class="c-low"><div class="n">'+f.n.toUpperCase()+'</div><div class="p">'+f.por+'</div><div class="l"></div>'+(bettors!=null?'<div class="b">🗳 '+bettors+' dintre voi au mizat pe el</div>':'')+'</div>');
+function lowerThird(id,bettors,pos){var f=F[id];var band=caption(pos==="bottom"?'<div class="topband" style="top:auto;bottom:0;height:44vh;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.5) 50%,rgba(0,0,0,0))"></div>':'<div class="topband"></div>');anim(band,[{opacity:0},{opacity:1}],400);var el=caption('<div class="c-low"'+(pos==="bottom"?' style="top:auto;bottom:calc(8vh + env(safe-area-inset-bottom))"':'')+'><div class="n">'+f.n.toUpperCase()+'</div><div class="p">'+f.por+'</div><div class="l"></div>'+(bettors!=null?'<div class="b">🗳 '+bettors+' dintre voi au mizat pe el</div>':'')+'</div>');
   anim(el,[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],420,"ease-out");var l=el.querySelector(".l");typeText(l,f.intro,26);return el;}
 function typeText(el,txt,ms){var i=0,t=RUN;(function st(){if(t!==RUN)return;el.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(st,ms);})();}
 function shout(t){var el=caption('<div class="c-shout">'+t+'</div>');anim(el,[{opacity:0,transform:"scale(1.25)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:1,offset:.75},{opacity:0}],1300,"ease-out");}
@@ -399,6 +418,7 @@ function tick(ts){var dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;if(!th.classL
     var k=p.life/p.max;
     if(p.t==="d"){p.x+=p.vx*d;p.y+=p.vy*d;var al=Math.sin(Math.PI*k)*.16;var g=fxx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,"rgba(214,180,130,"+al+")");g.addColorStop(1,"rgba(214,180,130,0)");fxx.fillStyle=g;fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,7);fxx.fill();}
     else if(p.t==="s"){var ox=p.x,oy=p.y;p.vy+=900*d;p.x+=p.vx*d;p.y+=p.vy*d;fxx.strokeStyle="rgba(255,"+(200-120*k|0)+",80,"+(1-k)+")";fxx.lineWidth=2;fxx.beginPath();fxx.moveTo(ox,oy);fxx.lineTo(p.x,p.y);fxx.stroke();}
+    else if(p.t==="g"){p.vy+=1100*d;p.x+=p.vx*d;p.y+=p.vy*d;fxx.fillStyle="rgba(206,166,112,"+(1-k*.8)+")";fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,7);fxx.fill();}
     else if(p.t==="l"){var lx=p.x;p.x+=p.vx*d;fxx.strokeStyle="rgba(255,255,255,"+(.22*(1-k))+")";fxx.lineWidth=1.2;fxx.beginPath();fxx.moveTo(lx-p.vx*.03,p.y);fxx.lineTo(p.x,p.y);fxx.stroke();}
     else{p.x+=p.vx*d+Math.sin(p.life*3)*.4;p.y+=p.vy*d;fxx.fillStyle="rgba(255,190,90,"+(Math.sin(Math.PI*k)*.85)+")";fxx.beginPath();fxx.arc(p.x,p.y,1.6,0,7);fxx.fill();}
   }
@@ -412,7 +432,9 @@ async function playFight(id){
   th._id=id;var t=++RUN;VW=innerWidth;VH=innerHeight;sizeFx();P=[];dustLvl=0;emberLvl=0;frozen=false;
   th.classList.add("on");th.classList.remove("lb");$("res").classList.remove("on");$("load").style.display="flex";clearCam();clearCap();setGrade(FIGHTS[id].r===2?"apus":FIGHTS[id].r===3?"noapte":"");
   document.body.style.overflow="hidden";requestAnimationFrame(function(ts){lastT=ts;tick(ts);});
-  await Promise.all(["img/arena-zi.webp","img/arena-poarta.webp","img/silueta.webp",F[A].img,F[B].img].filter(Boolean).map(preload));
+  var CINE=!!(F[A].shots&&F[B].shots),list=["img/arena-zi.webp","img/arena-poarta.webp","img/silueta.webp",F[A].img,F[B].img];
+  if(CINE)SHOTK.forEach(function(k){list.push(SRC(A,k),SRC(B,k));});
+  await Promise.all(list.filter(Boolean).map(preload));
   try{
     stopErr(t);$("load").style.display="none";
     var rng=seeded(id+A+B),o=S.others[id]||{},cntA=0,cntB=0;Object.keys(o).forEach(function(u){if(o[u]===A)cntA++;else if(o[u]===B)cntB++;});
@@ -440,8 +462,12 @@ async function playFight(id){
       camMove("scale(1)","scale(1.22)",2900,"cubic-bezier(.3,0,.2,1)");spawnDust(8,VH*.72);
       await wait(380,t);lowerThird(fid,cnt);await wait(2550,t);
     }
+    async function introCine(fid,cnt){clearCam();clearCap();var s0=F[fid].shots.intrare,im=frame(fid,"intrare",{z:1.02,p:s0.f});focusOn(im,s0.f,false);
+      anim(im,[{filter:"brightness(.3) contrast(1.1)"},{filter:"brightness(1) contrast(1)"}],900,"ease-out");
+      camMove("scale(1)","scale(1.2)",2900,"cubic-bezier(.3,0,.2,1)");spawnDust(10,VH*.8);
+      await wait(380,t);lowerThird(fid,cnt,"bottom");await wait(2550,t);}
     th.classList.remove("lb");
-    await intro(A,cntA);await intro(B,cntB);
+    if(CINE){await introCine(A,cntA);await introCine(B,cntB);}else{await intro(A,cntA);await intro(B,cntB);}
     // 4 · față în față
     clearCam();clearCap();cam.style.transformOrigin="50% 50%";
     var mirA=F[A].look==="L",mirB=F[B].look==="R";
@@ -469,6 +495,7 @@ async function playFight(id){
     camMove("scale(1)","scale(1.1)",1300,"ease-out");
     await wait(520,t);flash(140,.7);shake(260,8);sparks(VW/2,VH*.52,40);Snd.play("otel");
     await wait(760,t);dustLvl=.4;cam.style.transformOrigin="50% 50%";
+    if(CINE){await cineCore(id,A,B,W,L,t,rng);showWinner(id,W,L,t);return;}
     // 5 · schimburile: prim-planuri scurte, tăieturi pe impact
     var regs=["face","hands","blade","face","hands","boot"],shouts=["Oțel pe oțel!","Ce eschivă!","Publicul înnebunește!","Nisipul sare în tribune!","Asta a durut!"];
     var n=4+Math.floor(rng()*2),first=rng()<.5?A:B;
@@ -522,13 +549,64 @@ async function playFight(id){
     showWinner(id,W,L,t);
   }catch(e){if(e!=="stop")console.error(e);}
 }
+async function cineCore(id,A,B,W,L,t,rng){
+  function SH(x,k){return F[x].shots[k];}
+  function side(x){return x===B;} // B e oglindit: atacă spre stânga
+  var shouts=["Oțel pe oțel!","Ce eschivă!","Publicul înnebunește!","Nisipul sare în tribune!","Asta a durut!","Nici n-a clipit!"];
+  var att=rng()<.5?A:B,rounds=3+(rng()<.45?1:0);
+  for(var r=0;r<rounds;r++){
+    var def=att===A?B:A,mA=side(att),mD=side(def),dir=mA?-1:1;
+    // atacul: camera sare pe lovitură, cu urmă de mișcare
+    if(r>0)await whip(dir,t);
+    clearCam();var sa=SH(att,"atac"),ia=frame(att,"atac",{mir:mA,z:1.05+rng()*.1,p:sa.h});focusOn(ia,sa.h,mA);
+    camMove("scale(1) translateX(0)","scale(1.15) translateX("+(dir*16)+"px)",560,"cubic-bezier(.15,.8,.25,1)");
+    smear(ia,dir*48);speedLines(dir);spawnDust(6,VH*.82);
+    if(r===1||r===3)shout(shouts[Math.floor(rng()*shouts.length)]);
+    await wait(460+Math.floor(rng()*110),t);
+    // pararea: impactul pe lamă
+    clearCam();var pd=SH(def,"parare"),ip=frame(def,"parare",{mir:mD,z:1.08+rng()*.12,p:[(pd.f[0]+pd.w[0])/2,(pd.f[1]+pd.w[1])/2]}),hp=pt(ip,pd.w,mD);
+    flash(95,.9);shake(280,11);sparks(hp[0],hp[1],38+Math.floor(rng()*12));Snd.play("otel",r%2?.8:1);
+    cam.style.transformOrigin=hp[0]+"px "+hp[1]+"px";camMove("scale(1.1)","scale(1)",650,"cubic-bezier(.2,.7,.3,1)");
+    await wait(560+Math.floor(rng()*140),t);
+    // o privire scurtă, din aproape
+    if(r%2===0||rng()<.35){clearCam();var who=rng()<.5?att:def,k=who===att?"atac":"parare",m=side(who),sf=SH(who,k).f;
+      var ifc=frame(who,k,{mir:m,z:2.3+rng()*.3,p:sf,cx:VW/2,cy:VH*.42});focusOn(ifc,sf,m);camMove("scale(1)","scale(1.06)",520,"linear");await wait(400,t);}
+    att=def;
+  }
+  // pauza dramatică: cele două priviri, una sub alta
+  clearCam();Snd.duck(.12,400);var hb=VH/2;
+  [A,B].forEach(function(x,i){var box=document.createElement("div");box.className="layer";box.style.cssText="left:0;top:"+(i*hb)+"px;width:"+VW+"px;height:"+hb+"px;overflow:hidden;"+(i?"border-top:2px solid #000":"");cam.appendChild(box);
+    var s1=SH(x,"atac"),m=side(x),h=VH*2.4,w=h/1.5,px=m?1-s1.f[0]:s1.f[0],im=document.createElement("img");im.src=SRC(x,"atac");
+    im.style.cssText="position:absolute;height:"+h+"px;width:"+w+"px;left:"+(VW/2-px*w)+"px;top:"+(hb*.5-s1.f[1]*h)+"px;transform:"+(m?"scaleX(-1)":"")+";filter:contrast(1.08) saturate(.85)";box.appendChild(im);
+    anim(im,[{transform:(m?"scaleX(-1) ":"")+"scale(1)"},{transform:(m?"scaleX(-1) ":"")+"scale(1.07)"}],1300,"linear");});
+  cam.style.transformOrigin="50% 50%";dustLvl=.2;await wait(1250,t);
+  // lovitura decisivă: încetinitor pe față, apoi pe armă, apoi impactul
+  var mW=side(W),dW=SH(W,"decisiv");
+  clearCam();th.classList.add("lb");frozen=true;
+  var d1=frame(W,"decisiv",{mir:mW,z:2.6,p:dW.f,cx:VW/2,cy:VH*.46,f:"saturate(.7) contrast(1.12)"});focusOn(d1,dW.f,mW);
+  camMove("scale(1)","scale(1.08)",1050,"linear");await wait(1000,t);
+  clearCam();var d2=frame(W,"decisiv",{mir:mW,z:2.1,p:dW.w,cx:VW/2,cy:VH*.5,f:"saturate(.75) contrast(1.1)"}),wp=pt(d2,dW.w,mW);
+  cam.style.transformOrigin=wp[0]+"px "+wp[1]+"px";camMove("scale(1)","scale(1.1)",800,"linear");grit(wp[0],wp[1],40);
+  await wait(760,t);
+  frozen=false;Snd.duck(.42,200);Snd.play("armura");flash(360,1);shake(620,18);grit(wp[0],wp[1],90);sparks(wp[0],wp[1]-40,50);
+  clearCam();th.classList.remove("lb");frame(W,"decisiv",{mir:mW,z:1.12,p:[.5,.5]});cam.style.transformOrigin="50% 50%";camMove("scale(1.12)","scale(1)",700,"cubic-bezier(.2,.7,.3,1)");
+  await wait(820,t);
+  // învinsul, în genunchi în nisip
+  clearCam();Snd.play("vuiet",.9);var iL=SH(L,"infrangere"),li=frame(L,"infrangere",{z:1.18,p:iL.f});focusOn(li,iL.f,false);
+  camMove("scale(1.12)","scale(1)",2000,"cubic-bezier(.3,0,.2,1)");anim(li,[{filter:"saturate(1) brightness(1)"},{filter:"saturate(.35) brightness(.62)"}],2000,"ease-in");
+  spawnDust(26,VH*.6);dustLvl=1.2;
+  var lc=caption('<div class="c-shout" style="top:auto;bottom:18vh;font-size:19px;color:#e9dcc0">'+F[L].lose+'</div>');anim(lc,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.85},{opacity:0}],2000);
+  await wait(2000,t);
+}
 function showWinner(id,W,L,t){
   clearCam();clearCap();dustLvl=.35;emberLvl=1.2;th.classList.remove("lb");
-  bg("img/arena-zi.webp",.5,{z:1.12,f:"brightness(.78)"});
+  if(F[W].shots){var sv=F[W].shots.victorie,iv=frame(W,"victorie",{z:1.05,p:sv.f,cy:VH*.3});focusOn(iv,sv.f,false);
+    anim(iv,[{filter:"brightness(.9)"},{filter:"brightness(1.07) sepia(.12) saturate(1.1)"}],1200,"ease-out");camMove("scale(1.1)","scale(1)",2800,"ease-out");}
+  else{bg("img/arena-zi.webp",.5,{z:1.12,f:"brightness(.78)"});
   var mir=F[W].look==="R";
   var wa=actor(W,{x:VW/2,y:VH*.66,h:VH*.55,mir:mir});feetShadow(VW/2,VH*.66,VH*.32);
   anim(wa,[{filter:"brightness(.9)"},{filter:"brightness(1.08) drop-shadow(0 0 22px rgba(255,205,110,.65))"}],1100,"ease-out");
-  camMove("scale(1.06) translateY(2%)","scale(1) translateY(0)",2600,"ease-out");
+  camMove("scale(1.06) translateY(2%)","scale(1) translateY(0)",2600,"ease-out");}
   var me=S.picks[id],o=S.others[id]||{},good=[],bad=[];
   PL.forEach(function(x){var v=x[0]===ME?me:o[x[0]];if(!v)return;(v===W?good:bad).push(x);});
   var lineCnt=good.length<=3?"Doar "+good.length+" au crezut în "+F[W].n+". Restul s-au făcut de râs.":good.length>=11?good.length+" dintre voi au mizat pe "+F[W].n+". Prea ușor.":good.length+" dintre voi au mizat pe "+F[W].n+". Azi sunt deștepți.";

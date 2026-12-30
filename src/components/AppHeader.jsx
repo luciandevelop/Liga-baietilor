@@ -19,7 +19,7 @@ const SEASONS = [
   { emoji: "⚔️", name: "Se Separă Apele" },
   { emoji: "🦑", name: "Scapă Cine Poate" },
   { emoji: "🎄", name: "Cine Fură Crăciunul?" },
-  { emoji: "🍀", name: "Poate Anul Ăsta" },
+  { emoji: "❄️", name: "Poate Anul Ăsta", tail: "🔥" },
   { emoji: "💔", name: "Fără Iubire, Doar Puncte" },
   { emoji: "😈", name: "Se Strânge Lațul" },
   { emoji: "🍀💀", name: "Unii Speră, Alții Disperă" },
@@ -30,14 +30,14 @@ const CURRENT_SEASON_NUMBER = S5_ON ? 5 : S4_ON ? 4 : 3;
 const CURRENT_SEASON = SEASONS[CURRENT_SEASON_NUMBER - 1];
 
 const SEASON_TITLE = "PLAY LEAGUE";
-const SEASON_NAME = `${CURRENT_SEASON.emoji} ${CURRENT_SEASON.name.toUpperCase()}`;
+const SEASON_NAME = `${CURRENT_SEASON.emoji} ${CURRENT_SEASON.name.toUpperCase()}${CURRENT_SEASON.tail ? ` ${CURRENT_SEASON.tail}` : ""}`;
 const SEASON_NUMBER_LABEL = `SEZONUL ${CURRENT_SEASON_NUMBER}`;
 // ── Font-size responsive, calculat din lungimea numelui sezonului —
 // cerut explicit: nu micșorăm tot header-ul permanent doar pentru cele
 // 2 nume lungi din 10 ("Fără Iubire, Doar Puncte" / "Unii Speră, Alții
 // Disperă"), dar alea chiar au nevoie de puțin mai mic ca să nu iasă
 // din ecran pe mobil. Restul (8 din 10) rămân la dimensiunea mare. ──
-const SEASON_NAME_SIZE = S4_ON ? 11.5 : CURRENT_SEASON.name.length > 20 ? 11.5 : 14;
+const SEASON_NAME_SIZE = S4_ON ? 11.5 : S5_ON ? 13 : CURRENT_SEASON.name.length > 20 ? 11.5 : 14;
 
 // ── ▶ Story — înlocuiește complet clopoțelul (funcțional, dar rar
 // declanșat — verificat: loadNotifications() rămâne intact, doar

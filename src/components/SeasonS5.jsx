@@ -40,7 +40,7 @@ export function S5Decor() {
     const size = () => { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size();
     const mk = (init) => ({ x: Math.random() * W, y: init ? Math.random() * H : H + 10, r: 0.8 + Math.random() * 1.6, v: 9 + Math.random() * 16, a: 0.25 + Math.random() * 0.45, ph: Math.random() * 6.28 });
-    const P = Array.from({ length: 18 }, () => mk(true));
+    const P = Array.from({ length: 26 }, () => mk(true));
     const draw = (t) => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
       ctx.clearRect(0, 0, W, H);
@@ -62,9 +62,13 @@ export function S5Decor() {
   if (!ON) return null;
   return (
     <>
+      <style>{`@keyframes plS5Breath { from { transform: scale(1.04) } to { transform: scale(1.09) translateY(-1%) } } @media (prefers-reduced-motion: reduce) { [style*="plS5Breath"] { animation: none !important } }`}</style>
       <div aria-hidden="true" style={{ position: "fixed", inset: 0, zIndex: -1, pointerEvents: "none", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, background: "url(/s5/harta_bw.webp) center 30% / cover no-repeat", opacity: 0.13 }} />
-        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(80% 45% at 50% 0%, rgba(224,188,74,0.14), transparent 70%), linear-gradient(180deg, rgba(10,11,15,0.35) 0%, rgba(10,11,15,0.82) 70%, #0a0b0f 100%)" }} />
+        {/* Tronul de Fier gol, în sala întunecată (ca afișul din spatele temei de Crăciun) */}
+        <div style={{ position: "absolute", inset: "-4%", background: "url(/s5/fundal.webp) center 18% / cover no-repeat", transform: "scale(1.04)", animation: "plS5Breath 18s ease-in-out infinite alternate" }} />
+        <div style={{ position: "absolute", inset: 0, background:
+          "radial-gradient(70% 38% at 50% 8%, rgba(255,190,90,0.16), transparent 70%), radial-gradient(60% 40% at 0% 100%, rgba(184,196,204,0.07), transparent 70%), radial-gradient(60% 40% at 100% 100%, rgba(234,90,60,0.08), transparent 70%), linear-gradient(180deg, rgba(10,11,15,0.30) 0%, rgba(10,11,15,0.55) 35%, rgba(10,11,15,0.86) 72%, #0a0b0f 100%)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(0,0,0,0.55) 100%)" }} />
       </div>
       <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: -1 }} />
     </>

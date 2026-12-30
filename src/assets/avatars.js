@@ -11,6 +11,7 @@
 // poate ajunge la 5, 8, 20, oricâte, fără nicio schimbare de cod aici.
 import manifest from "./avatarManifest.generated.js";
 import { useEffect, useState } from "react";
+import { SEASON_THEME } from "../seasonTheme";
 
 // ⚡ Avatarele Sezonului 3 (~0,7 MB) se încarcă DOAR când chiar e nevoie de unul (arhivă, istoric,
 // jocurile S3) — nu la fiecare pornire a aplicației. Până sosesc, avatarul afișează inițiala.
@@ -84,7 +85,7 @@ export const S3_PACK = "s3";
 // Avatarele de SEZON (portrete 600×840, blocate pe durata sezonului): s3 = Squid Game, s4 = Santa vs Grinch.
 // isS3Avatar = „portret de sezon” (încadrare + blocare) — numele vechi rămâne, ca să nu atingem
 // toate ecranele care îl folosesc. isSquidAvatar = STRICT avatarele Sezonului 3 (numerele Player 0xx).
-export const SEASON_PACKS = [S3_PACK, "s4"];
+export const SEASON_PACKS = [S3_PACK, "s4", "s5"];
 export const isS3Avatar = (avatarId) => SEASON_PACKS.includes(parseAvatarId(avatarId)?.pack);
 export const isSquidAvatar = (avatarId) => parseAvatarId(avatarId)?.pack === S3_PACK;
 // Avatarul de sezon al unui jucător, după numele fișierului (ex. public/avatars/s4/ghioca.webp → "s4/7").
@@ -106,7 +107,19 @@ function s3Url(index) {
   return `/avatars/${S3_PACK}/${encodeURIComponent(hit || `${base}.png`)}`;
 }
 
+// 🐺 Previzualizarea Sezonului 5: portretul GoT al jucătorului (public/avatars/s5/<cod>.webp), după
+// avatarul lui de acum (cel de Crăciun s4/… sau folderul personal). Fără previzualizare: nimic schimbat.
+const S5_CODES = new Set(["luck87", "utzy", "cristian", "sammy20", "ursuleo", "vladinhuu", "doctoru", "pannnnn", "ghioca", "bogdanb", "sexu-ciobanu", "alex-nicoara", "adireal", "bona", "vikigbt", "rzvn"]);
+function s5CodeOf(avatarId) {
+  if (SEASON_THEME !== "s5") return null;
+  const p = parseAvatarId(avatarId);
+  if (!p) return null;
+  const code = p.pack === "s4" ? String(filesForPack("s4")[String(p.index)] || "").replace(/\.[a-z0-9]+$/i, "").toLowerCase() : p.pack;
+  return S5_CODES.has(code) ? code : null;
+}
 export function getAvatarUrl(avatarId) {
+  const s5 = s5CodeOf(avatarId);
+  if (s5) return `/avatars/s5/${s5}.webp`;
   const parsed = parseAvatarId(avatarId);
   if (!parsed) return null;
   if (parsed.pack === S3_PACK) return s3Url(parsed.index);
@@ -120,6 +133,8 @@ export function getAvatarUrl(avatarId) {
 // pentru cerculețele mici (clasament, feed, dueluri). Fișierele stau în public/avatars/s4/mini/
 // cu ACELAȘI nume ca originalele (subfolderul e ignorat de manifest). null = nu există variantă mică.
 export function getAvatarMiniUrl(avatarId) {
+  const s5 = s5CodeOf(avatarId);
+  if (s5) return `/avatars/s5/mini/${s5}.webp`;
   const parsed = parseAvatarId(avatarId);
   if (!parsed || parsed.pack !== "s4") return null;
   const filename = filesForPack("s4")[String(parsed.index)];

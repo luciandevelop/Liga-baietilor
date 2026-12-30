@@ -8,7 +8,7 @@ import { computeMainScore } from "../services/scoringEngine";
 import { getSecretMain } from "../services/surprisesService";
 import { loadValidatedPoints, projectStandings, isOfficialFinal } from "../services/liveStandings";
 import { getCompetitionTheme } from "../competitionThemes";
-import { SEASON_THEME, S4_CARD_BG, S4_CARD_BORDER } from "../seasonTheme";
+import { SEASON_THEME, S4_CARD_BG, S4_CARD_BORDER, S5_CARD_BG, S5_CARD_BORDER } from "../seasonTheme";
 import { auth } from "../firebase";
 import PlayerAvatar from "../components/PlayerAvatar";
 import ClubLogo from "../components/ClubLogo";
@@ -457,8 +457,8 @@ function LiveMatchCard({ match, now, myUid, reveal, isFeatured, onOpenFeatured, 
   const exact = rows.filter((r) => r.tier === "exact").sort((a, b) => b.mult - a.mult || a.nickname.localeCompare(b.nickname));
   const alive = rows.filter((r) => r.tier === "alive").sort((a, b) => a.need - b.need || (b.pts ?? 0) - (a.pts ?? 0));
   const dead = rows.filter((r) => r.tier === "dead").sort((a, b) => (b.pts ?? 0) - (a.pts ?? 0) || a.nickname.localeCompare(b.nickname));
-  const bg = SEASON_THEME === "s4" ? S4_CARD_BG : color.surface;
-  const border = isFeatured ? "rgba(232,199,102,0.6)" : SEASON_THEME === "s4" ? S4_CARD_BORDER : color.border;
+  const bg = SEASON_THEME === "s4" ? S4_CARD_BG : SEASON_THEME === "s5" ? S5_CARD_BG : color.surface;
+  const border = isFeatured ? "rgba(232,199,102,0.6)" : SEASON_THEME === "s4" ? S4_CARD_BORDER : SEASON_THEME === "s5" ? S5_CARD_BORDER : color.border;
   const recentGoal = !ended && events.some((e) => isRecentGoal(e, clock.cur));
 
   return (

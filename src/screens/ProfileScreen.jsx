@@ -7,7 +7,7 @@ import PlayerAvatar from "../components/PlayerAvatar";
 import { PushSettingsRow } from "../components/PushCard";
 import { getAvatarUrl } from "../assets/avatars";
 import { TeamIcon, useIdentity } from "../components/SeasonIdentity";
-import { S4_CARD_BG, S4_CARD_BORDER } from "../seasonTheme";
+import { S4_CARD_BG, S4_CARD_BORDER, S5_CARD_BG, S5_CARD_BORDER, SEASON_THEME } from "../seasonTheme";
 
 // Nickname-ul NU se poate schimba de aici — decizie explicită: identitate
 // stabilă pentru toți jucătorii (evită și confuzia cu pachetele de
@@ -54,7 +54,7 @@ export default function ProfileScreen({ user, profile, isAdmin, onOpenAdmin, onO
         </div>
 
         {identity ? (
-          <div style={{ ...s.idCard, borderColor: S4_CARD_BORDER, background: `radial-gradient(90% 60% at 50% 18%, ${identity.team.c1}66, transparent 70%), ${S4_CARD_BG}` }}>
+          <div style={{ ...s.idCard, borderColor: SEASON_THEME === "s5" ? S5_CARD_BORDER : S4_CARD_BORDER, background: `radial-gradient(90% 60% at 50% 18%, ${identity.team.c1}66, transparent 70%), ${SEASON_THEME === "s5" ? S5_CARD_BG : S4_CARD_BG}` }}>
             <div style={{ ...s.idPortrait, boxShadow: `0 0 0 2px ${identity.team.text}, 0 0 26px ${identity.team.c1}` }}>
               {s4Portrait ? <img src={s4Portrait} alt="" style={s.idImg} /> : <PlayerAvatar avatarId={avatarId} nickname={profile?.nickname} size={120} />}
             </div>

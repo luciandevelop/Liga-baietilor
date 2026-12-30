@@ -233,8 +233,8 @@ button{font:inherit;color:inherit}
 #s7 .hd img{width:48px;height:48px;border-radius:50%}
 #s7 .k{position:absolute;top:4.5%;left:0;right:0;text-align:center;font-family:Oswald,sans-serif;letter-spacing:.2em;font-size:12px;color:var(--mute)}
 .side{position:absolute;inset:0}
-.side .fg{height:30%}
-.side .fg.fr{height:40%;z-index:3}
+.side .fg{height:auto;width:min(28vw,26vh*.75)}
+.side .fg.fr{width:min(34vw,33vh*.75);z-index:3}
 .side.r img{transform:scaleX(-1)}
 .sc.on .side.l .fg{animation:inl .7s ease forwards}
 .sc.on .side.r .fg{animation:inr .7s ease forwards}
@@ -339,7 +339,7 @@ function fill(){
   const byPos=[];order.forEach((p,j)=>byPos[ord[j]]=[p,j]);
   $('mnames').innerHTML=byPos.map(([p,j])=>`<div class="fade${j===0?' me':''}" style="animation-delay:${.9+j*.9}s"><b>${p[1]}</b><span>${p[2]}</span></div>`).join('');
   $('hm1').src=`img/m_${hk}.webp`;$('hm2').src=`img/m_${ok}.webp`;$('hn1').textContent=h.n;$('hn2').textContent=o.n;
-  const PL=[[30,30,''],[14,30,''],[24,9,' fr'],[8,9,' fr']];
+  const PL=[[27,23,''],[8,23,''],[38,10,' fr'],[17,10,' fr']];
   const AK={adireal:.82,'alex-nicoara':.78,bogdanb:1.06,bona:.84,cristian:.97,doctoru:1,ghioca:1.12,luck87:1.12,pannnnn:1.06,rzvn:.81,sammy20:1.03,'sexu-ciobanu':.99,ursuleo:.87,utzy:1.01,vikigbt:.91,vladinhuu:.98};
   const ak=c=>`transform:scale(${AK[c]||1});transform-origin:50% 100%`;
   $('sl').innerHTML=h.pl.map((p,j)=>`<div class="fg${PL[j][2]}" style="left:${PL[j][0]}%;bottom:${PL[j][1]}%;animation-delay:${.8+j*.35}s"><img src="img/f/${p[0]}_atac.webp" alt="${p[1]}" style="${ak(p[0])}"></div>`).join('');

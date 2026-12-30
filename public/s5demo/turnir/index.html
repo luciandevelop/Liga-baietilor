@@ -208,7 +208,9 @@ var F={
     shots:{intrare:{f:[.5,.13]},atac:{f:[.47,.19],h:[.30,.45],w:[.92,.40]},parare:{f:[.55,.29],w:[.88,.10]},decisiv:{f:[.52,.23],w:[.62,.82]},victorie:{f:[.5,.34]},infrangere:{f:[.55,.24]}},
     intro:"Un metru nouăzeci de onoare. A bătut mai mulți bărbați decât ai tu prieteni.",
     win:"Brienne a câștigat. Bărbații din tribună tac rușinați.",lose:"Brienne a căzut. Onoarea nu oprește oțelul."},
-  oberyn:{n:"Oberyn Martell",por:"Vipera Roșie",col:"#c0502a",ini:"OM",
+  oberyn:{n:"Oberyn Martell",por:"Vipera Roșie",col:"#c0502a",ini:"OM",img:"img/oberyn.webp",ar:1.653,look:"L",
+    face:[.36,.21],hands:[.30,.45],blade:[.80,.15],boot:[.70,.95],
+    shots:{intrare:{f:[.48,.18]},atac:{f:[.38,.24],h:[.5,.36],w:[.9,.36]},parare:{f:[.38,.40],w:[.58,.24]},decisiv:{f:[.40,.28],w:[.58,.80]},victorie:{f:[.42,.235]},infrangere:{f:[.40,.27]}},
     intro:"Vorbește mult, lovește repede și n-a terminat niciodată o luptă cu capul întreg.",
     win:"Vipera a câștigat. De data asta a tăcut la timp.",lose:"Oberyn a vorbit prea mult. Din nou."},
   qotho:{n:"Qotho",por:"Călărețul de sânge",col:"#b08a3c",ini:"Q",
@@ -217,7 +219,9 @@ var F={
   beric:{n:"Beric Dondarrion",por:"Lordul Fulger",col:"#e0782a",ini:"BD",
     intro:"Mort de șase ori, revenit de șase ori. Vine la arenă ca la sală: din obișnuință.",
     win:"Beric a câștigat. A murit doar o dată pe drum.",lose:"Beric a căzut. Stați liniștiți, revine joi."},
-  vierme:{n:"Viermele Cenușiu",por:"Comandantul Nepătaților",col:"#8a8f86",ini:"VC",
+  vierme:{n:"Viermele Cenușiu",por:"Comandantul Nepătaților",col:"#8a8f86",ini:"VC",img:"img/vierme.webp",ar:1.795,look:"L",sword:"L",
+    face:[.55,.195],hands:[.30,.35],blade:[.30,.10],boot:[.60,.95],
+    shots:{intrare:{f:[.5,.15]},atac:{f:[.45,.36],h:[.45,.30],w:[.9,.18]},parare:{f:[.43,.34],w:[.72,.42]},decisiv:{f:[.43,.27],w:[.58,.84]},victorie:{f:[.43,.33]},infrangere:{f:[.64,.29]}},
     intro:"Fără frică, fără durere, fără… mă rog. Îi lipsește un singur lucru și nu e curajul.",
     win:"Viermele a câștigat. N-a zâmbit. Nu zâmbește niciodată.",lose:"Viermele a căzut. A mai pierdut ceva."},
   dayne:{n:"Arthur Dayne",por:"Sabia Dimineții",col:"#d9d2b6",ini:"AD",
@@ -227,7 +231,7 @@ var F={
     intro:"Șaptezeci de ani, zero dureri de spate, o mie de morți la activ. Bunicul care nu iese la pensie.",
     win:"Barristan a câștigat. Bunicul încă le are.",lose:"Barristan a căzut. Pensia îl aștepta de douăzeci de ani."}
 };
-var QF=[["caine","brienne"],["oberyn","qotho"],["beric","vierme"],["dayne","barristan"]];
+var QF=[["caine","brienne"],["oberyn","vierme"],["beric","qotho"],["dayne","barristan"]];
 var FIGHTS={q1:{r:1,lbl:"Sfertul 1",pts:5},q2:{r:1,lbl:"Sfertul 2",pts:5},q3:{r:1,lbl:"Sfertul 3",pts:5},q4:{r:1,lbl:"Sfertul 4",pts:5},
   s1:{r:2,lbl:"Semifinala 1",pts:10},s2:{r:2,lbl:"Semifinala 2",pts:10},f:{r:3,lbl:"Finala",pts:30}};
 var ROUND_IDS={1:["q1","q2","q3","q4"],2:["s1","s2"],3:["f"]};
@@ -238,7 +242,7 @@ var PL=[["luck87","Luck87"],["utzy","Utzy"],["cristian","Cristian"],["sammy20","
 var FACE="../batalie/img/f/";
 
 /* ═══════════════ STARE (doar pe acest telefon, în demo) ═══════════════ */
-var KEY="pl_s5_turnir_demo_v1",S;
+var KEY="pl_s5_turnir_demo_v2",S;
 function fresh(){return{phase:1,champ:null,picks:{},res:{},seen:{},others:{},showAll:false};}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}

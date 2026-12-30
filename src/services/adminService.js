@@ -273,10 +273,18 @@ export async function updateMatchStatus(matchId, status) {
   }
 }
 
+// Meci importat înainte să existe tema competiției (competitionId gol): o deducem din
+// numele salvat, doar în memorie, la citire — nu scriem nimic în baza de date.
+function withCompetitionPreset(m) {
+  if (m.competitionId || !m.competitionName) return m;
+  const p = resolveCompetitionPreset(m.competitionName);
+  return p ? { ...m, competitionId: p.id, competitionColor: m.competitionColor || p.primaryColor } : m;
+}
+
 export async function listMatches(gameweekId) {
   // Același motiv — fără orderBy() în query, sortăm în JS după kickoffAt.
   const snap = await getDocs(query(collection(db, "matches"), where("gameweekId", "==", gameweekId)));
-  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const list = snap.docs.map((d) => withCompetitionPreset({ id: d.id, ...d.data() }));
   return list.sort((a, b) => a.kickoffAt.toMillis() - b.kickoffAt.toMillis());
 }
 
@@ -289,7 +297,7 @@ export async function listMatches(gameweekId) {
 export function listenMatches(gameweekId, onRows) {
   const q = query(collection(db, "matches"), where("gameweekId", "==", gameweekId));
   return onSnapshot(q, (snap) => {
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const list = snap.docs.map((d) => withCompetitionPreset({ id: d.id, ...d.data() }));
     list.sort((a, b) => a.kickoffAt.toMillis() - b.kickoffAt.toMillis());
     onRows(list);
   });

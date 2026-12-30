@@ -25,13 +25,13 @@ export function loadSeasonCast() {
 export function useSeasonCast() {
   const [, setT] = useState(0);
   useEffect(() => {
-    if (!SEASON_THEME) return undefined;
+    if (SEASON_THEME !== "s4") return undefined;
     const f = () => setT((x) => x + 1);
     subs.add(f);
     loadSeasonCast();
     return () => subs.delete(f);
   }, []);
-  if (!SEASON_THEME || !castCache?.active) return { cfg: S4CFG, cast: null };
+  if (SEASON_THEME !== "s4" || !castCache?.active) return { cfg: S4CFG, cast: null };
   return { cfg: S4CFG, cast: castCache.cast || {} };
 }
 export function useIdentity(uid) {

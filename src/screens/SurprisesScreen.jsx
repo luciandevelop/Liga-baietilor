@@ -38,6 +38,7 @@ import { SNOWBALL_TYPE_ID } from "../services/snowballLogic";
 import TreasureHuntScreen from "./TreasureHuntScreen";
 import SleighRaceScreen from "./SleighRaceScreen";
 import { SEASON_THEME } from "../seasonTheme";
+import { S5SurpriseCards } from "../components/SeasonS5";
 import BridgeScreen from "./BridgeScreen";
 import { BRIDGE_TYPE_ID } from "../services/bridgeLogic";
 import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
@@ -259,6 +260,7 @@ export default function SurprisesScreen({ user, onBack }) {
     <div style={s.page}>
       <div style={s.wrap}>
         <PageHeader title="🎭 Surprizele Săptămânii" onBack={onBack} />
+        {SEASON_THEME === "s5" && <S5SurpriseCards nickname={profiles?.[user?.uid]?.nickname || user?.displayName} />}
 
         {loading && <div style={s.hint}>Se încarcă…</div>}
 

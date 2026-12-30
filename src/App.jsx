@@ -43,6 +43,7 @@ import { PollGate } from "./components/PollCard";
 import ShowGate, { PredictionsLock } from "./components/ShowGate";
 import SeasonIntro from "./components/SeasonIntro";
 import { SeasonDecor, loadSeasonCast } from "./components/SeasonIdentity";
+import { S5Decor, S5FrameHost, S5PreviewBar, S5AutoIntro } from "./components/SeasonS5";
 import { applySeasonThemeState, SEASON_THEME } from "./seasonTheme";
 // 🎄 Intro-ul Sezonului 4 — încărcat separat, doar când tema S4 e activă
 const SeasonIntroS4 = lazy(() => import("./components/SeasonIntroS4"));
@@ -111,6 +112,10 @@ export default function App() {
       <ShowGate enabled={gate.enabled} />
       {/* 🎄 Zăpada + lumina taberelor — doar cu tema Sezonului 4 activă */}
       <SeasonDecor />
+      {/* 🐺 Sezonul 5 — doar în previzualizarea Adminului (fundal, pastila „Ieși”, intro/surprize peste aplicație) */}
+      <S5Decor />
+      <S5PreviewBar />
+      <S5FrameHost />
       {viewer && <ViewerPill />}
     </>
   );
@@ -510,6 +515,7 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
       <SeasonIntro uid={user.uid} avatarId={profile?.avatarId} nickname={profile?.nickname} />
       {/* 🎄 Intro Sezonul 4 — o singură dată, după ACTIVAREA din Admin */}
       {SEASON_THEME === "s4" && <Suspense fallback={null}><SeasonIntroS4 uid={user.uid} nickname={profile?.nickname} /></Suspense>}
+      {SEASON_THEME === "s5" && <S5AutoIntro nickname={profile?.nickname} />}
     </>
   );
 }

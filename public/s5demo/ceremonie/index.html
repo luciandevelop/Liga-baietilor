@@ -18,7 +18,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
 </style>
-<style>label.mus{display:none!important}</style>
+<style>label.mus{display:none!important}#embp{display:none}.emb #list,.emb .pickwrap>p{display:none}.emb #embp{display:block;font-size:16px;color:#e9e4d6;margin:18px 0 6px}.emb #done{display:none!important}</style>
 </head>
 <body>
 
@@ -44,6 +44,7 @@ button{font:inherit;color:inherit}
   <div id="list"></div>
   <label class="mus" for="musf">Muzica intro-ului: <span id="musn">alege fișierul din telefon</span><input type="file" id="musf" accept="audio/*"></label>
   <label class="mus" for="hodf">Vocea lui Hodor: <span id="hodn">alege fișierul din telefon</span><input type="file" id="hodf" accept="audio/*"></label>
+  <p id="embp">Corbul a sosit cu o scrisoare pentru tine.<br>Dă sunetul mai tare.</p>
   <button class="go" id="go" type="button">Pornește ceremonia</button>
   <p class="note">Titlurile amuzante sunt provizorii, până îmi dai detaliile despre jucători. Durează un minut și ceva și se poate sări. Sunetele le alegi o singură dată: telefonul le ține minte pentru data viitoare. În aplicație intră direct.</p>
 </main>
@@ -464,6 +465,11 @@ $('door').addEventListener('click',()=>{playHod();setTimeout(()=>{stop();$('done
 $('again').addEventListener('click',()=>{$('done').classList.remove('on');$('pick').style.display=''});
 $('replay').addEventListener('click',()=>{$('done').classList.remove('on');start()});
 addEventListener('resize',()=>{if(running)size()});
+// în aplicație: ?p=<cod jucător>&embed=1 → fără listă, direct ceremonia lui; la final anunță aplicația
+{const QS=new URLSearchParams(location.search),EMB=QS.get('embed')==='1',QP=QS.get('p');
+ if(QP&&document.querySelector('.pl[data-c="'+QP+'"]')){sel=QP;document.querySelectorAll('.pl').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===sel))}
+ if(EMB){document.body.classList.add('emb');
+   $('door').addEventListener('click',()=>setTimeout(()=>{try{parent.postMessage({type:'s5-intro-done'},'*')}catch(e){}},1400));}}
 }
 </script>
 </body>

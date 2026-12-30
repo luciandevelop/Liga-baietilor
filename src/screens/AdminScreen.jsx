@@ -113,7 +113,7 @@ import { BURSA_TYPE_ID } from "../services/bursaService";
 import { TREASURE_HUNT_PREVIEW_STATES } from "../treasureHuntMockData";
 import TreasureHuntScreen from "./TreasureHuntScreen";
 import SleighRaceScreen from "./SleighRaceScreen";
-import { SEASON_THEME } from "../seasonTheme";
+import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
 // 🎄 Sezonul 4: panoul de distribuție (echipe + personaje + ACTIVARE) și modul de tragere
 import SeasonCastPanel from "../components/SeasonCastPanel";
 import { SEASON_CASTS } from "../services/seasonCast";
@@ -2934,7 +2934,13 @@ export default function AdminScreen({ onBack }) {
                       </SectionCard>
 
                       <SectionCard title="🐺 Sezonul 5 — demo-uri (doar tu le vezi)">
-                        <p style={s.hint}>Se deschid într-o pagină nouă, cu date de test. Nu schimbă nimic în joc și jucătorii nu le văd.</p>
+                        <button type="button" onClick={() => setS5Preview(!S5_PREVIEW)}
+                          style={{ width: "100%", minHeight: 52, marginBottom: 8, borderRadius: 12, border: 0, cursor: "pointer", fontWeight: 800, fontSize: 14.5,
+                            background: S5_PREVIEW ? "rgba(255,255,255,0.08)" : "linear-gradient(180deg, #E0BC4A, #C9A227)", color: S5_PREVIEW ? "#fff" : "#14110a" }}>
+                          {S5_PREVIEW ? "✕ Oprește previzualizarea Sezonului 5" : "👁 Vezi aplicația ca jucător în Sezonul 5"}
+                        </button>
+                        <p style={s.hint}>Doar pe telefonul tău: aplicația se deschide ca la un jucător, cu intro-ul tău, header-ul și surprizele Sezonului 5 (în „Surprize”). Jucătorii nu văd nimic. Ieși din pastila „Ieși” de jos.</p>
+                        <p style={s.hint}>Sau deschide fiecare demo separat:</p>
                         <div style={{ display: "grid", gap: 8 }}>
                           {[
                             ["⚔️ Toate demo-urile Sezonului 5", "/s5demo/index.html"],

@@ -178,6 +178,27 @@ export default {
       "16": "vladinhuu.webp"
     }
   },
+  "s5": {
+    "nextIndex": 17,
+    "files": {
+      "1": "adireal.webp",
+      "2": "alex-nicoara.webp",
+      "3": "bogdanb.webp",
+      "4": "bona.webp",
+      "5": "cristian.webp",
+      "6": "doctoru.webp",
+      "7": "ghioca.webp",
+      "8": "luck87.webp",
+      "9": "pannnnn.webp",
+      "10": "rzvn.webp",
+      "11": "sammy20.webp",
+      "12": "sexu-ciobanu.webp",
+      "13": "ursuleo.webp",
+      "14": "utzy.webp",
+      "15": "vikigbt.webp",
+      "16": "vladinhuu.webp"
+    }
+  },
   "sammy20": {
     "nextIndex": 8,
     "files": {

@@ -4,6 +4,7 @@ import { db } from "../firebase";
 import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
 import { SEASON_CASTS } from "../services/seasonCast";
 import { playerCode } from "../services/seasonCastService";
+import { s5CodeOf } from "../assets/avatars";
 
 // ══════════════════════════════════════════════════════════════════
 // 🐺 Sezonul 5 — Game of Thrones. DEOCAMDATĂ doar previzualizarea Adminului
@@ -67,8 +68,8 @@ export function S5Decor() {
         {/* Tronul de Fier gol, în sala întunecată (ca afișul din spatele temei de Crăciun) */}
         <div style={{ position: "absolute", inset: "-4%", background: "url(/s5/fundal.webp) center 18% / cover no-repeat", transform: "scale(1.04)", animation: "plS5Breath 18s ease-in-out infinite alternate" }} />
         <div style={{ position: "absolute", inset: 0, background:
-          "radial-gradient(70% 38% at 50% 8%, rgba(255,190,90,0.16), transparent 70%), radial-gradient(60% 40% at 0% 100%, rgba(184,196,204,0.07), transparent 70%), radial-gradient(60% 40% at 100% 100%, rgba(234,90,60,0.08), transparent 70%), linear-gradient(180deg, rgba(10,11,15,0.30) 0%, rgba(10,11,15,0.55) 35%, rgba(10,11,15,0.86) 72%, #0a0b0f 100%)" }} />
-        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(0,0,0,0.55) 100%)" }} />
+          "radial-gradient(75% 40% at 50% 6%, rgba(255,196,110,0.20), transparent 70%), linear-gradient(180deg, rgba(10,11,15,0.12) 0%, rgba(10,11,15,0.30) 35%, rgba(10,11,15,0.55) 70%, rgba(10,11,15,0.72) 100%)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 80% at 50% 40%, transparent 60%, rgba(0,0,0,0.45) 100%)" }} />
       </div>
       <canvas ref={ref} aria-hidden="true" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: -1 }} />
     </>
@@ -228,3 +229,19 @@ export function S5CastPanel({ players = [] }) {
     </div>
   );
 }
+
+// ── Identitatea S5 după avatar (casa + personajul), fără să depindă de distribuția salvată ──
+const CH_BY_CODE = Object.fromEntries(SEASON_CASTS.s5.characters.map((c) => [c.code, c]));
+export function s5IdentityOfAvatar(avatarId) {
+  if (!ON) return null;
+  const ch = CH_BY_CODE[s5CodeOf(avatarId)];
+  if (!ch) return null;
+  const team = SEASON_CASTS.s5.teams[ch.team];
+  return { team, teamId: ch.team, character: ch, characterName: ch.name };
+}
+// Locurile 1–3 în Sezonul 5: Tronul și cei doi de sub el (în loc de medalii).
+export const S5_RANK = {
+  1: { title: "Pe Tronul de Fier", icon: "/s5/rang_tron.webp" },
+  2: { title: "Mâna Regelui", roman: "II" },
+  3: { title: "Lord Comandant", roman: "III" },
+};

@@ -110,7 +110,7 @@ function s3Url(index) {
 // 🐺 Previzualizarea Sezonului 5: portretul GoT al jucătorului (public/avatars/s5/<cod>.webp), după
 // avatarul lui de acum (cel de Crăciun s4/… sau folderul personal). Fără previzualizare: nimic schimbat.
 const S5_CODES = new Set(["luck87", "utzy", "cristian", "sammy20", "ursuleo", "vladinhuu", "doctoru", "pannnnn", "ghioca", "bogdanb", "sexu-ciobanu", "alex-nicoara", "adireal", "bona", "vikigbt", "rzvn"]);
-function s5CodeOf(avatarId) {
+export function s5CodeOf(avatarId) {
   if (SEASON_THEME !== "s5") return null;
   const p = parseAvatarId(avatarId);
   if (!p) return null;

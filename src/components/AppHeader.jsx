@@ -105,7 +105,7 @@ export default function AppHeader({ nickname, points, avatarId, storyPulse, onAv
         <div style={s4.ribbon}>
           <span style={s5.motto}>„Winter is coming”</span>
           <span style={s5.houses}>
-            {[["stark", "STARK", "#c9d3da"], ["lannister", "LANNISTER", "#e9b949"], ["baratheon", "BARATHEON", "#f2c230"], ["targaryen", "TARGARYEN", "#ff7a52"]].map(([h, n, c]) => (
+            {[["stark", "STARK", "#C9CDD4"], ["lannister", "LANNISTER", "#C9CDD4"], ["baratheon", "BARATHEON", "#C9CDD4"], ["targaryen", "TARGARYEN", "#C9CDD4"]].map(([h, n, c]) => (
               <span key={h} style={{ display: "inline-flex", alignItems: "center", gap: 3, color: c }}>
                 <img src={`/s5/mic_${h}.webp`} alt="" width={15} height={15} style={{ width: 15, height: 15, objectFit: "contain" }} />{n}
               </span>

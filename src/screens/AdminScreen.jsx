@@ -116,6 +116,7 @@ import SleighRaceScreen from "./SleighRaceScreen";
 import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
 // 🎄 Sezonul 4: panoul de distribuție (echipe + personaje + ACTIVARE) și modul de tragere
 import SeasonCastPanel from "../components/SeasonCastPanel";
+import { S5CastPanel } from "../components/SeasonS5";
 import { SEASON_CASTS } from "../services/seasonCast";
 import { DrawModeRow } from "../components/DrawLog";
 import { drawFormatFor } from "../services/drawService";
@@ -2940,6 +2941,9 @@ export default function AdminScreen({ onBack }) {
                           {S5_PREVIEW ? "✕ Oprește previzualizarea Sezonului 5" : "👁 Vezi aplicația ca jucător în Sezonul 5"}
                         </button>
                         <p style={s.hint}>Doar pe telefonul tău: aplicația se deschide ca la un jucător, cu intro-ul tău, header-ul și surprizele Sezonului 5 (în „Surprize”). Jucătorii nu văd nimic. Ieși din pastila „Ieși” de jos.</p>
+                        <div style={{ margin: "6px 0 12px" }}>
+                          <S5CastPanel players={players} />
+                        </div>
                         <p style={s.hint}>Sau deschide fiecare demo separat:</p>
                         <div style={{ display: "grid", gap: 8 }}>
                           {[

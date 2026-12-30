@@ -46,6 +46,43 @@ export const SEASON_CASTS = {
       { id: "marcus", name: "Marcus", fullName: "Spiridușul lui Bad Santa – Marcus", team: "grinch" },
     ],
   },
+  // 🐺 Sezonul 5 — Game of Thrones: 4 case fixe (distribuția aprobată 28–29 dec 2026), fără Snake.
+  s5: {
+    key: "s5",
+    number: 5,
+    docId: "season5",          // seasonNumbers/season5
+    avatarPack: "s5",
+    figureDir: "/s5/personaje",
+    figureKinds: ["intreg", "victorie", "infrangere"],
+    name: "Poate Anul Ăsta",
+    slogan: "Winter is coming",
+    teamOrder: ["stark", "lannister", "baratheon", "targaryen"],
+    teams: {
+      stark: { id: "stark", label: "CASA STARK", short: "Stark", c1: "#5B6670", c2: "#B8C4CC", text: "#C9D3DA", ink: "#EEF2F4", glow: "rgba(184,196,204,0.5)", motto: "Iarna vine" },
+      lannister: { id: "lannister", label: "CASA LANNISTER", short: "Lannister", c1: "#8F1A22", c2: "#E9B949", text: "#E9B949", ink: "#FFF3D6", glow: "rgba(233,185,73,0.5)", motto: "Ascultați-mă cum răcnesc" },
+      baratheon: { id: "baratheon", label: "CASA BARATHEON", short: "Baratheon", c1: "#3D3518", c2: "#F2C230", text: "#F2C230", ink: "#FFF6D8", glow: "rgba(242,194,48,0.5)", motto: "A noastră e furia" },
+      targaryen: { id: "targaryen", label: "CASA TARGARYEN", short: "Targaryen", c1: "#7A1610", c2: "#EA5A3C", text: "#FF7A52", ink: "#FFE9E2", glow: "rgba(234,90,60,0.5)", motto: "Foc și sânge" },
+    },
+    leaders: {},
+    characters: [
+      { id: "ned-stark", name: "Ned Stark", team: "stark", code: "luck87" },
+      { id: "robb-stark", name: "Robb Stark", team: "stark", code: "utzy" },
+      { id: "tormund", name: "Tormund", team: "stark", code: "cristian" },
+      { id: "jon-snow", name: "Jon Snow", team: "stark", code: "sammy20" },
+      { id: "bronn", name: "Bronn", team: "lannister", code: "ursuleo" },
+      { id: "muntele", name: "Muntele", team: "lannister", code: "vladinhuu" },
+      { id: "tywin", name: "Tywin Lannister", team: "lannister", code: "doctoru" },
+      { id: "jaime", name: "Jaime Lannister", team: "lannister", code: "pannnnn" },
+      { id: "robert-baratheon", name: "Robert Baratheon", team: "baratheon", code: "ghioca" },
+      { id: "stannis", name: "Stannis Baratheon", team: "baratheon", code: "bogdanb" },
+      { id: "gendry", name: "Gendry", team: "baratheon", code: "sexu-ciobanu" },
+      { id: "davos", name: "Davos Seaworth", team: "baratheon", code: "alex-nicoara" },
+      { id: "khal-drogo", name: "Khal Drogo", team: "targaryen", code: "adireal" },
+      { id: "daario", name: "Daario Naharis", team: "targaryen", code: "bona" },
+      { id: "daemon", name: "Daemon Targaryen", team: "targaryen", code: "vikigbt" },
+      { id: "jorah", name: "Jorah Mormont", team: "targaryen", code: "rzvn" },
+    ],
+  },
 };
 
 // Cele 4 imagini ale fiecărui participant (pentru verificare și pentru dueluri).

@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase";
 import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
+import { SEASON_CASTS } from "../services/seasonCast";
+import { playerCode } from "../services/seasonCastService";
 
 // ══════════════════════════════════════════════════════════════════
 // 🐺 Sezonul 5 — Game of Thrones. DEOCAMDATĂ doar previzualizarea Adminului
@@ -137,6 +141,86 @@ export function S5SurpriseCards({ nickname }) {
       {item("🎭", "Fețele lui Arya", "Duel 1v1 de bluf · fețele de pe zid", "/s5demo/arya/index.html")}
       {item("🕊️", "Șoaptele lui Varys", "Noroc · Varys minte o dată din trei", "/s5demo/varys/index.html")}
       {item("🎬", "Revezi ceremonia caselor", "Intro-ul tău de la lansarea sezonului", introSrc(nickname))}
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// 🛡️ Admin — CASELE SEZONULUI 5. Distribuția e fixă (aprobată), deci nu se alege nimic:
+// fiecare cont activ e găsit după folderul lui de avatare (sau după poreclă) și pus în casa lui.
+// „Salvează” scrie seasonNumbers/season5 cu active:false — NU activează sezonul, NU schimbă avatare.
+// ══════════════════════════════════════════════════════════════════
+export function S5CastPanel({ players = [] }) {
+  const cfg = SEASON_CASTS.s5;
+  const [saved, setSaved] = useState(undefined);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    getDoc(doc(db, "seasonNumbers", cfg.docId)).then((d) => setSaved(d.exists() ? d.data() : null)).catch((e) => { setSaved(null); setMsg(`Eroare la citire: ${e.code || e.message}`); });
+  }, [cfg.docId]);
+  const codes = useMemo(() => new Set(cfg.characters.map((c) => c.code)), [cfg]);
+  const active = useMemo(() => players.filter((p) => p.status === "active"), [players]);
+  const byCode = useMemo(() => {
+    const m = {};
+    active.forEach((p) => {
+      let c = null;
+      try { c = playerCode(p); } catch { c = null; }
+      if (!codes.has(c)) c = s5CodeFor(p.nickname);
+      if (c && codes.has(c) && !m[c]) m[c] = p;
+    });
+    return m;
+  }, [active, codes]);
+  const placedUids = new Set(Object.values(byCode).map((p) => p.uid));
+  const without = active.filter((p) => !placedUids.has(p.uid));
+  const missing = cfg.characters.filter((c) => !byCode[c.code]);
+  const save = async () => {
+    if (!window.confirm(`Salvezi casele Sezonului 5 (${Object.keys(byCode).length} jucători)?\n\nNu activează sezonul și nu schimbă avatarele. Jucătorii nu văd nimic.`)) return;
+    setBusy(true); setMsg("");
+    try {
+      const cast = {};
+      cfg.characters.forEach((c) => { const p = byCode[c.code]; if (p) cast[p.uid] = { team: c.team, character: c.id, code: c.code, avatarId: null }; });
+      await setDoc(doc(db, "seasonNumbers", cfg.docId), { cast, active: false, savedAt: serverTimestamp() }, { merge: true });
+      setSaved({ cast, active: false });
+      setMsg("✓ Casele sunt salvate. Le vezi în previzualizare: sigiliul casei lângă nume, în clasament.");
+    } catch (e) { setMsg(`Eroare: ${e.code || e.message}`); }
+    setBusy(false);
+  };
+  const savedN = saved?.cast ? Object.keys(saved.cast).length : 0;
+  return (
+    <div>
+      <p style={{ fontSize: 12, color: "#A8AEBD", margin: "0 0 10px", lineHeight: 1.5 }}>
+        Distribuția aprobată, găsită automat pe conturi. {saved === undefined ? "Se verifică…" : savedN ? `Salvată: ${savedN} jucători${saved.active ? " · ACTIV" : " · neactivată"}.` : "Încă nesalvată."}
+      </p>
+      {cfg.teamOrder.map((h) => {
+        const t = cfg.teams[h];
+        return (
+          <div key={h} style={{ marginBottom: 10, padding: 10, borderRadius: 12, border: `1px solid ${t.c2}55`, background: `linear-gradient(135deg, ${t.c1}33, rgba(0,0,0,0.2))` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 12, letterSpacing: "0.08em", color: t.text, marginBottom: 6 }}>
+              <img src={`/s5/mic_${h}.webp`} alt="" width={22} height={22} style={{ width: 22, height: 22, objectFit: "contain" }} />{t.label}
+            </div>
+            {cfg.characters.filter((c) => c.team === h).map((c) => {
+              const p = byCode[c.code];
+              return (
+                <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0" }}>
+                  <img src={`/s5demo/aplicatie/img/p/${c.code}.webp`} alt="" width={30} height={40} style={{ width: 30, height: 40, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 13 }}>
+                    <b style={{ color: "#fff" }}>{p ? p.nickname : "—"}</b>
+                    <span style={{ display: "block", fontSize: 11, color: "#A8AEBD" }}>{c.name}</span>
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: p ? "#5be08a" : "#ff8a7a" }}>{p ? "✓" : "✗ cont negăsit"}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+      {missing.length > 0 && <p style={{ fontSize: 12, color: "#ff8a7a", margin: "4px 0" }}>Negăsiți: {missing.map((c) => c.name).join(", ")} — spune-mi și îi potrivesc eu.</p>}
+      {without.length > 0 && <p style={{ fontSize: 12, color: "#E0BC4A", margin: "4px 0" }}>Activi fără casă: {without.map((p) => p.nickname || p.uid).join(", ")}</p>}
+      <button type="button" onClick={save} disabled={busy || Object.keys(byCode).length === 0}
+        style={{ width: "100%", minHeight: 48, marginTop: 8, borderRadius: 12, border: "1px solid rgba(224,188,74,0.6)", background: "rgba(224,188,74,0.12)", color: "#F3F1EA", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
+        {busy ? "Se salvează…" : savedN ? "💾 Salvează din nou casele" : "💾 Salvează casele (nu activează nimic)"}
+      </button>
+      {msg && <p style={{ fontSize: 12, color: msg.startsWith("✓") ? "#5be08a" : "#ff8a7a", margin: "8px 0 0" }}>{msg}</p>}
     </div>
   );
 }

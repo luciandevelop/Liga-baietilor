@@ -10,12 +10,14 @@ import { SEASON_THEME } from "../seasonTheme";
 // Când tema nu e activă, componentele de aici nu afișează nimic.
 // ══════════════════════════════════════════════════════════════════
 export const S4CFG = SEASON_CASTS.s4;
+// 🐺 În previzualizarea Sezonului 5 se citește distribuția caselor (seasonNumbers/season5), chiar dacă nu e activată.
+const CFG = SEASON_THEME === "s5" ? SEASON_CASTS.s5 : S4CFG;
 let castCache;          // undefined = necitit · null = lipsă · obiect = documentul
 let castPromise = null;
 const subs = new Set();
 export function loadSeasonCast() {
   if (!castPromise) {
-    castPromise = getDoc(doc(db, "seasonNumbers", S4CFG.docId))
+    castPromise = getDoc(doc(db, "seasonNumbers", CFG.docId))
       .then((s) => { castCache = s.exists() ? s.data() : null; })
       .catch(() => { castCache = null; })
       .then(() => { subs.forEach((f) => f()); return castCache; });
@@ -25,14 +27,15 @@ export function loadSeasonCast() {
 export function useSeasonCast() {
   const [, setT] = useState(0);
   useEffect(() => {
-    if (SEASON_THEME !== "s4") return undefined;
+    if (SEASON_THEME !== "s4" && SEASON_THEME !== "s5") return undefined;
     const f = () => setT((x) => x + 1);
     subs.add(f);
     loadSeasonCast();
     return () => subs.delete(f);
   }, []);
-  if (SEASON_THEME !== "s4" || !castCache?.active) return { cfg: S4CFG, cast: null };
-  return { cfg: S4CFG, cast: castCache.cast || {} };
+  const ok = SEASON_THEME === "s5" ? !!castCache?.cast : SEASON_THEME === "s4" && castCache?.active;
+  if (!ok) return { cfg: CFG, cast: null };
+  return { cfg: CFG, cast: castCache.cast || {} };
 }
 export function useIdentity(uid) {
   const { cfg, cast } = useSeasonCast();
@@ -40,13 +43,14 @@ export function useIdentity(uid) {
 }
 
 // ── Emblema taberei = mascota din ANTETUL APROBAT (maimuța Santa / maimuța Grinch). ──
-export const mascotUrl = (team) => `/s4/mascota_${team === "santa" ? "santa" : "grinch"}.webp`;
+export const mascotUrl = (team) => (SEASON_CASTS.s5.teams[team] ? `/s5/mic_${team}.webp` : `/s4/mascota_${team === "santa" ? "santa" : "grinch"}.webp`);
 export function TeamIcon({ team, size = 14, ring = true }) {
-  const t = S4CFG.teams[team];
+  const t = CFG.teams[team] || S4CFG.teams[team];
+  const house = !!SEASON_CASTS.s5.teams[team];
   return (
     <img src={mascotUrl(team)} alt="" width={size} height={size} style={{
-      width: size, height: size, borderRadius: "50%", objectFit: "cover", flexShrink: 0, display: "inline-block",
-      boxShadow: ring && t ? `0 0 0 1.5px ${t.text}, 0 0 8px ${t.c1}` : "none", background: "#0c1322",
+      width: size, height: size, borderRadius: "50%", objectFit: house ? "contain" : "cover", flexShrink: 0, display: "inline-block",
+      boxShadow: ring && t && !house ? `0 0 0 1.5px ${t.text}, 0 0 8px ${t.c1}` : "none", background: house ? "transparent" : "#0c1322",
     }} />
   );
 }
@@ -79,6 +83,14 @@ export function IdentityLine({ uid, style, showTeam = true }) {
 // Seria cardului de jucător în Sezonul 4: rama în culorile taberei.
 export function seasonCardSeries(id, base) {
   if (!id) return null;
+  if (SEASON_CASTS.s5.teams[id.teamId]) {
+    const t = id.team;
+    return {
+      ...base, texture: "metal", primary: t.c2, secondary: t.c1, bg: [t.c1 + "AA", "#15171d", "#0c0d11"], name: t.label,
+      icon: <img src={mascotUrl(id.teamId)} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />,
+      motto: t.motto,
+    };
+  }
   const santa = id.teamId === "santa";
   return {
     ...base,

@@ -24,6 +24,63 @@ export default function RulesScreen({ onBack }) {
           Surprizele Săptămânii. Apasă pe orice secțiune ca s-o deschizi.
         </div>
 
+        {SEASON_THEME === "s5" && (
+          <>
+            <SectionLabel text="Sezonul 5 · Poate Anul Ăsta" />
+            <Section icon="🐺" title="Casele și grupa" sub="Game of Thrones · 4 case de câte 4">
+              <P>
+                Cei 16 jucători sunt împărțiți în <B>4 case</B>: <B>Stark</B>, <B>Lannister</B>, <B>Baratheon</B> și <B>Targaryen</B>.
+                Fiecare casă are câte un jucător din locurile 1–4, 5–8, 9–12 și 13–16 ale clasamentului general, ca să fie echilibrate.
+                Casele rămân aceleași tot sezonul.
+              </P>
+              <P small>Pronosticurile se punctează exact ca până acum. Casele contează doar la Surprize și la grupă.</P>
+              <MiniHeading>Grupa (etapele 1–3)</MiniHeading>
+              <Table rows={[
+                ["Etapa 1", "Stark – Lannister · Baratheon – Targaryen"],
+                ["Etapa 2", "Stark – Baratheon · Lannister – Targaryen"],
+                ["Etapa 3", "Stark – Targaryen · Lannister – Baratheon"],
+              ]} />
+              <P small>Casa care câștigă bătălia etapei ia <B>3 puncte în grupă</B> și cucerește regiunea de pe hartă; la egalitate, câte 1 punct și regiunea se împarte. Punctele din grupă nu intră în clasamentul jucătorilor: decid doar cine joacă finalele.</P>
+              <MiniHeading>Etapa 4: finalele</MiniHeading>
+              <P small>Primele două case din grupă joacă <B>finala mare</B>, ultimele două <B>finala mică</B>. Casa care câștigă finala mare devine <B>Casa de pe Tronul de Fier</B>.</P>
+              <MiniHeading>Tronul de Fier</MiniHeading>
+              <P small>În clasamentul pe sezon, jucătorul de pe locul 1 stă pe Tronul de Fier.</P>
+            </Section>
+            <Section icon="⚔️" title="Bătălia caselor (Surpriză Mare)" sub="Etapa 1 · casele se bat 2 contra 2">
+              <P>
+                Casele se bat <B>2 contra 2</B>: în fiecare bătălie sunt două perechi pe fiecare parte, trase la întâmplare.
+                Contează punctele din etapă (aceleași ca în Clasament → Etapă).
+              </P>
+              <Table rows={[
+                ["Perechea ta are mai multe puncte decât perechea adversă", "150p de fiecare"],
+                ["Egalitate între perechi", "75p de fiecare"],
+                ["Casa ta are totalul mai mare (cei 4)", "încă 50p de fiecare"],
+                ["Egalitate între case", "încă 25p de fiecare"],
+              ]} />
+              <P small>Maxim 200p. Nu ai nimic de făcut: urmărești bătălia live în Surprize, pe hartă și în grupă.</P>
+            </Section>
+            <Section icon="🏟️" title="Arena din Meereen (Surpriză Mică)" sub="Etapa 1 · turneul celor 8 luptători">
+              <P>
+                8 luptători, eliminare directă: sferturi, semifinale, finală. Tu ghicești cine câștigă.
+                Luptele se decid <B>la noroc, 50–50</B>, și le urmărești animate când vrei.
+              </P>
+              <Table rows={[
+                ["Campionul turneului (ales la început, nu se mai schimbă)", "30p"],
+                ["Fiecare sfert ghicit (4 lupte)", "5p"],
+                ["Fiecare semifinală ghicită (2 lupte)", "10p"],
+                ["Finala ghicită", "30p"],
+              ]} />
+              <MiniHeading>Termene</MiniHeading>
+              <Table rows={[
+                ["Campionul și sferturile", "până marți, ora 19:00"],
+                ["Semifinalele", "până joi, ora 19:00"],
+                ["Finala", "până sâmbătă, ora 19:00"],
+              ]} />
+              <P small>Maxim 100p. <B>Până nu alegi, nu poți pune pronosticuri</B>: aplicația îți arată ce mai ai de ales.</P>
+            </Section>
+          </>
+        )}
+
         <SectionLabel text="Pronosticuri" />
         <Section icon="⚽" title="Cum faci un pronostic" defaultOpen>
           <P>

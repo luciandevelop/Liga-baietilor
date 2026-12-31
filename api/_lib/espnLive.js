@@ -31,6 +31,7 @@ export const LEAGUE_BY_COMPETITION = {
   "scottish-premiership": ["sco.1"],
   "belgian-pro-league": ["bel.1"],
   "fifa-club-world-cup": ["fifa.cwc"],
+  "super-league-1": ["gre.1"],
 };
 
 // După nume (pentru meciurile importate fără competitionId).
@@ -52,6 +53,7 @@ const LEAGUE_BY_NAME = [
   [/portugal|primeira/, ["por.1"]],
   [/efl|carabao|league cup/, ["eng.league_cup"]],
   [/fa cup/, ["eng.fa"]],
+  [/grec|greece|greek/, ["gre.1"]],
   [/copa del rey|cupa regelui/, ["esp.copa_del_rey"]],
   [/scot|spfl/, ["sco.1"]],
   [/jupiler|pro league|belg/, ["bel.1"]],
@@ -67,7 +69,7 @@ export const FALLBACK_LEAGUES = [
 
 // Competiții pe care ESPN NU le are la zi (verificat pe date reale,
 // dec. 2026): rămân pe varianta manuală, nu le mai căutăm deloc.
-export const UNSUPPORTED_COMPETITIONS = ["superliga", "cupa-romaniei", "liga-2-romania"];
+export const UNSUPPORTED_COMPETITIONS = ["superliga", "cupa-romaniei", "liga-2-romania", "taca-da-liga", "supercupa-turciei"];
 
 export function leagueSlugsFor(match) {
   if (UNSUPPORTED_COMPETITIONS.includes(match?.competitionId)) return [];

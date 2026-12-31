@@ -119,6 +119,7 @@ import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
 // 🎄 Sezonul 4: panoul de distribuție (echipe + personaje + ACTIVARE) și modul de tragere
 import SeasonCastPanel from "../components/SeasonCastPanel";
 import { S5CastPanel, S5LaunchPanel } from "../components/SeasonS5";
+import S5StartPanel from "../components/S5StartPanel";
 import { SEASON_CASTS } from "../services/seasonCast";
 import { DrawModeRow } from "../components/DrawLog";
 import { drawFormatFor } from "../services/drawService";
@@ -2392,6 +2393,9 @@ export default function AdminScreen({ onBack }) {
             <button style={s.resetBtn} onClick={handleReset} disabled={loading} type="button">⚠️ Reset</button>
           }
         />
+
+        {/* 🚀 Sezonul 5: un singur buton care închide S4, aplică votul, dezvăluie Surprizele și lansează tema */}
+        <S5StartPanel />
 
         <button
           type="button"

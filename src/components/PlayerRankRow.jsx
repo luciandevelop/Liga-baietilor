@@ -7,7 +7,9 @@ import { s5CodeOf } from "../assets/avatars";
 
 const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
-export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true, throne = false }) {
+export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true, throne: throneProp = false }) {
+  // Tronul de Fier apare doar când liderul chiar are puncte (la startul sezonului toți au 0).
+  const throne = throneProp && (Number(totalPoints) || 0) > 0;
   // Când etapa e activă (showBonus=false), "punctele reale" sunt DOAR cele
   // din meciuri — bonusul de poziție nu există încă vizual, nu doar
   // ascuns ca cifră separată în timp ce totalul îl include pe ascuns.

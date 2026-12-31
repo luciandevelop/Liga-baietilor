@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<title>PLAY LEAGUE · Cucerirea celor trei case</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#E0BC4A;--card:rgba(255,255,255,.045);--line:rgba(224,188,74,.22)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#07080c}
+body{font-family:Inter,system-ui,sans-serif;color:#ece7da;min-height:100vh;overflow-x:hidden;background:radial-gradient(120% 50% at 50% 0%,#1c1a24 0%,#0b0c12 55%,#07080c 100%) #07080c;-webkit-font-smoothing:antialiased}
+#app{max-width:400px;margin:0 auto;padding:10px 14px 150px;position:relative;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-family:Oswald,sans-serif;letter-spacing:.28em;font-size:12px;color:#8f8a7c}
+.ib{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:18px;display:grid;place-items:center}
+.back{min-height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0 14px;font:600 13px Oswald,sans-serif;letter-spacing:.08em}
+.back[hidden],[hidden]{display:none!important}
+.kick{text-align:center;color:var(--gold);font:600 12px Oswald,sans-serif;letter-spacing:.3em;text-transform:uppercase;margin-top:8px}
+h1{text-align:center;font:800 27px/1.15 Cinzel,Georgia,serif;margin-top:4px;background:linear-gradient(180deg,#fff3c4,#E0BC4A 55%,#8d6c1e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgba(0,0,0,.8))}
+h2{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font:600 14px Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+h2::before,h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+/* casa mea */
+.me{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 120% at 0% 0%,var(--hc),transparent 60%),var(--card)}
+.me img.sg{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 0 8px var(--hc))}
+.me b{display:block;font:800 16px Cinzel,serif;color:var(--ht)}
+.me span{font-size:12.5px;color:#b9b3a4}
+.me .pts{margin-left:auto;text-align:right}
+.me .pts b{font:700 26px/1 Oswald,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.me .pts span{display:block;font:600 10px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+
+/* rivalii */
+.rv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rc{position:relative;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 6px 9px;text-align:center;overflow:hidden;transition:border-color .4s}
+.rc img{width:34px;height:34px;object-fit:contain}
+.rc b{display:block;font:600 12px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--t)}
+.rc .shp{display:grid;grid-template-columns:repeat(3,7px);gap:2px;justify-content:center;margin:5px 0 4px;height:16px;align-content:center}
+.rc .shp i{width:7px;height:7px;border-radius:2px;background:transparent}
+.rc .shp i.on{background:var(--c)}
+.rc .pp{display:flex;justify-content:center;gap:4px;margin-top:2px}
+.rc .pp i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25)}
+.rc .pp i.on{background:radial-gradient(circle at 35% 30%,#ffe7a0,#ff7a2c 60%,#a12b0c);border-color:#ffb35a;box-shadow:0 0 6px #ff7a2c}
+.rc.down{border-color:var(--gold);background:linear-gradient(180deg,rgba(224,188,74,.16),rgba(255,255,255,.03))}
+.rc.down::after{content:"CUCERITĂ";position:absolute;left:-26px;top:10px;transform:rotate(-35deg);font:700 9px Oswald,sans-serif;letter-spacing:.16em;background:var(--gold);color:#1a1406;padding:2px 28px}
+
+/* harta */
+.mapwrap{position:relative;margin:14px auto 0;width:372px;zoom:var(--z,1)}
+.cols,.rows{position:absolute;display:grid;font:700 11px Cinzel,serif;color:var(--gold);text-align:center;pointer-events:none}
+.cols{left:20px;right:0;top:0;height:18px;grid-template-columns:repeat(7,1fr);align-items:center}
+.rows{left:0;top:18px;bottom:0;width:20px;grid-template-rows:repeat(7,1fr);align-items:center}
+.board{position:absolute;left:20px;top:18px;width:352px;height:352px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(224,188,74,.7);box-shadow:0 0 0 3px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.6)}
+.board .bg{position:absolute;inset:0;background:url(img/harta.webp) center/cover;filter:brightness(.72) saturate(.8)}
+.board .vig{position:absolute;inset:0;background:radial-gradient(80% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr)}
+.cell{position:relative;border-right:1px solid rgba(255,240,200,.16);border-bottom:1px solid rgba(255,240,200,.16)}
+.cell:nth-child(7n){border-right:0}.cell:nth-child(n+43){border-bottom:0}
+.cell.sel::before{content:"";position:absolute;inset:3px;border:2px solid #ffe08a;border-radius:6px;box-shadow:0 0 12px rgba(255,214,100,.8),inset 0 0 10px rgba(255,214,100,.4);animation:aim 1s ease-in-out infinite}
+.cell.sel::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #ffe08a;box-shadow:0 0 0 6px rgba(255,224,138,.18)}
+@keyframes aim{50%{transform:scale(.9)}}
+.cell.hit{background:radial-gradient(closest-side,rgba(255,120,40,.6),rgba(120,20,0,.35) 70%,transparent)}
+.cell.hit .fire{position:absolute;inset:0;background:radial-gradient(40% 50% at 50% 70%,rgba(255,200,80,.55),transparent 70%);animation:burn 1.1s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes burn{to{opacity:.55;transform:scale(1.08) translateY(-2px)}}
+.cell img.sg{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 8px var(--c));animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.2);opacity:0}}
+.cell.water{background:rgba(10,40,70,.35)}
+.cell.water::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid rgba(210,236,255,.75);box-shadow:0 0 0 6px rgba(200,230,255,.14),0 0 10px rgba(200,230,255,.4)}
+.cell.land{background:rgba(0,0,0,.32)}
+.cell.land::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(50,35,20,.55) 65%,transparent)}
+.cell.water::after,.cell.land::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:700 15px Oswald,sans-serif;color:rgba(235,245,255,.8);text-shadow:0 1px 3px #000}
+.cell.mate{background:rgba(255,120,40,.18)}
+.cell.mate img.sg{opacity:.55;filter:grayscale(.4) drop-shadow(0 0 3px #000);animation:none}
+.cell.rev{box-shadow:inset 0 0 0 2px var(--c)}
+.cell.new{animation:flashc .7s ease-out}
+@keyframes flashc{0%{background:rgba(255,240,190,.8)}}
+canvas.fx{position:absolute;left:20px;top:18px;width:352px;height:352px;pointer-events:none;z-index:5}
+.cmd{position:absolute;bottom:-4px;width:120px;height:160px;z-index:6;pointer-events:none;opacity:0}
+.cmd img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 10px var(--hc)) drop-shadow(0 6px 8px #000)}
+.bnr{position:absolute;left:20px;right:0;top:40%;z-index:8;text-align:center;font:800 28px/1.05 Cinzel,Georgia,serif;background:linear-gradient(180deg,#fff6d0,#f0c24a 55%,#a3741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.7)) drop-shadow(0 4px 2px #000);animation:slam 2s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none;padding:0 10px}
+.bnr small{display:block;font:600 12px Oswald,sans-serif;letter-spacing:.2em;-webkit-text-fill-color:#f3e6bd;margin-top:6px}
+.bnr.miss{font-size:22px;background:linear-gradient(180deg,#e6f3ff,#9cc6e6);-webkit-background-clip:text;background-clip:text}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.94)}}
+.flag{position:absolute;left:50%;top:-140px;width:110px;height:150px;margin-left:-45px;z-index:7;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 100%,80% 88%,60% 100%,40% 88%,20% 100%,0 88%);display:grid;place-items:center;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.flag img{width:70%;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}
+.left{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font:600 12px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a9a393}
+.left .ar{display:flex;gap:3px}
+.left .ar i{width:9px;height:18px;border-radius:3px;background:linear-gradient(180deg,#f6dc82,#c59a2c);box-shadow:0 0 6px rgba(224,188,74,.4)}
+.left .ar i.u{background:rgba(255,255,255,.1);box-shadow:none}
+.hint{text-align:center;font-size:12.5px;color:#a9a393;margin-top:8px;line-height:1.5}
+
+/* colegii */
+.mates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mt{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.mt img{width:38px;height:48px;object-fit:cover;border-radius:9px;border:1.5px solid var(--hc)}
+.mt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.mt span{font-size:11px;color:#a9a393}
+.mt em{display:block;font-style:normal;font:600 12px Oswald,sans-serif;color:var(--gold)}
+.mt.zz em{color:#ff9b7a}
+.copy{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:600 14px Oswald,sans-serif;letter-spacing:.06em}
+
+/* clasamentul cuceririlor */
+.rk{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:4px 12px}
+.rr{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)}
+.rr:first-child{border-top:0}
+.rr img{width:30px;height:30px;object-fit:contain}
+.rr b{font:600 14px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t)}
+.rr .fl{letter-spacing:2px;font-size:15px}
+.rr .n{font:600 13px Oswald,sans-serif;color:#cfc9ba;min-width:46px;text-align:right}
+.rr.mine{background:linear-gradient(90deg,rgba(224,188,74,.1),transparent)}
+
+details{margin-top:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+summary{list-style:none;min-height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:600 14px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";color:var(--gold)}
+details p{padding:0 14px 12px;font-size:13.5px;line-height:1.55;color:#cfc9ba}
+
+/* final */
+.titles{display:grid;gap:8px}
+.tt{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(224,188,74,.08),var(--card));animation:rise .6s both}
+.tt img{width:44px;height:56px;object-fit:cover;border-radius:10px;border:1.5px solid var(--gold)}
+.tt b{display:block;font:800 15px Cinzel,serif;color:#f3d98a}
+.tt span{font-size:12.5px;color:#cfc9ba;line-height:1.45}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* bara de jos */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20}
+#dock .in{max-width:400px;margin:0 auto;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,15,.96);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+.go{display:block;width:100%;min-height:54px;border-radius:14px;font:700 18px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1a1406;background:linear-gradient(180deg,#f6dc82,#c59a2c);box-shadow:0 6px 20px rgba(224,188,74,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.go:disabled{opacity:.45}
+.demo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.demo button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:600 12px Oswald,sans-serif;letter-spacing:.04em;color:#cfc9ba}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <button type="button" class="back" id="back" hidden>← Înapoi</button>
+    <span class="brand" id="brand">PLAY LEAGUE</span>
+    <button class="ib" id="snd" aria-label="Sunet">🔊</button>
+  </div>
+  <div class="kick" id="kick">Surpriza Mică · Etapa 2</div>
+  <h1>Cucerirea celor trei case</h1>
+
+  <div class="me" id="me"></div>
+  <div class="rv" id="rv"></div>
+
+  <div class="mapwrap" id="mapwrap" style="height:370px">
+    <div class="cols" id="cols"></div><div class="rows" id="rows"></div>
+    <div class="board" id="board"><div class="bg"></div><div class="grid" id="grid"></div><div class="vig"></div></div>
+    <canvas class="fx" id="fx"></canvas>
+    <div class="cmd" id="cmd"><img alt=""></div>
+  </div>
+  <div class="left" id="left"></div>
+  <div class="hint" id="hint">Atinge un pătrățel de pe hartă, apoi apasă „Atacă”.</div>
+
+  <h2>Casa ta</h2>
+  <div class="mates" id="mates"></div>
+  <button type="button" class="copy" id="copy">📋 Copiază loviturile mele pentru grup</button>
+
+  <h2>Cuceririle caselor</h2>
+  <div class="rk" id="rk"></div>
+
+  <details><summary>Regulile</summary><p>Pe hartă stau ascunse armatele celor 3 case rivale, câte 4 pătrățele fiecare: Lannister în formă de L, Targaryen în T, Baratheon în pătrat, Stark în zig-zag. Ai 9 atacuri și vezi doar unde ai tras tu, așa că spune-le colegilor. Fiecare armată distrusă (toate cele 4 pătrățele lovite de casa ta) aduce 30 de puncte fiecăruia din casă; toate trei aduc 100.</p></details>
+
+  <section id="final"></section>
+</div>
+<div id="dock"><div class="in">
+  <button type="button" class="go" id="go" disabled>Alege un pătrățel</button>
+  <div class="demo" id="demo"><button id="dMates">👥 Colegii trag</button><button id="dEnd">⏭ Finalul</button><button id="dNew">↺ Joc nou</button></div>
+</div></div>
+<script src="../sfx-real.js"></script>
+<script>
+window.SFX=window.SFX||{unlock(){},enabled:true,setEnabled(){},play(){return 0},stopAll(){}};
+{
+const QS=new URLSearchParams(location.search),LIVE=QS.get('live')==='1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const H={
+ stark:{n:'Stark',t:'#dbe5ec',c:'#9fb4c4',f:'#55626e'},
+ lannister:{n:'Lannister',t:'#f0c35a',c:'#d5303c',f:'#8f1a22'},
+ baratheon:{n:'Baratheon',t:'#f5cc3e',c:'#e8b820',f:'#8a6d14'},
+ targaryen:{n:'Targaryen',t:'#f4704f',c:'#e2432a',f:'#7a1610'}};
+const ORDER=['stark','lannister','baratheon','targaryen'];
+const SHAPE={lannister:[[0,0],[1,0],[2,0],[2,1]],targaryen:[[0,0],[0,1],[0,2],[1,1]],baratheon:[[0,0],[0,1],[1,0],[1,1]],stark:[[0,0],[0,1],[1,1],[1,2]]};
+const ROLES=[{n:'Flota',i:'🌊',k:'flota'},{n:'Cavaleria',i:'🐎',k:'cav'},{n:'Asasinii',i:'🗡️',k:'asa'},{n:'Berbecul',i:'🐏',k:'ber'}];
+/* terenul fiecărui pătrățel (w = apă, l = uscat), măsurat pe hartă */
+const TER=['lllllll','lllllww','llllwww','llllwwl','llllwlw','llllllw','lllllww'];
+const COLS='ABCDEFG';
+const cid=(x,y)=>COLS[x]+(y+1),cxy=c=>[COLS.indexOf(c[0]),+c.slice(1)-1];
+const P={stark:[['luck87','Luck87'],['sammy20','sammy20'],['utzy','Utzy'],['cristian','Cristian']],
+ lannister:[['ursuleo','UrsuLeo'],['vladinhuu','vladinhuu'],['doctoru','Doctoru'],['pannnnn','Pannnnn']],
+ baratheon:[['ghioca','ghioca'],['bogdanb','Bogdan B'],['sexu-ciobanu','Lauren8486'],['alex-nicoara','Robert']],
+ targaryen:[['adireal','AdiReal'],['bona','Bona'],['vikigbt','VikiGBT'],['rzvn','RLeonardoo']]};
+const NAME={},HOUSE={};for(const h in P)for(const [c,n] of P[h]){NAME[c]=n;HOUSE[c]=h}
+const IMG='../batalie/img/';
+
+/* ══════════ motorul demo (în aplicație, aceleași răspunsuri vin de pe server) ══════════ */
+function placeArmies(rivals,rnd){
+  for(let tries=0;tries<500;tries++){
+    const occ=new Set(),out={};let ok=true;
+    for(const h of rivals){
+      let placed=false;
+      for(let t=0;t<200&&!placed;t++){
+        let s=SHAPE[h].map(([x,y])=>[x,y]);const rot=rnd()*4|0,fl=rnd()<.5;
+        for(let r=0;r<rot;r++)s=s.map(([x,y])=>[y,-x]);if(fl)s=s.map(([x,y])=>[-x,y]);
+        const mx=Math.min(...s.map(p=>p[0])),my=Math.min(...s.map(p=>p[1]));s=s.map(([x,y])=>[x-mx,y-my]);
+        const W=Math.max(...s.map(p=>p[0]))+1,Hh=Math.max(...s.map(p=>p[1]))+1;
+        const ox=rnd()*(8-W)|0,oy=rnd()*(8-Hh)|0,cells=s.map(([x,y])=>[x+ox,y+oy]);
+        const near=([x,y])=>[[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>occ.has(cid(x+dx,y+dy)));
+        if(cells.some(near))continue;
+        cells.forEach(([x,y])=>occ.add(cid(x,y)));out[h]=cells.map(([x,y])=>cid(x,y));placed=true;
+      }
+      if(!placed){ok=false;break}
+    }
+    if(ok)return out;
+  }
+  return null;
+}
+const DKEY='pl_s5_cucerire_demo_v1';
+function demoNew(){
+  const me='luck87',house='stark',rivals=ORDER.filter(h=>h!==house);
+  const maps={};ORDER.forEach(h=>maps[h]=placeArmies(ORDER.filter(x=>x!==h),Math.random));
+  const shots={};Object.values(P).flat().forEach(([c])=>shots[c]=[]);
+  /* celelalte case au deja câteva lovituri, ca să se vadă clasamentul */
+  ['lannister','baratheon','targaryen'].forEach((h,i)=>{const all=Object.values(maps[h]).flat();P[h].forEach(([c],j)=>{for(let k=0;k<2+((i+j)%3);k++){const pick=Math.random()<.45?all[Math.random()*all.length|0]:cid(Math.random()*7|0,Math.random()*7|0);if(!shots[c].some(s=>s.c===pick))shots[c].push({c:pick,t:Date.now()-1e6+k})}})});
+  return {me,house,maps,shots,ended:false};
+}
+let D=null;
+try{D=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
+if(!D||!D.maps)D=demoNew();
+const dsave=()=>{try{localStorage.setItem(DKEY,JSON.stringify(D))}catch(e){}};
+function resultOf(map,c){for(const h in map)if(map[h].includes(c))return{r:'hit',h};const [x,y]=cxy(c);return{r:TER[y][x]==='w'?'water':'land',h:null}}
+function houseView(G,house){
+  const map=G.maps[house],mem=P[house].map(x=>x[0]),hitSet={};
+  for(const h in map)hitSet[h]=new Set();
+  mem.forEach(c=>G.shots[c].forEach(s=>{const r=resultOf(map,s.c);if(r.h)hitSet[r.h].add(s.c)}));
+  const rivals={};for(const h in map){const n=hitSet[h].size;rivals[h]={hits:n,conquered:n>=4,cells:n>=4?map[h]:null}}
+  return rivals;
+}
+const ptsOf=rv=>{const n=Object.values(rv).filter(r=>r.conquered).length;return n*30+(n===3?10:0)};
+function demoState(){
+  const G=D,me=G.me,house=G.house,map=G.maps[house];
+  const mem=P[house].map(([c,n],i)=>({code:c,name:n,role:i,used:G.shots[c].length}));
+  const shots=G.shots[me].map(s=>({c:s.c,...resultOf(map,s.c)}));
+  const rivals=houseView(G,house);
+  const ranking=ORDER.map(h=>{const v=houseView(G,h);return{house:h,conquered:Object.values(v).filter(r=>r.conquered).length,hits:Object.values(v).reduce((a,r)=>a+r.hits,0)}});
+  let replay=null;
+  if(G.ended){replay=[];P[house].forEach(([c])=>G.shots[c].forEach(s=>replay.push({code:c,c:s.c,t:s.t,...resultOf(map,s.c)})));replay.sort((a,b)=>a.t-b.t)}
+  return{ok:true,me,house,role:mem.findIndex(m=>m.code===me),members:mem,shots,rivals,points:ptsOf(rivals),ranking,left:9-shots.length,ended:G.ended,replay,stage:2};
+}
+const API=LIVE?null:{
+  state:async()=>demoState(),
+  shoot:async c=>{
+    if(D.ended)return{ok:false,error:'ended'};
+    const mine=D.shots[D.me];if(mine.length>=9)return{ok:false,error:'no_shots'};if(mine.some(s=>s.c===c))return{ok:false,error:'dup'};
+    const before=houseView(D,D.house);mine.push({c,t:Date.now()});dsave();
+    const after=houseView(D,D.house),r=resultOf(D.maps[D.house],c);
+    const conq=Object.keys(after).find(h=>after[h].conquered&&!before[h].conquered)||null;
+    return{ok:true,shot:{c,...r},conquered:conq,state:demoState()};
+  }};
+
+/* ══════════ LIVE: datele vin de la aplicație ══════════ */
+let rpc=null;
+if(LIVE){
+  const W={};let N=0;
+  addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.type==='cuc-rpc-res'&&W[m.id]){W[m.id](m.result||{ok:false});delete W[m.id]}});
+  rpc=(a,p)=>new Promise(ok=>{const id=++N;W[id]=ok;try{parent.postMessage({type:'cuc-rpc',id,action:a,payload:p||{}},location.origin)}catch(e){ok({ok:false})}setTimeout(()=>{if(W[id]){delete W[id];ok({ok:false,error:'timeout'})}},20000)});
+}
+const api={state:()=>LIVE?rpc('state'):API.state(),shoot:c=>LIVE?rpc('shoot',{cell:c}):API.shoot(c)};
+
+/* ══════════ sunet + muzică ══════════ */
+const bgm=new Audio('../turnir/audio/turneu.mp3');bgm.loop=true;bgm.volume=.3;
+const playMusic=()=>{if(SFX.enabled&&!document.hidden)bgm.play().catch(()=>{});else bgm.pause()};
+addEventListener('pointerdown',()=>{SFX.unlock();playMusic()},{passive:true});
+document.addEventListener('visibilitychange',playMusic);
+const paintSnd=()=>$('#snd').textContent=SFX.enabled?'🔊':'🔇';
+$('#snd').onclick=()=>{SFX.setEnabled(!SFX.enabled);if(!SFX.enabled)SFX.stopAll();paintSnd();playMusic()};paintSnd();
+
+/* ══════════ efecte (canvas peste hartă) ══════════ */
+const cv=$('#fx'),dpr=Math.min(2,devicePixelRatio||1);cv.width=352*dpr;cv.height=352*dpr;const cx=cv.getContext('2d');cx.scale(dpr,dpr);
+let parts=[],projs=[],raf=0;
+const kick=()=>{if(!raf&&!still)raf=requestAnimationFrame(tick)};
+function emit(x,y,n,k,o={}){if(still)return;for(let i=0;i<n;i++){const a=o.dir!=null?o.dir+(Math.random()-.5)*(o.spread||1):Math.random()*Math.PI*2,sp=(o.sp||3)*(.4+Math.random());parts.push({k,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-(o.up||0),l:0,m:(o.life||30)*(.6+Math.random()*.8),r:Math.random()*6,s:o.size||1})}kick()}
+function tick(){
+  raf=0;cx.clearRect(0,0,352,352);
+  projs=projs.filter(p=>{p.l++;const t=Math.min(1,p.l/p.d),e=p.ease?p.ease(t):t;
+    const x=p.x0+(p.x1-p.x0)*e,y=p.y0+(p.y1-p.y0)*e-(p.arc||0)*Math.sin(Math.PI*t);
+    p.trail(x,y,t);
+    cx.globalCompositeOperation='lighter';cx.fillStyle=p.col;cx.beginPath();cx.arc(x,y,p.size,0,7);cx.fill();
+    if(t>=1){p.done();return false}return true});
+  parts=parts.filter(q=>{q.l++;q.x+=q.vx;q.y+=q.vy;const t=1-q.l/q.m;if(t<=0)return false;
+    if(q.k==='f'){q.vy-=.06;q.vx*=.95;cx.globalCompositeOperation='lighter';cx.fillStyle=`rgba(255,${120+120*t|0},${40*t|0},${t})`;cx.beginPath();cx.arc(q.x,q.y,(2+3*t)*q.s,0,7);cx.fill()}
+    else if(q.k==='s'){q.vy+=.22;cx.globalCompositeOperation='lighter';cx.strokeStyle=`rgba(255,${210+45*t|0},140,${t})`;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(q.x,q.y);cx.lineTo(q.x-q.vx*2,q.y-q.vy*2);cx.stroke()}
+    else if(q.k==='w'){q.vy+=.25;cx.globalCompositeOperation='source-over';cx.fillStyle=`rgba(215,238,255,${.9*t})`;cx.beginPath();cx.arc(q.x,q.y,1.8*q.s,0,7);cx.fill()}
+    else if(q.k==='m'){q.vx*=.95;q.vy*=.95;q.vy-=.03;cx.globalCompositeOperation='source-over';cx.fillStyle=`rgba(120,112,104,${.35*t})`;cx.beginPath();cx.arc(q.x,q.y,(5+12*(1-t))*q.s,0,7);cx.fill()}
+    else if(q.k==='g'){q.vy+=.09;q.r+=.2;cx.globalCompositeOperation='lighter';cx.save();cx.translate(q.x,q.y);cx.rotate(q.r);cx.fillStyle=`rgba(255,${190+50*Math.sin(q.r)|0},90,${t})`;cx.fillRect(-3,-1.3,6,2.6);cx.restore()}
+    else if(q.k==='d'){q.vy+=.15;q.vx*=.96;cx.globalCompositeOperation='source-over';cx.fillStyle=`rgba(170,150,120,${.5*t})`;cx.beginPath();cx.arc(q.x,q.y,2.2*q.s,0,7);cx.fill()}
+    return true});
+  if(parts.length||projs.length)raf=requestAnimationFrame(tick);
+}
+const CS=352/7,center=c=>{const [x,y]=cxy(c);return[x*CS+CS/2,y*CS+CS/2]};
+function shake(k){if(still)return;$('#mapwrap').animate([{transform:'translate(0,0)'},{transform:`translate(${-6*k}px,${3*k}px)`},{transform:`translate(${5*k}px,${-3*k}px)`},{transform:`translate(${-3*k}px,${2*k}px)`},{transform:'translate(0,0)'}],{duration:360})}
+function banner(html,cls){const b=el('div','bnr'+(cls?' '+cls:''),html);$('#mapwrap').append(b);setTimeout(()=>b.remove(),2100)}
+/* atacul, după rolul tău: flota trage cu foc dinspre mare, cavaleria vine pe rând din stânga, asasinii coboară din spatele cetății, berbecul lovește de jos */
+function projectile(role,c){
+  return new Promise(res=>{
+    if(still){res();return}
+    const [x1,y1]=center(c);let p;
+    if(role==='flota')p={x0:352,y0:352,arc:120,d:46,col:'rgba(255,200,90,1)',size:4,trail:(x,y)=>{emit(x,y,2,'f',{sp:.8,life:22,size:1.1});if(Math.random()<.4)emit(x,y,1,'m',{sp:.4,life:30,size:.6})}};
+    else if(role==='cav')p={x0:-20,y0:y1,arc:0,d:34,col:'rgba(255,240,200,1)',size:2.5,ease:t=>t*t,trail:(x,y)=>{emit(x,y+8,2,'d',{dir:Math.PI,spread:.8,sp:1.6,life:24});emit(x,y,1,'s',{dir:Math.PI,spread:.4,sp:2,life:12})}};
+    else if(role==='asa')p={x0:x1,y0:-20,arc:0,d:26,col:'rgba(220,230,255,1)',size:2,ease:t=>t*t*t,trail:(x,y)=>{emit(x,y,2,'s',{dir:-Math.PI/2,spread:.5,sp:1.2,life:10})}};
+    else p={x0:x1,y0:372,arc:0,d:40,col:'rgba(255,170,80,1)',size:5,ease:t=>t<.7?t*.5/.7:.5+(t-.7)/.3*.5,trail:(x,y)=>{emit(x,y+6,2,'d',{dir:Math.PI/2,spread:1,sp:1.4,life:22,size:1.3})}};
+    Object.assign(p,{x1,y1,l:0,done:res});projs.push(p);kick();
+  });
+}
+function impact(c,r,role){
+  const [x,y]=center(c);
+  if(r.r==='hit'){emit(x,y,46,'f',{sp:3.4,life:34,up:.6,size:1.3});emit(x,y,22,'s',{sp:5,life:18});emit(x,y,10,'m',{sp:1,life:60});shake(role==='ber'?1.4:.9);SFX.play('hit',{vol:.8})}
+  else if(r.r==='water'){emit(x,y,34,'w',{dir:-Math.PI/2,spread:1.4,sp:3.6,life:34,up:1.2});emit(x,y,6,'m',{sp:.6,life:40,size:.7})}
+  else{emit(x,y,18,'d',{sp:2.4,life:30,up:.8});emit(x,y,12,'m',{sp:.8,life:60});shake(.4)}
+}
+async function commander(code){
+  const cm=$('#cmd'),im=cm.querySelector('img');im.src=IMG+'f/'+code+'_atac.webp';
+  cm.style.left='-6px';
+  if(still)return;
+  cm.animate([{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(0)',offset:.25},{opacity:1,transform:'translateX(8px) scale(1.05)',offset:.45},{opacity:1,transform:'translateX(0)',offset:.75},{opacity:0,transform:'translateX(-40px)'}],{duration:1300,easing:'cubic-bezier(.3,.8,.3,1)'});
+  await sleep(380);
+}
+async function flagFall(h){
+  SFX.play('horn');
+  const f=el('div','flag',`<img src="${IMG}h/sig_${h}.webp" alt="">`);f.style.background=`linear-gradient(180deg,${H[h].f},${H[h].c})`;$('#mapwrap').append(f);
+  if(!still)await f.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(250px) rotate(-8deg)',offset:.55},{transform:'translateY(300px) rotate(14deg)',offset:.8},{transform:'translateY(330px) rotate(22deg)',opacity:0}],{duration:2200,easing:'cubic-bezier(.4,.1,.6,1)'}).finished.catch(()=>{});
+  f.remove();
+  for(let i=0;i<4;i++)emit(176+(Math.random()-.5)*80,300,20,'f',{sp:2.4,life:40,up:1.2,size:1.4});
+  emit(176,180,70,'g',{sp:4,life:70,up:3});
+}
+
+/* ══════════ afișarea ══════════ */
+let S=null,sel=null,busy=false;
+function paintStatic(){
+  $('#cols').innerHTML=[...COLS].map(c=>`<span>${c}</span>`).join('');
+  $('#rows').innerHTML=[1,2,3,4,5,6,7].map(n=>`<span>${n}</span>`).join('');
+  $('#grid').innerHTML=Array.from({length:49},(_,i)=>`<div class="cell" data-c="${cid(i%7,i/7|0)}"></div>`).join('');
+  $$('#grid .cell').forEach(e=>e.onclick=()=>pick(e.dataset.c));
+}
+function paint(newC){
+  const h=S.house,me=S.me,role=ROLES[S.role]||ROLES[0];
+  document.body.style.setProperty('--hc',H[h].c);document.body.style.setProperty('--ht',H[h].t);
+  $('#kick').textContent=`Surpriza Mică · Etapa ${S.stage||2}`;
+  $('#me').innerHTML=`<img class="sg" src="${IMG}h/sig_${h}.webp" alt=""><div><b>Casa ${H[h].n}</b><span>${NAME[me]||'Tu'} · ${role.i} ${role.n}</span></div><div class="pts"><b>${S.points}</b><span>din 100</span></div>`;
+  $('#rv').innerHTML=Object.keys(S.rivals).map(r=>{const v=S.rivals[r],sh=SHAPE[r],g=Array.from({length:6},(_,i)=>sh.some(([x,y])=>x===i%3&&y===(i/3|0))?'<i class="on"></i>':'<i></i>').join('');
+    return `<div class="rc${v.conquered?' down':''}" style="--c:${H[r].c};--t:${H[r].t}"><img src="${IMG}h/sig_${r}.webp" alt=""><b>${H[r].n}</b><div class="shp">${g}</div><div class="pp">${[0,1,2,3].map(i=>`<i class="${i<v.hits?'on':''}"></i>`).join('')}</div></div>`}).join('');
+  const mine={};S.shots.forEach(s=>mine[s.c]=s);
+  const rev={};for(const r in S.rivals)(S.rivals[r].cells||[]).forEach(c=>rev[c]=r);
+  $$('#grid .cell').forEach(e=>{
+    const c=e.dataset.c,s=mine[c],rv=rev[c];
+    e.className='cell'+(s?' '+s.r:'')+(!s&&rv?' mate':'')+(rv?' rev':'')+(c===sel?' sel':'')+(c===newC?' new':'');
+    e.style.setProperty('--c',rv?H[rv].c:(s&&s.h?H[s.h].c:'transparent'));
+    const hh=s&&s.h?s.h:rv;
+    e.innerHTML=s&&s.r==='hit'?`<div class="fire"></div><img class="sg" src="${IMG}h/sig_${hh}.webp" alt="">`:(!s&&rv?`<img class="sg" src="${IMG}h/sig_${hh}.webp" alt="">`:'');
+  });
+  $('#left').innerHTML=S.ended?'Jocul s-a încheiat':`<span>Atacuri</span><span class="ar">${Array.from({length:9},(_,i)=>`<i class="${i<S.left?'':'u'}"></i>`).join('')}</span><span>${S.left}/9</span>`;
+  $('#hint').textContent=S.ended?'Mai jos e reluarea bătăliei casei tale.':S.left?'Atinge un pătrățel de pe hartă, apoi apasă „Atacă”. Vezi doar unde ai tras tu: spune-le colegilor.':'Ți-ai folosit toate atacurile. Acum convinge-i pe colegi să și-le folosească pe ale lor.';
+  $('#mates').innerHTML=S.members.map(m=>{const r=ROLES[m.role]||ROLES[0],zz=!m.used;
+    return `<div class="mt${zz?' zz':''}"><img src="${IMG}p/${m.code}.webp" alt=""><div><b>${m.name}${m.code===me?' (tu)':''}</b><span>${r.i} ${r.n}</span><em>${zz?'😴 n-a atacat încă':`${m.used}/9 atacuri`}</em></div></div>`}).join('');
+  $('#rk').innerHTML=[...S.ranking].sort((a,b)=>b.conquered-a.conquered||b.hits-a.hits).map(r=>`<div class="rr${r.house===h?' mine':''}" style="--t:${H[r.house].t}"><img src="${IMG}h/sig_${r.house}.webp" alt=""><b>${H[r.house].n}</b><span class="fl">${'🚩'.repeat(r.conquered)}${'🏳️'.repeat(3-r.conquered)}</span><span class="n">${r.hits}/12</span></div>`).join('');
+  const go=$('#go');
+  go.disabled=busy||S.ended||!S.left||!sel;
+  go.textContent=S.ended?'Jocul s-a încheiat':!S.left?'Fără atacuri':sel?`⚔️ Atacă ${sel}`:'Alege un pătrățel';
+}
+function pick(c){
+  if(busy||!S||S.ended||!S.left)return;
+  if(S.shots.some(s=>s.c===c)){banner('Aici ai tras deja','miss');return}
+  sel=sel===c?null:c;paint();
+}
+async function fire(){
+  if(busy||!sel)return;busy=true;const c=sel;sel=null;paint();
+  const role=(ROLES[S.role]||ROLES[0]).k;
+  await commander(S.me);
+  const [r]=await Promise.all([api.shoot(c),projectile(role,c)]);
+  if(!r||!r.ok){busy=false;banner(r&&r.error==='ended'?'Jocul s-a încheiat':r&&r.error==='no_shots'?'Nu mai ai atacuri':'Nu a mers. Încearcă din nou','miss');await load();return}
+  impact(c,r.shot,role);
+  S=r.state;paint(c);
+  if(r.shot.r==='hit')banner(`LOVIT!<small>Armata ${H[r.shot.h].n} · ${c}</small>`);
+  else banner(r.shot.r==='water'?`Apă!<small>${c} · doar pești speriați</small>`:`Pământ ars<small>${c} · nimeni acolo</small>`,'miss');
+  if(r.conquered){await sleep(1300);banner(`CASA ${H[r.conquered].n.toUpperCase()} A CĂZUT!<small>+30 de puncte pentru fiecare din casa ta</small>`);await flagFall(r.conquered);if(S.points===100){await sleep(400);banner('TOATE TREI CUCERITE!<small>100 de puncte pentru toată casa</small>');emit(176,176,120,'g',{sp:5,life:80,up:3})}}
+  busy=false;paint();
+}
+$('#go').onclick=fire;
+
+/* „Spune-le colegilor”: textul gata de lipit în grup */
+$('#copy').onclick=async()=>{
+  if(!S)return;const r=ROLES[S.role]||ROLES[0];
+  const lines=S.shots.map(s=>`${s.c} ${s.r==='hit'?'💥 '+H[s.h].n:s.r==='water'?'💦 apă':'💨 nimic'}`);
+  const t=`⚔️ Cucerirea · ${NAME[S.me]||'Eu'} (${r.i} ${r.n}): ${lines.length?lines.join(' · '):'încă n-am tras'}. Mai am ${S.left} atacuri.`;
+  try{await navigator.clipboard.writeText(t);$('#copy').textContent='✓ Copiat. Lipește în grupul casei'}catch(e){prompt('Copiază textul:',t)}
+  setTimeout(()=>$('#copy').textContent='📋 Copiază loviturile mele pentru grup',2500);
+};
+
+/* ══════════ finalul: reluarea bătăliei + titlurile ══════════ */
+function titlesFor(rep,members,rivals){
+  const st={};members.forEach(m=>st[m.code]={hits:0,water:0,echo:0,used:0,fin:0});
+  const seen=new Set(),cnt={};for(const r in rivals)cnt[r]=0;
+  rep.forEach(s=>{const o=st[s.code];if(!o)return;o.used++;if(seen.has(s.c))o.echo++;seen.add(s.c);
+    if(s.r==='hit'){o.hits++;cnt[s.h]++;if(cnt[s.h]===4)o.fin++}else if(s.r==='water')o.water++});
+  const left=new Set(members.map(m=>m.code)),out=[];
+  const give=(fn,t,line)=>{const c=[...left].filter(x=>fn(st[x])>0).sort((a,b)=>fn(st[b])-fn(st[a]))[0];if(c){left.delete(c);out.push({code:c,t,line:line(st[c])})}};
+  give(o=>o.used===0?1:0,'🤐 Tăcutul',()=>'N-a tras nicio săgeată. Iarna a venit, el nu.');
+  give(o=>o.hits,'🎯 Ochi de vultur',o=>`${o.hits===1?'O lovitură':o.hits+' lovituri'} în plin. Restul casei îi datorează o bere.`);
+  give(o=>o.fin,'🔥 Lovitura de grație',o=>`A dat ultima lovitură ${o.fin>1?`în ${o.fin} armate`:'într-o armată'}. Steagul lor încă arde.`);
+  give(o=>o.echo,'🐑 Ecoul',o=>`A tras ${o.echo===1?'o dată':`de ${o.echo} ori`} exact unde trăsese deja un coleg. Grupul de WhatsApp e acolo pentru ceva.`);
+  give(o=>o.water,'🌊 Amiralul Apelor',o=>`${o.water===1?'Un atac':o.water+' atacuri'} în mare. Peștii au cerut azil în Braavos.`);
+  give(o=>9-o.used,'😴 Rezerva',o=>`A lăsat ${9-o.used===1?'un atac':(9-o.used)+' atacuri'} în teacă. Le păstrează pentru nepoți.`);
+  [...left].forEach(c=>out.push({code:c,t:'🛡️ Soldatul',line:`A tras ${st[c].used}, a lovit ${st[c].hits}. Cinstit, fără poveste.`}));
+  return out;
+}
+let replayed=false;
+async function showFinal(){
+  const F=$('#final');if(!S.ended||!S.replay){F.innerHTML='';return}
+  const ttl=titlesFor(S.replay,S.members,S.rivals);
+  F.innerHTML=`<h2>Reluarea bătăliei</h2><button type="button" class="copy" id="rep">▶ Revezi atacurile casei (${S.replay.length})</button><h2>Titlurile casei</h2><div class="titles">${ttl.map((x,i)=>`<div class="tt" style="animation-delay:${i*.12}s"><img src="${IMG}p/${x.code}.webp" alt=""><div><b>${x.t} · ${NAME[x.code]}</b><span>${x.line}</span></div></div>`).join('')}</div>`;
+  $('#rep').onclick=replay;
+  if(!replayed){replayed=true;setTimeout(replay,700)}
+}
+async function replay(){
+  if(busy)return;busy=true;paint();
+  scrollTo({top:$('#mapwrap').getBoundingClientRect().top+scrollY-60,behavior:still?'auto':'smooth'});
+  const keep={...S},cnt={};for(const r in S.rivals)cnt[r]=0;
+  $$('#grid .cell').forEach(e=>{e.className='cell';e.innerHTML=''});
+  await sleep(700);
+  for(const s of S.replay){
+    const m=S.members.find(x=>x.code===s.code),role=(ROLES[m?m.role:0]||ROLES[0]).k;
+    const cmd=$('#cmd img');cmd.src=IMG+'f/'+s.code+'_atac.webp';
+    if(!still)$('#cmd').animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:700});
+    await projectile(role,s.c);impact(s.c,s,role);
+    const e=$(`#grid .cell[data-c="${s.c}"]`);e.className='cell '+s.r+' new';e.style.setProperty('--c',s.h?H[s.h].c:'transparent');
+    e.innerHTML=s.r==='hit'?`<div class="fire"></div><img class="sg" src="${IMG}h/sig_${s.h}.webp" alt="">`:'';
+    if(s.r==='hit'){cnt[s.h]++;if(cnt[s.h]===4){banner(`CASA ${H[s.h].n.toUpperCase()} A CĂZUT!<small>lovitura de grație: ${NAME[s.code]}</small>`);await flagFall(s.h)}}
+    await sleep(still?0:260);
+  }
+  await sleep(600);S=keep;busy=false;paint();
+}
+
+/* ══════════ pornire ══════════ */
+const fit=()=>document.documentElement.style.setProperty('--z',Math.min(1,(Math.min(innerWidth,400)-24)/372).toFixed(3));
+fit();addEventListener('resize',fit);
+paintStatic();
+async function load(){
+  const r=await api.state();
+  if(!r||!r.ok){$('#hint').textContent='Nu am putut încărca jocul. Închide și deschide din nou.';return}
+  S=r;paint();showFinal();
+}
+if(LIVE){
+  $('#demo').hidden=true;$('#brand').hidden=true;
+  const bk=$('#back');bk.hidden=false;bk.onclick=()=>{try{parent.postMessage({type:'cuc-close'},location.origin)}catch(e){}};
+  setInterval(()=>{if(!document.hidden&&!busy)load()},60000);
+}else{
+  $('#dMates').onclick=()=>{if(busy||D.ended)return;
+    const map=D.maps[D.house],all=Object.values(map).flat();
+    P[D.house].slice(1).forEach(([c],j)=>{const mine=D.shots[c];for(let k=0;k<2&&mine.length<9;k++){let pick;do{pick=Math.random()<.4?all[Math.random()*all.length|0]:cid(Math.random()*7|0,Math.random()*7|0)}while(mine.some(s=>s.c===pick));mine.push({c:pick,t:Date.now()+j*10+k})}});
+    dsave();load();banner('Colegii au atacat<small>vezi câte lovituri are casa</small>','miss')};
+  $('#dEnd').onclick=()=>{if(busy)return;D.ended=true;dsave();replayed=false;load()};
+  $('#dNew').onclick=()=>{if(busy)return;D=demoNew();dsave();replayed=false;sel=null;$('#final').innerHTML='';load()};
+}
+load();
+}
+</script>
+</body>
+</html>

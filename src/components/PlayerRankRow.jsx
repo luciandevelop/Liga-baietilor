@@ -3,6 +3,7 @@ import PlayerAvatar from "./PlayerAvatar";
 import { IdentityLine, TeamBadge, useIdentity } from "./SeasonIdentity";
 import { SEASON_THEME } from "../seasonTheme";
 import { s5IdentityOfAvatar, S5_RANK } from "./SeasonS5";
+import { s5CodeOf } from "../assets/avatars";
 
 const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
@@ -17,6 +18,35 @@ export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFro
   const S5 = SEASON_THEME === "s5";
   const id = S5 ? s5IdentityOfAvatar(avatarId) || s4id : s4id;
   const r5 = S5 ? S5_RANK[rank] : null;
+
+  // 👑 Sezonul 5, locul 1: liderul apare chiar pe Tronul de Fier (poza lui pe tron), nu un tron mic lângă avatar.
+  const tronCode = S5 && rank === 1 ? s5CodeOf(avatarId) : null;
+  if (S5 && rank === 1) {
+    return (
+      <button type="button" onClick={onClick} style={{ ...s.row, ...s.throneRow, cursor: onClick ? "pointer" : "default" }}>
+        {tronCode && (
+          <span style={{ ...s.throneImg, backgroundImage: `url(/s5/tron/${tronCode}.webp)` }}>
+            <span style={s.throneFade} />
+          </span>
+        )}
+        <span style={s.throneBody}>
+          <span style={s.throneTitle}>👑 Pe Tronul de Fier</span>
+          <span style={s.throneName}>{nickname}</span>
+          {id && <span style={{ ...s.throneChar, color: id.team.text }}>{id.characterName}</span>}
+          <span style={s.throneBottom}>
+            {id && <img src={`/s5/mic_${id.teamId}.webp`} alt={id.team.label} title={id.team.label} width={28} height={28} style={{ width: 28, height: 28, objectFit: "contain", flexShrink: 0 }} />}
+            {surprisePoints !== undefined && surprisePoints > 0 && <span style={s.surpriseBadge}>🎭 +{surprisePoints}p</span>}
+            <span style={s.throneTotal}>{displayTotal}p</span>
+          </span>
+          {previewBonus != null && previewBonus !== 0 && (
+            <span style={{ fontSize: 10.5, fontWeight: 700, color: previewBonus > 0 ? "#8BD957" : "#F0555A" }}>
+              {previewBonus > 0 ? "+" : ""}{previewBonus}p dacă etapa s-ar termina acum
+            </span>
+          )}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button
@@ -127,6 +157,23 @@ const s = {
   previewLine: {
     fontSize: 11, fontWeight: 700, textAlign: "right", width: "100%", paddingRight: 2,
   },
+  throneRow: {
+    flexDirection: "row", gap: 0, padding: 0, position: "relative", overflow: "hidden", minHeight: 138,
+    border: "1px solid rgba(224,188,74,0.65)", borderRadius: 16,
+    background: "linear-gradient(90deg, #1a150b 0%, #121216 60%, #0e0f14 100%)",
+    boxShadow: "0 0 28px -6px rgba(224,188,74,0.6), inset 0 0 0 1px rgba(224,188,74,0.12)",
+  },
+  throneImg: {
+    position: "relative", width: 124, flexShrink: 0, alignSelf: "stretch",
+    backgroundSize: "170%", backgroundPosition: "50% 14%", backgroundRepeat: "no-repeat",
+  },
+  throneFade: { position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,0) 55%, #15130e 100%)" },
+  throneBody: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, padding: "12px 14px 12px 8px" },
+  throneTitle: { fontFamily: "Cinzel, Georgia, serif", fontWeight: 800, fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "#E0BC4A" },
+  throneName: { fontFamily: "Cinzel, Georgia, serif", fontWeight: 900, fontSize: 21, lineHeight: 1.1, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+  throneChar: { fontSize: 10.5, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+  throneBottom: { display: "flex", alignItems: "center", gap: 8, marginTop: 6 },
+  throneTotal: { marginLeft: "auto", fontFamily: font.display, fontWeight: 800, fontSize: 24, color: "#F3D98A", textShadow: "0 0 14px rgba(224,188,74,0.45)" },
   total: {
     fontSize: 14.5, fontWeight: 700, color: color.goldLight, flexShrink: 0, width: 54,
     textAlign: "right", fontFamily: font.display,

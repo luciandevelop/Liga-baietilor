@@ -78,10 +78,13 @@ h2::before,h2::after{content:"";height:1px;flex:1;background:linear-gradient(90d
 canvas.fx{position:absolute;left:20px;top:18px;width:352px;height:352px;pointer-events:none;z-index:5}
 .cmd{position:absolute;bottom:-4px;width:120px;height:160px;z-index:6;pointer-events:none;opacity:0}
 .cmd img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 10px var(--hc)) drop-shadow(0 6px 8px #000)}
-.bnr{position:absolute;left:20px;right:0;top:40%;z-index:8;text-align:center;font:800 28px/1.05 Cinzel,Georgia,serif;background:linear-gradient(180deg,#fff6d0,#f0c24a 55%,#a3741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.7)) drop-shadow(0 4px 2px #000);animation:slam 2s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none;padding:0 10px}
+.bnr{position:absolute;left:20px;right:0;top:40%;z-index:8;text-align:center;font:800 28px/1.05 Cinzel,Georgia,serif;background:linear-gradient(180deg,#fff6d0,#f0c24a 55%,#a3741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.7)) drop-shadow(0 4px 2px #000);animation:slam 3.8s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none;padding:0 10px}
 .bnr small{display:block;font:600 12px Oswald,sans-serif;letter-spacing:.2em;-webkit-text-fill-color:#f3e6bd;margin-top:6px}
 .bnr.miss{font-size:22px;background:linear-gradient(180deg,#e6f3ff,#9cc6e6);-webkit-background-clip:text;background-clip:text}
-@keyframes slam{0%{opacity:0;transform:scale(2.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.94)}}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}9%{opacity:1;transform:scale(1)}86%{opacity:1}100%{opacity:0;transform:scale(.94)}}
+.last{margin-top:10px;min-height:46px;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:13.5px;line-height:1.45;color:#cfc9ba;text-align:center}
+.last b{color:#fff}.last em{font-style:normal;color:var(--t,#f3d98a);font-weight:700}
+.last.hit{border-color:rgba(255,140,60,.6);background:linear-gradient(180deg,rgba(255,120,40,.14),var(--card))}
 .flag{position:absolute;left:50%;top:-140px;width:110px;height:150px;margin-left:-45px;z-index:7;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 100%,80% 88%,60% 100%,40% 88%,20% 100%,0 88%);display:grid;place-items:center;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
 .flag img{width:70%;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}
 .left{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font:600 12px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a9a393}
@@ -153,6 +156,7 @@ details p{padding:0 14px 12px;font-size:13.5px;line-height:1.55;color:#cfc9ba}
     <canvas class="fx" id="fx"></canvas>
     <div class="cmd" id="cmd"><img alt=""></div>
   </div>
+  <div class="last" id="last">Alege un pătrățel și atacă. Aici rămâne scris ce s-a întâmplat.</div>
   <div class="left" id="left"></div>
   <div class="hint" id="hint">Atinge un pătrățel de pe hartă, apoi apasă „Atacă”.</div>
 
@@ -305,16 +309,17 @@ function tick(){
 }
 const CS=352/7,center=c=>{const [x,y]=cxy(c);return[x*CS+CS/2,y*CS+CS/2]};
 function shake(k){if(still)return;$('#mapwrap').animate([{transform:'translate(0,0)'},{transform:`translate(${-6*k}px,${3*k}px)`},{transform:`translate(${5*k}px,${-3*k}px)`},{transform:`translate(${-3*k}px,${2*k}px)`},{transform:'translate(0,0)'}],{duration:360})}
-function banner(html,cls){const b=el('div','bnr'+(cls?' '+cls:''),html);$('#mapwrap').append(b);setTimeout(()=>b.remove(),2100)}
+function banner(html,cls){const b=el('div','bnr'+(cls?' '+cls:''),html);$('#mapwrap').append(b);setTimeout(()=>b.remove(),3900)}
+function lastLine(html,hit,col){const l=$('#last');l.className='last'+(hit?' hit':'');l.style.setProperty('--t',col||'#f3d98a');l.innerHTML=html}
 /* atacul, după rolul tău: flota trage cu foc dinspre mare, cavaleria vine pe rând din stânga, asasinii coboară din spatele cetății, berbecul lovește de jos */
 function projectile(role,c){
   return new Promise(res=>{
     if(still){res();return}
     const [x1,y1]=center(c);let p;
-    if(role==='flota')p={x0:352,y0:352,arc:120,d:46,col:'rgba(255,200,90,1)',size:4,trail:(x,y)=>{emit(x,y,2,'f',{sp:.8,life:22,size:1.1});if(Math.random()<.4)emit(x,y,1,'m',{sp:.4,life:30,size:.6})}};
-    else if(role==='cav')p={x0:-20,y0:y1,arc:0,d:34,col:'rgba(255,240,200,1)',size:2.5,ease:t=>t*t,trail:(x,y)=>{emit(x,y+8,2,'d',{dir:Math.PI,spread:.8,sp:1.6,life:24});emit(x,y,1,'s',{dir:Math.PI,spread:.4,sp:2,life:12})}};
-    else if(role==='asa')p={x0:x1,y0:-20,arc:0,d:26,col:'rgba(220,230,255,1)',size:2,ease:t=>t*t*t,trail:(x,y)=>{emit(x,y,2,'s',{dir:-Math.PI/2,spread:.5,sp:1.2,life:10})}};
-    else p={x0:x1,y0:372,arc:0,d:40,col:'rgba(255,170,80,1)',size:5,ease:t=>t<.7?t*.5/.7:.5+(t-.7)/.3*.5,trail:(x,y)=>{emit(x,y+6,2,'d',{dir:Math.PI/2,spread:1,sp:1.4,life:22,size:1.3})}};
+    if(role==='flota')p={x0:352,y0:352,arc:120,d:100,col:'rgba(255,200,90,1)',size:4,trail:(x,y)=>{emit(x,y,2,'f',{sp:.8,life:22,size:1.1});if(Math.random()<.4)emit(x,y,1,'m',{sp:.4,life:30,size:.6})}};
+    else if(role==='cav')p={x0:-20,y0:y1,arc:0,d:80,col:'rgba(255,240,200,1)',size:2.5,ease:t=>t*t,trail:(x,y)=>{emit(x,y+8,2,'d',{dir:Math.PI,spread:.8,sp:1.6,life:24});emit(x,y,1,'s',{dir:Math.PI,spread:.4,sp:2,life:12})}};
+    else if(role==='asa')p={x0:x1,y0:-20,arc:0,d:70,col:'rgba(220,230,255,1)',size:2,ease:t=>t*t*t,trail:(x,y)=>{emit(x,y,2,'s',{dir:-Math.PI/2,spread:.5,sp:1.2,life:10})}};
+    else p={x0:x1,y0:372,arc:0,d:90,col:'rgba(255,170,80,1)',size:5,ease:t=>t<.7?t*.5/.7:.5+(t-.7)/.3*.5,trail:(x,y)=>{emit(x,y+6,2,'d',{dir:Math.PI/2,spread:1,sp:1.4,life:22,size:1.3})}};
     Object.assign(p,{x1,y1,l:0,done:res});projs.push(p);kick();
   });
 }
@@ -328,13 +333,13 @@ async function commander(code){
   const cm=$('#cmd'),im=cm.querySelector('img');im.src=IMG+'f/'+code+'_atac.webp';
   cm.style.left='-6px';
   if(still)return;
-  cm.animate([{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(0)',offset:.25},{opacity:1,transform:'translateX(8px) scale(1.05)',offset:.45},{opacity:1,transform:'translateX(0)',offset:.75},{opacity:0,transform:'translateX(-40px)'}],{duration:1300,easing:'cubic-bezier(.3,.8,.3,1)'});
-  await sleep(380);
+  cm.animate([{opacity:0,transform:'translateX(-60px)'},{opacity:1,transform:'translateX(0)',offset:.2},{opacity:1,transform:'translateX(10px) scale(1.06)',offset:.45},{opacity:1,transform:'translateX(0)',offset:.8},{opacity:0,transform:'translateX(-40px)'}],{duration:2600,easing:'cubic-bezier(.3,.8,.3,1)'});
+  await sleep(1000);
 }
 async function flagFall(h){
   SFX.play('horn');
   const f=el('div','flag',`<img src="${IMG}h/sig_${h}.webp" alt="">`);f.style.background=`linear-gradient(180deg,${H[h].f},${H[h].c})`;$('#mapwrap').append(f);
-  if(!still)await f.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(250px) rotate(-8deg)',offset:.55},{transform:'translateY(300px) rotate(14deg)',offset:.8},{transform:'translateY(330px) rotate(22deg)',opacity:0}],{duration:2200,easing:'cubic-bezier(.4,.1,.6,1)'}).finished.catch(()=>{});
+  if(!still)await f.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(250px) rotate(-8deg)',offset:.55},{transform:'translateY(300px) rotate(14deg)',offset:.8},{transform:'translateY(330px) rotate(22deg)',opacity:0}],{duration:3600,easing:'cubic-bezier(.4,.1,.6,1)'}).finished.catch(()=>{});
   f.remove();
   for(let i=0;i<4;i++)emit(176+(Math.random()-.5)*80,300,20,'f',{sp:2.4,life:40,up:1.2,size:1.4});
   emit(176,180,70,'g',{sp:4,life:70,up:3});
@@ -380,15 +385,18 @@ function pick(c){
 }
 async function fire(){
   if(busy||!sel)return;busy=true;const c=sel;sel=null;paint();
-  const role=(ROLES[S.role]||ROLES[0]).k;
+  const rl=ROLES[S.role]||ROLES[0],role=rl.k;
+  lastLine(`<b>${NAME[S.me]||'Tu'}</b> · ${rl.i} ${rl.n} atacă <b>${c}</b>…`);
   await commander(S.me);
   const [r]=await Promise.all([api.shoot(c),projectile(role,c)]);
+  await sleep(350);
   if(!r||!r.ok){busy=false;banner(r&&r.error==='ended'?'Jocul s-a încheiat':r&&r.error==='no_shots'?'Nu mai ai atacuri':'Nu a mers. Încearcă din nou','miss');await load();return}
   impact(c,r.shot,role);
   S=r.state;paint(c);
-  if(r.shot.r==='hit')banner(`LOVIT!<small>Armata ${H[r.shot.h].n} · ${c}</small>`);
-  else banner(r.shot.r==='water'?`Apă!<small>${c} · doar pești speriați</small>`:`Pământ ars<small>${c} · nimeni acolo</small>`,'miss');
-  if(r.conquered){await sleep(1300);banner(`CASA ${H[r.conquered].n.toUpperCase()} A CĂZUT!<small>+30 de puncte pentru fiecare din casa ta</small>`);await flagFall(r.conquered);if(S.points===100){await sleep(400);banner('TOATE TREI CUCERITE!<small>100 de puncte pentru toată casa</small>');emit(176,176,120,'g',{sp:5,life:80,up:3})}}
+  if(r.shot.r==='hit'){banner(`LOVIT!<small>Armata ${H[r.shot.h].n} · ${c}</small>`);lastLine(`<b>${c}</b> · 💥 <em>LOVIT! Armata ${H[r.shot.h].n}</em><br>Casa ta are ${S.rivals[r.shot.h].hits} din 4 pătrățele ale lor.`,true,H[r.shot.h].t)}
+  else{banner(r.shot.r==='water'?`Apă!<small>${c} · doar pești speriați</small>`:`Pământ ars<small>${c} · nimeni acolo</small>`,'miss');lastLine(`<b>${c}</b> · ${r.shot.r==='water'?'💦 Apă. Doar pești speriați.':'💨 Pământ ars. Nimeni acolo.'}<br>Spune-le colegilor să nu mai tragă aici.`)}
+  await sleep(2600);
+  if(r.conquered){banner(`CASA ${H[r.conquered].n.toUpperCase()} A CĂZUT!<small>+30 de puncte pentru fiecare din casa ta</small>`);lastLine(`🔥 <em>Casa ${H[r.conquered].n} a căzut!</em> +30 de puncte pentru fiecare din casa ta.`,true,H[r.conquered].t);await flagFall(r.conquered);if(S.points===100){await sleep(1200);banner('TOATE TREI CUCERITE!<small>100 de puncte pentru toată casa</small>');emit(176,176,120,'g',{sp:5,life:80,up:3});await sleep(3000)}}
   busy=false;paint();
 }
 $('#go').onclick=fire;
@@ -436,12 +444,16 @@ async function replay(){
   for(const s of S.replay){
     const m=S.members.find(x=>x.code===s.code),role=(ROLES[m?m.role:0]||ROLES[0]).k;
     const cmd=$('#cmd img');cmd.src=IMG+'f/'+s.code+'_atac.webp';
-    if(!still)$('#cmd').animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:700});
+    const rl=ROLES[m?m.role:0]||ROLES[0];
+    lastLine(`<b>${NAME[s.code]}</b> · ${rl.i} ${rl.n} atacă <b>${s.c}</b>…`);
+    if(!still)$('#cmd').animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:2200});
+    await sleep(still?0:500);
     await projectile(role,s.c);impact(s.c,s,role);
+    lastLine(`<b>${NAME[s.code]}</b> → <b>${s.c}</b> · ${s.r==='hit'?`💥 <em>LOVIT! Armata ${H[s.h].n}</em>`:s.r==='water'?'💦 apă':'💨 pământ ars'}`,s.r==='hit',s.h?H[s.h].t:null);
     const e=$(`#grid .cell[data-c="${s.c}"]`);e.className='cell '+s.r+' new';e.style.setProperty('--c',s.h?H[s.h].c:'transparent');
     e.innerHTML=s.r==='hit'?`<div class="fire"></div><img class="sg" src="${IMG}h/sig_${s.h}.webp" alt="">`:'';
-    if(s.r==='hit'){cnt[s.h]++;if(cnt[s.h]===4){banner(`CASA ${H[s.h].n.toUpperCase()} A CĂZUT!<small>lovitura de grație: ${NAME[s.code]}</small>`);await flagFall(s.h)}}
-    await sleep(still?0:260);
+    if(s.r==='hit'){cnt[s.h]++;if(cnt[s.h]===4){await sleep(900);banner(`CASA ${H[s.h].n.toUpperCase()} A CĂZUT!<small>lovitura de grație: ${NAME[s.code]}</small>`);await flagFall(s.h)}}
+    await sleep(still?0:1500);
   }
   await sleep(600);S=keep;busy=false;paint();
 }

@@ -94,12 +94,12 @@ h2::before,h2::after{content:"";height:1px;flex:1;background:linear-gradient(90d
 .flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(34% 40% at var(--fx,50%) 52%,rgba(255,240,190,.9),transparent);opacity:0;z-index:5}
 .flash.go{animation:fl .42s ease-out}
 @keyframes fl{12%{opacity:1}}
-.dmg{position:absolute;top:52px;z-index:6;transform:translateX(-50%);font:700 32px/1 Oswald,sans-serif;color:#fff;text-align:center;-webkit-text-stroke:1.2px rgba(0,0,0,.85);text-shadow:0 0 14px var(--c),0 3px 0 #000;animation:dmgup 1.35s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none;white-space:nowrap}
+.dmg{position:absolute;top:52px;z-index:6;transform:translateX(-50%);font:700 32px/1 Oswald,sans-serif;color:#fff;text-align:center;-webkit-text-stroke:1.2px rgba(0,0,0,.85);text-shadow:0 0 14px var(--c),0 3px 0 #000;animation:dmgup 3s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none;white-space:nowrap}
 .dmg.lo{top:86px}
 .dmg small{display:block;font:700 12px Oswald,sans-serif;letter-spacing:.2em;color:#ffd76a;-webkit-text-stroke:0}
 .dmg.crit{font-size:42px;color:#fff3c4}
-@keyframes dmgup{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}14%{opacity:1;transform:translate(-50%,0) scale(1.3)}28%{transform:translate(-50%,0) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(.95)}}
-.bnr{position:absolute;left:0;right:0;top:38%;z-index:7;text-align:center;font:800 34px/1 Cinzel,Georgia,serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff6d0,#f0c24a 55%,#a3741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.7)) drop-shadow(0 4px 2px #000);animation:slam 1.8s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none}
+@keyframes dmgup{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}8%{opacity:1;transform:translate(-50%,0) scale(1.3)}16%{transform:translate(-50%,0) scale(1)}85%{opacity:1;transform:translate(-50%,-12px)}100%{opacity:0;transform:translate(-50%,-30px) scale(.95)}}
+.bnr{position:absolute;left:0;right:0;top:38%;z-index:7;text-align:center;font:800 34px/1 Cinzel,Georgia,serif;letter-spacing:.04em;background:linear-gradient(180deg,#fff6d0,#f0c24a 55%,#a3741c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.7)) drop-shadow(0 4px 2px #000);animation:slam 3.4s cubic-bezier(.2,.9,.3,1) forwards;pointer-events:none}
 .bnr.red{background:linear-gradient(180deg,#ffe0d0,#ff6a3c 55%,#a51f12);-webkit-background-clip:text;background-clip:text}
 .bnr.stay{animation:slamin .7s cubic-bezier(.2,1.3,.4,1) both;top:12px;font-size:30px}
 @keyframes slam{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(1)}18%{transform:scale(1.06)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}
@@ -451,7 +451,7 @@ function place(ar){
 function countTo(e,v){
   const from=e.dataset.v==null?v:+e.dataset.v;e.dataset.v=v;
   if(from===v||still){e.textContent=v;return}
-  const t0=performance.now(),d=520;
+  const t0=performance.now(),d=1100;
   const st=()=>{const k=Math.min(1,(performance.now()-t0)/d);e.textContent=Math.round(from+(v-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};
   requestAnimationFrame(st);
   if(v>from)e.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
@@ -518,9 +518,9 @@ function dmg(sc,fig,g,lo){
   if(!fig||!g)return;
   const d=el('div','dmg'+(g>=30?' crit':'')+(lo?' lo':''),`+${g}${g>=30?'<small>CRITIC!</small>':''}`);
   d.style.left=(parseFloat(fig.style.left)+73)+'px';d.style.setProperty('--c',H[HOUSE[fig.dataset.id]].c);
-  sc.append(d);setTimeout(()=>d.remove(),1400);
+  sc.append(d);setTimeout(()=>d.remove(),3100);
 }
-function banner(sc,txt,cls){const b=el('div','bnr'+(cls?' '+cls:''),txt);sc.append(b);if(!/stay/.test(cls||''))setTimeout(()=>b.remove(),1850);return b}
+function banner(sc,txt,cls){const b=el('div','bnr'+(cls?' '+cls:''),txt);sc.append(b);if(!/stay/.test(cls||''))setTimeout(()=>b.remove(),3500);return b}
 function shake(ar,k){if(still)return;ar.animate([{transform:'translate(0,0)'},{transform:`translate(${-6*k}px,${3*k}px)`},{transform:`translate(${5*k}px,${-2*k}px)`},{transform:`translate(${-3*k}px,${1*k}px)`},{transform:'translate(0,0)'}],{duration:320})}
 /* un schimb de lovituri: side 0 = stânga atacă, 1 = dreapta; back = atacă cel din spate (salt) */
 function exchange(ar,o={}){
@@ -530,7 +530,7 @@ function exchange(ar,o={}){
   sc.dataset.busy=1;
   const side=o.side??(Math.random()<.5?0:1),dir=side?-1:1;
   const att=figJ(sc,side?(o.back?3:2):(o.back?0:1)),def=figJ(sc,side?1:2),cx=+sc.dataset.cx||186;
-  const T=o.big?820:640,reach=o.back?118:64;
+  const T=o.big?1500:1200,reach=o.back?118:64;
   att.style.zIndex=5;
   att.querySelector('.mv').animate(o.back?[
     {transform:'translate(0,0)'},{transform:`translate(${-12*dir}px,5px) scale(.97)`,offset:.16},
@@ -543,8 +543,8 @@ function exchange(ar,o={}){
   setTimeout(()=>{
     const y=92+Math.random()*22,x=cx+dir*14;
     burst(sc,x,y,o.big?48:20,'s');burst(sc,cx,206,o.big?14:7,'d');
-    def.querySelector('.mv').animate([{transform:'translateX(0)'},{transform:`translateX(${(o.big?30:18)*dir}px) rotate(${5*dir}deg)`},{transform:'translateX(0)'}],{duration:440,easing:'cubic-bezier(.2,.8,.3,1)'});
-    def.classList.add('hurt');setTimeout(()=>def.classList.remove('hurt'),200);
+    def.querySelector('.mv').animate([{transform:'translateX(0)'},{transform:`translateX(${(o.big?30:18)*dir}px) rotate(${5*dir}deg)`},{transform:'translateX(0)'}],{duration:700,easing:'cubic-bezier(.2,.8,.3,1)'});
+    def.classList.add('hurt');setTimeout(()=>def.classList.remove('hurt'),320);
     const fl=sc.querySelector('.flash');fl.style.setProperty('--fx',(x/3.72)+'%');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
     if(o.big||o.shake)shake(ar,o.big?1.2:.6);
     if(o.gain)dmg(sc,att,o.gain);
@@ -558,9 +558,9 @@ function charge(ar,delay=0){
   const sc=ar.querySelector('.scene');if(still||!figJ(sc,1))return;
   sc.dataset.busy=1;fxOf(sc);
   sc.querySelectorAll('.fig').forEach(f=>{const j=+f.dataset.j,dir=j<2?-1:1;
-    f.querySelector('.mv').animate([{transform:`translateX(${dir*250}px)`,opacity:0},{transform:`translateX(${dir*-14}px)`,opacity:1,offset:.78},{transform:'translateX(0)'}],{duration:720+(j===0||j===3?140:0),delay,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})});
-  setTimeout(()=>{const cx=+sc.dataset.cx||186;burst(sc,cx,100,46,'s');burst(sc,cx,206,16,'d');const fl=sc.querySelector('.flash');fl.style.setProperty('--fx',(cx/3.72)+'%');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');shake(ar,1)},delay+600);
-  setTimeout(()=>delete sc.dataset.busy,delay+950);
+    f.querySelector('.mv').animate([{transform:`translateX(${dir*250}px)`,opacity:0},{transform:`translateX(${dir*-14}px)`,opacity:1,offset:.78},{transform:'translateX(0)'}],{duration:1200+(j===0||j===3?200:0),delay,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})});
+  setTimeout(()=>{const cx=+sc.dataset.cx||186;burst(sc,cx,100,46,'s');burst(sc,cx,206,16,'d');const fl=sc.querySelector('.flash');fl.style.setProperty('--fx',(cx/3.72)+'%');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');shake(ar,1)},delay+1000);
+  setTimeout(()=>delete sc.dataset.busy,delay+1700);
 }
 /* finalul: razele aurii, ploaia de aur și bannerul */
 function victory(ar,w){
@@ -577,7 +577,7 @@ setInterval(()=>{
   $$('.arena').forEach(ar=>{
     const sc=ar.querySelector('.scene'),f=FX.get(sc),now=Date.now();
     if(!f||!f.vis||sc.dataset.busy||now<(+sc.dataset.next||0))return;
-    sc.dataset.next=now+1900+Math.random()*1900;
+    sc.dataset.next=now+4200+Math.random()*3000;
     const [a,b]=pairTot(+ar.dataset.i),fr=a+b?a/(a+b):.5;
     exchange(ar,{side:Math.random()<Math.max(.22,Math.min(.78,.5+(fr-.5)*1.4))?0:1,back:Math.random()<.32,shake:Math.random()<.3});
   });
@@ -649,7 +649,7 @@ async function simulate(){
     played=n;updWar();updMap();updGroup();dock();
     await Promise.all($$('.arena').map((ar,i)=>{
       const q=PAIRS[bi][i],g=q.map(id=>M[id][n-1]),sA=g[0]+g[1],sB=g[2]+g[3];
-      if(!sA&&!sB){updArenas();return sleep(300)}
+      if(!sA&&!sB){updArenas();return sleep(900)}
       const side=sA>sB?0:sB>sA?1:Math.random()<.5?0:1,js=side?[2,3]:[0,1],top=g[js[0]]>=g[js[1]]?js[0]:js[1];
       const os=side?[0,1]:[2,3],otop=g[os[0]]>=g[os[1]]?os[0]:os[1],sc=ar.querySelector('.scene');
       return exchange(ar,{side,back:top===0||top===3,gain:side?sB:sA,big:(side?sB:sA)>=40,sound:i===0,onHit:()=>{
@@ -658,7 +658,7 @@ async function simulate(){
         const af=pairLead(i);if(bef[i]>=0&&af>=0&&af!==bef[i]){banner(sc,'RĂSTURNARE!','red');shake(ar,1.4);SFX.play('clash')}
       }});
     }));
-    await sleep(180);
+    await sleep(900);
   }
   SFX.play('horn');await sleep(900);
   busy=false;driving=false;mode='final';lockUI(false);document.body.classList.remove('playing');
@@ -717,7 +717,7 @@ if(LIVE){
           js.forEach(j=>{LPTS[q[j]]=next[q[j]]||0});updArenas();
           const af=pairLead(i);if(bef>=0&&af>=0&&af!==bef){banner(sc,'RĂSTURNARE!','red');shake(ar,1.4);SFX.play('clash')}
         }});
-        await sleep(350);
+        await sleep(1600);
       }
     }));
     LPTS=next;driving=false;refresh();

@@ -1,6 +1,7 @@
 import { Component, useEffect, useState } from "react";
 import { getCurrentGameweek, getCurrentSeason } from "../services/predictionsService";
 import { getGate } from "../services/showService";
+import { getArenaGate } from "../services/arenaService";
 import { font } from "../matchdayTheme";
 
 // ══════════════════════════════════════════════════════════════════
@@ -23,8 +24,10 @@ export async function refreshGate(force = false) {
     try {
       if (!S.gw) { const season = await getCurrentSeason(); const gw = season ? await getCurrentGameweek(season.id) : null; S.gw = gw?.id || null; }
       if (!S.gw) { S.data = { obligations: [], blocking: false }; return S.data; }
-      const r = await getGate(S.gw);
-      S.data = r?.ok ? { obligations: r.obligations || [], blocking: !!r.blocking, gw: S.gw } : { obligations: [], blocking: false, gw: S.gw };
+      // ⚔️ Sezonul 5: și Arena din Meereen (Surpriza Mică) poate avea ceva de ales. Dacă unul dintre servere nu răspunde, contează doar celălalt.
+      const [r, a] = await Promise.all([getGate(S.gw).catch(() => null), getArenaGate(S.gw).catch(() => null)]);
+      const obligations = [...(r?.ok ? r.obligations || [] : []), ...(a?.ok ? a.obligations || [] : [])];
+      S.data = { obligations, blocking: obligations.some((o) => o.blocking), gw: S.gw };
     } catch { S.data = { obligations: [], blocking: false }; }
     S.at = Date.now(); S.loading = null; emit();
     return S.data;
@@ -46,7 +49,19 @@ export function goToSurprise(tab) {
 
 const fmt = (ms) => new Date(ms).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
+const ARENA_TITLE = { 1: "ALEGE CAMPIONUL ȘI SFERTURILE!", 2: "ALEGE CÂȘTIGĂTORII SEMIFINALELOR!", 3: "ALEGE CÂȘTIGĂTORUL FINALEI!" };
 function ObligationCard({ o, onGo }) {
+  if (o.kind === "arena") {
+    return (
+      <div style={{ ...st.card, ...st.cardArena }}>
+        <div style={st.kicker}>⚔️ ARENA DIN MEEREEN</div>
+        <div style={st.title}>{ARENA_TITLE[o.round] || "ALEGE ÎN ARENĂ!"}</div>
+        <div style={st.text}>{o.round === 1 ? "Campionul turneului (30 de puncte) și cine câștigă fiecare sfert. " : o.round === 2 ? "Sferturile s-au dat. Acum alege cine trece în finală. " : "A rămas o singură luptă. "}Se închide {fmt(o.closes)}.</div>
+        <div style={st.lock}>🔒 Până alegi, nu poți pune pronosticuri.</div>
+        <button type="button" style={st.go} onClick={() => onGo("bonus")}>ALEGE ACUM</button>
+      </div>
+    );
+  }
   const big = o.kind === "vote";
   return (
     <div style={{ ...st.card, ...(big ? st.cardBig : st.cardSmall) }}>
@@ -73,13 +88,13 @@ function ShowGateInner({ enabled }) {
     return () => { document.removeEventListener("visibilitychange", onShow); clearInterval(t); };
   }, [enabled]);
   const list = (data?.obligations || []).slice().sort((a, b) => (a.kind === "vote" ? -1 : 1) - (b.kind === "vote" ? -1 : 1));
-  const key = list.map((o) => `${o.kind}${o.n || o.game}${o.blocking ? "B" : ""}`).join("|");
+  const key = list.map((o) => `${o.kind}${o.n || o.game || o.round}${o.blocking ? "B" : ""}`).join("|");
   if (!enabled || !list.length || hidden === key) return null;
   const hide = () => { setHidden(key); try { sessionStorage.setItem("pl_gate_hidden", key); } catch { /* fără memorie */ } };
   return (
     <div style={st.overlay} role="dialog" aria-modal="true">
       <div style={st.sheet}>
-        {list.map((o) => <ObligationCard key={`${o.kind}${o.n || o.game}`} o={o} onGo={(tab) => { hide(); goToSurprise(tab); }} />)}
+        {list.map((o) => <ObligationCard key={`${o.kind}${o.n || o.game || o.round}`} o={o} onGo={(tab) => { hide(); goToSurprise(tab); }} />)}
         <button type="button" style={st.later} onClick={hide}>Mai târziu</button>
       </div>
     </div>
@@ -99,7 +114,7 @@ export function PredictionsLock({ children, isAdmin, only = null, title = "Prono
       <div style={st.lockIcon}>🔒</div>
       <div style={st.lockTitle}>{title}</div>
       <div style={st.lockText}>Mai ai de făcut {blocking.length === 1 ? "un lucru" : "două lucruri"}, apoi {after}.</div>
-      {blocking.map((o) => <ObligationCard key={`${o.kind}${o.n || o.game}`} o={o} onGo={goToSurprise} />)}
+      {blocking.map((o) => <ObligationCard key={`${o.kind}${o.n || o.game || o.round}`} o={o} onGo={goToSurprise} />)}
       {isAdmin && <button type="button" style={st.later} onClick={() => setSkip(true)}>Treci peste (Admin)</button>}
     </div>
   );
@@ -118,6 +133,7 @@ const st = {
   sheet: { width: "100%", maxWidth: 440, display: "flex", flexDirection: "column", gap: 12 },
   card: { borderRadius: 20, padding: "16px 16px 14px", border: "1px solid rgba(243,213,126,.5)", boxShadow: "0 16px 40px rgba(0,0,0,.55)", color: "#F5F1E6", fontFamily: "inherit" },
   cardBig: { background: "radial-gradient(ellipse at top, rgba(180,30,40,.55), rgba(18,10,8,.96) 70%)" },
+  cardArena: { background: "radial-gradient(ellipse at top, rgba(224,188,74,.38), rgba(16,12,8,.97) 70%)", border: "1px solid rgba(224,188,74,.65)" },
   cardSmall: { background: "radial-gradient(ellipse at top, rgba(40,120,60,.5), rgba(10,14,10,.96) 70%)" },
   kicker: { fontSize: 11.5, fontWeight: 800, letterSpacing: ".14em", color: "#FBE3A0" },
   title: { fontFamily: font.display, fontSize: 23, fontWeight: 900, lineHeight: 1.1, margin: "6px 0 6px", letterSpacing: ".02em" },

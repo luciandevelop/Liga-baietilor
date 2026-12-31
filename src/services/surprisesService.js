@@ -14,6 +14,8 @@ import { PG_TYPE_ID } from "./poisonGiftEngine";
 import { SNOWBALL_TYPE_ID, SNOWBALL_NAME, SNOW_ABSENT_WIN, computeSnowballDuel, decodeSnowball, encodeSnowball, validateSnowball } from "./snowballLogic";
 import { pgResolve, pgErrorText } from "./poisonGiftService";
 import { XMAS_MICI_TYPE_ID, XMAS_MICI_NAME } from "./xmasMiciConfig";
+import { ARENA_TYPE_ID, ARENA_NAME } from "./arenaConfig";
+import { getArenaResults } from "./arenaService";
 import { getXmasResults } from "./xmasMiciService";
 import { SHOW_TYPE_ID, SHOW_NAME } from "./showConfig";
 import { resolveShowMain } from "./showService";
@@ -67,6 +69,8 @@ export const BONUS_CATALOG = [
   { id: SNOWBALL_TYPE_ID, label: `❄️ ${SNOWBALL_NAME}`, active: true },
   // 🎄 Jocurile de sărbători (Sezonul 4, Etapa 4) — 4 jocuri pe rând; norocul se trage pe server (api/xmas).
   { id: XMAS_MICI_TYPE_ID, label: `🎄 ${XMAS_MICI_NAME}`, active: true },
+  // ⚔️ Arena din Meereen (Sezonul 5) — turneul celor 8; câștigătorii se trag pe server (api/arena), termenele: marți/joi/sâmbătă 19:00.
+  { id: ARENA_TYPE_ID, label: `⚔️ ${ARENA_NAME}`, active: true },
 ];
 
 // 16 segmente, distribuția aprobată. Ordinea de-aici NU e ordinea vizuală
@@ -1255,6 +1259,12 @@ export async function resolveBonus(gameweekId) {
       xmasDetailByUid[uid] = { games: Object.fromEntries(Object.entries(x?.games || {}).map(([k, g]) => [k, g.points || 0])), teamBonus: x?.teamBonus || 0 };
       return { uid, points: x?.final ?? 0 };
     });
+  } else if (bonusType === ARENA_TYPE_ID) {
+    // ⚔️ Arena din Meereen: punctele vin DE PE SERVER (acolo s-au tras luptele și acolo stau alegerile). Doar după termenul finalei.
+    const r = await getArenaResults(gameweekId);
+    if (!r?.ok) throw new Error(r?.error === "not_finished" ? "Arena din Meereen: finala nu s-a dat încă (termenul de sâmbătă nu a trecut)." : `Arena din Meereen: serverul nu a răspuns (${r?.error || "eroare"}).`);
+    const byUid = Object.fromEntries((r.rows || []).map((x) => [x.uid, x]));
+    resultsPerUser = activeUids.map((uid) => ({ uid, points: byUid[uid]?.points ?? 0 }));
   } else if (bonusType === BRIDGE_TYPE_ID) {
     // 🌉 Podul de Sticlă: punctele din STAREA scrisă de server (nu de client). Doar cine a încasat
     // sau a traversat primește puncte; neîncasat la termen sau eliminat → 0. Fără joc → 0.

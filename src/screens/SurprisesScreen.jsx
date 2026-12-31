@@ -43,6 +43,8 @@ import BridgeScreen from "./BridgeScreen";
 import { BRIDGE_TYPE_ID } from "../services/bridgeLogic";
 import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
 import XmasMiciHub from "../components/XmasMiciHub";
+import { ARENA_TYPE_ID } from "../services/arenaConfig";
+import ArenaSurprise from "../components/ArenaSurprise";
 import { SHOW_TYPE_ID } from "../services/showConfig";
 import RazboiulScreen from "../components/RazboiulScreen";
 import { color, font, radius } from "../matchdayTheme";
@@ -534,6 +536,11 @@ export default function SurprisesScreen({ user, onBack }) {
                   {/* 🎄 Jocurile de sărbători (Etapa 4) */}
                   {secretBonus?.type === XMAS_MICI_TYPE_ID && (
                     <XmasMiciHub gameweekId={gameweek.id} uid={user.uid} resolved={!!pub?.bonusResolved} myResult={myResult} />
+                  )}
+
+                  {/* ⚔️ Arena din Meereen (Sezonul 5) */}
+                  {secretBonus?.type === ARENA_TYPE_ID && (
+                    <ArenaSurprise gameweekId={gameweek.id} uid={user.uid} resolved={!!pub?.bonusResolved} myResult={myResult} />
                   )}
 
                   {/* 🌉 Podul de Sticlă */}

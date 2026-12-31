@@ -260,16 +260,44 @@ var FIGHTS={q1:{r:1,lbl:"Sfertul 1",pts:5},q2:{r:1,lbl:"Sfertul 2",pts:5},q3:{r:
 var ROUND_IDS={1:["q1","q2","q3","q4"],2:["s1","s2"],3:["f"]};
 var ROUND_NAME={1:"Sferturile · marți",2:"Semifinalele · joi",3:"Finala · sâmbătă"};
 var ME="luck87";
+
 var PL=[["luck87","Luck87"],["utzy","Utzy"],["cristian","Cristian"],["sammy20","sammy20"],["ursuleo","UrsuLeo"],["vladinhuu","vladinhuu"],["doctoru","Doctoru"],["pannnnn","Pannnnn"],
   ["ghioca","ghioca"],["bogdanb","Bogdan B"],["sexu-ciobanu","Lauren8486"],["alex-nicoara","Robert"],["adireal","AdiReal"],["bona","Bona"],["vikigbt","VikiGBT"],["rzvn","RLeonardoo"]];
 var FACE="../batalie/img/f/";
 
 /* ═══════════════ STARE (doar pe acest telefon, în demo) ═══════════════ */
-var KEY="pl_s5_turnir_demo_v4",S;
+var QS=new URLSearchParams(location.search),LIVE=QS.get("live")==="1",GW=QS.get("gw")||"";
+var KEY="pl_s5_turnir_demo_v4",SEENKEY="pl_s5_arena_seen_"+GW,S,DL=null,UID2CODE={};
 function fresh(){return{phase:1,champ:null,picks:{},res:{},seen:{},others:{},showAll:false};}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){if(LIVE){S=fresh();try{S.seen=JSON.parse(localStorage.getItem(SEENKEY))||{};}catch(e){}return;}try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}}
+function save(){try{if(LIVE)localStorage.setItem(SEENKEY,JSON.stringify(S.seen));else localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 load();
+/* legătura cu aplicația: cereri către pagina-mamă, care le trimite la server cu contul jucătorului */
+var RPCN=0,RPCW={};
+window.addEventListener("message",function(e){if(e.origin!==location.origin)return;var m=e.data||{};if(m.type==="arena-rpc-res"&&RPCW[m.id]){RPCW[m.id](m.result||{ok:false});delete RPCW[m.id];}});
+function rpc(action,payload){return new Promise(function(ok){var id=++RPCN;RPCW[id]=ok;try{parent.postMessage({type:"arena-rpc",id:id,action:action,payload:payload||{}},location.origin);}catch(e){ok({ok:false,error:"network"});}
+  setTimeout(function(){if(RPCW[id]){delete RPCW[id];ok({ok:false,error:"network"});}},15000);});}
+var ERR={champ_locked:"Ți-ai ales deja campionul. Alegerea e definitivă.",champ_closed:"Campionul se putea alege doar până la primul termen.",fight_closed:"Lupta asta nu mai e deschisă.",closed:"Turneul s-a încheiat.",not_player:"Nu ești jucător activ.",network:"Nu există conexiune. Încearcă din nou.",auth:"Sesiunea a expirat. Reîncarcă aplicația."};
+function errText(c){return ERR[c]||"Ceva n-a mers. Încearcă din nou.";}
+function codeOf(u){return UID2CODE[u]||("u_"+u);}
+var liveTimer=null;
+async function liveLoad(){
+  var st=await rpc("state");
+  if(!st.ok){toast(errText(st.error));return;}
+  if(st.profiles){PL=Object.keys(st.profiles).map(function(u){var pr=st.profiles[u],c=pr.code||("u_"+u);UID2CODE[u]=c;return[c,pr.nick||"?"];});}
+  if(st.meUid)ME=UID2CODE[st.meUid]||("u_"+st.meUid);
+  DL=st.deadlines;S.phase=st.phase;S.champ=st.me.champ||null;S.picks=st.me.picks||{};S.res=st.results||{};S.others={};
+  Object.keys(st.others||{}).forEach(function(fid){var o={};Object.keys(st.others[fid]).forEach(function(u){o[codeOf(u)]=st.others[fid][u];});S.others[fid]=o;});
+  if(st.champs){var oc={};Object.keys(st.champs).forEach(function(u){if(codeOf(u)!==ME)oc[codeOf(u)]=st.champs[u];});S.others.champ=oc;}
+  render();
+  clearTimeout(liveTimer);if(S.phase<=3){var wait=DL[S.phase-1]-st.now+2500;liveTimer=setTimeout(liveLoad,Math.max(5000,Math.min(wait,60000)));}
+}
+async function liveStart(){
+  await liveLoad();
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")liveLoad();});
+}
+var fmtDl=function(ms){try{return new Date(ms).toLocaleString("ro-RO",{timeZone:"Europe/Bucharest",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});}catch(e){return"";}};
+function missingNow(){if(S.phase>3)return 0;var n=0;if(S.phase===1&&!S.champ)n++;ROUND_IDS[S.phase].forEach(function(id){var p=pairOf(id);if(!S.picks[id]||p.indexOf(S.picks[id])<0)n++;});return n;}
 function pairOf(id){
   if(id[0]==="q")return QF[+id[1]-1];
   if(id==="s1")return[S.res.q1||null,S.res.q2||null];
@@ -342,6 +370,7 @@ function render(){
     var ids=ROUND_IDS[r],open=S.phase===r,done=S.phase>r;
     if(!open&&!done)return;
     h+='<h3 style="margin-top:'+(h?"18px":"0")+'">'+ROUND_NAME[r]+'</h3><div class="sub">'+(open?"Alege câștigătorul fiecărei lupte · "+FIGHTS[ids[0]].pts+" puncte pe luptă · se poate schimba până la termen":"Luptele s-au dat. Urmărește-le când vrei.")+'</div>';
+    if(open&&LIVE&&DL){var mn=missingNow();h+='<div class="sub" style="margin-top:6px;color:'+(mn?"#ffb4a8":"#9fe08a")+';font-weight:700">'+(mn?"🔒 Mai ai de ales: "+mn+(mn===1?" lucru":" lucruri")+". Până atunci nu poți pune pronosticuri.":"✅ Ai ales tot.")+'<br><span style="color:var(--mut);font-weight:600">Se închide '+fmtDl(DL[r-1])+'.</span></div>';}
     ids.forEach(function(id){
       var p=pairOf(id),w=S.res[id],see=done&&canSee(id),mine=S.picks[id];
       h+='<div class="fight"><div class="fhead"><span>'+FIGHTS[id].lbl+'</span><span>'+(done?(see?"Rezultat":"Rezultat ascuns"):"Deschis")+'</span></div><div class="pair">';
@@ -360,7 +389,8 @@ function render(){
   });
   if(S.phase===4)h='<h3>🏆 Turneul s-a încheiat</h3><div class="sub">Revezi oricare luptă mai jos.</div>'+h.replace(/^<h3[^>]*>/,'<h3 style="margin-top:14px">');
   rc.innerHTML=h;
-  rc.querySelectorAll("button[data-f]").forEach(function(b){b.onclick=function(){S.picks[b.dataset.f]=b.dataset.x;save();render();};});
+  rc.querySelectorAll("button[data-f]").forEach(function(b){b.onclick=function(){var f=b.dataset.f,x=b.dataset.x;S.picks[f]=x;save();render();
+    if(LIVE)rpc("pick",{fight:f,fighter:x}).then(function(r){if(!r.ok){toast(errText(r.error));liveLoad();}});};});
   rc.querySelectorAll("button[data-watch]").forEach(function(b){b.onclick=function(){playFight(b.dataset.watch);};});
   // puncte
   var mp=myPoints();
@@ -412,7 +442,9 @@ function openPick(){
   p.classList.add("on");
   $("pkx").onclick=function(){p.classList.remove("on");};
   p.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){var id=b.dataset.c;
-    if(confirm("Campionul tău: "+F[id].n+"?\n\nDupă confirmare nu se mai schimbă.")){S.champ=id;save();p.classList.remove("on");render();toast("👑 "+F[id].n+" e campionul tău");}};});
+    if(confirm("Campionul tău: "+F[id].n+"?\n\nDupă confirmare nu se mai schimbă.")){
+      if(LIVE){rpc("pick",{champ:id}).then(function(r){if(r.ok){S.champ=id;p.classList.remove("on");render();toast("👑 "+F[id].n+" e campionul tău");}else{toast(errText(r.error));liveLoad();}});return;}
+      S.champ=id;save();p.classList.remove("on");render();toast("👑 "+F[id].n+" e campionul tău");}};});
 }
 
 /* ═══════════════ TEATRUL LUPTEI ═══════════════ */
@@ -550,7 +582,7 @@ async function playFight(id){
       var per=5,ah=Math.min(VH*.24,215),aw=ah*.75,rows=Math.ceil(fans.length/per)||1;
       fans.forEach(function(x,i){var row=Math.floor(i/per),inRow=Math.min(per,fans.length-row*per),col=i%per,sc=1-(rows-1-row)*.14,hh=ah*sc,ww=aw*sc;
         var step=Math.min(ww*.72,(VW-ww*.9)/Math.max(1,inRow-1)),span=step*(inRow-1),cx=VW/2-span/2+col*step,y=wall+hh*.42-(rows-1-row)*hh*.38;
-        var im=document.createElement("img");im.src=FACE+x[0]+"_victorie.webp";im.style.cssText="position:absolute;height:"+hh+"px;width:"+ww+"px;left:"+(cx-ww/2)+"px;top:"+(y-hh)+"px;z-index:"+(row+1)+";filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))";box.appendChild(im);
+        var im=document.createElement("img");im.onerror=function(){this.style.display="none";};im.src=FACE+x[0]+"_victorie.webp";im.style.cssText="position:absolute;height:"+hh+"px;width:"+ww+"px;left:"+(cx-ww/2)+"px;top:"+(y-hh)+"px;z-index:"+(row+1)+";filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))";box.appendChild(im);
         anim(im,[{transform:"translateY(14px)"},{transform:"translateY(0)"},{transform:"translateY(5px)"},{transform:"translateY(0)"}],1500+((i*137)%400),"ease-out");});
       cam.style.transformOrigin="50% 55%";camMove("translateX("+(dir*18)+"px) scale(1.04)","translateX("+(-dir*18)+"px) scale(1.1)",2200,"linear");
       var names=fans.map(function(x){return x[1];}).join(", ");
@@ -754,7 +786,12 @@ $("dNext").onclick=function(){if(S.phase>=4)return;if(S.phase===1&&!S.champ&&!co
 $("dShow").onclick=function(){S.showAll=!S.showAll;save();render();};
 $("dReset").onclick=function(){if(!confirm("Resetezi demo-ul de la capăt?"))return;S=fresh();save();render();};
 if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("embed");
-render();
+if(LIVE){$("demo").style.display="none";$("app").style.paddingBottom="40px";
+  var back=document.createElement("button");back.className="snd";back.style.cssText="width:auto;border-radius:20px;padding:0 12px;font-size:13px;font-weight:700";back.textContent="← Înapoi";
+  back.onclick=function(){Snd.stopMusic(300);try{parent.postMessage({type:"arena-close"},location.origin);}catch(e){}};
+  var tp=document.querySelector(".top");var box=document.createElement("div");box.style.cssText="display:flex;gap:8px";box.appendChild(back);box.appendChild($("snd"));tp.appendChild(box);
+  render();liveStart();}
+else render();
 })();
 </script>
 </body>

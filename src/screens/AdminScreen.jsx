@@ -97,9 +97,11 @@ const RedLightShow3D = lazy(() => import("../components/RedLightShow3D"));
 import BridgeAdminPanel from "../components/BridgeAdminPanel";
 import HideSeekAdminPanel, { HideSeekDemoButtons } from "../components/HideSeekAdminPanel";
 import XmasMiciAdminPanel, { XmasMiciDemo } from "../components/XmasMiciAdminPanel";
+import ArenaAdminPanel from "../components/ArenaAdminPanel";
 import RazboiulAdminPanel, { RazboiulDemo } from "../components/RazboiulAdminPanel";
 import { SHOW_TYPE_ID } from "../services/showConfig";
 import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
+import { ARENA_TYPE_ID } from "../services/arenaConfig";
 import TugOfWarDemo from "../components/TugOfWarDemo";
 import { HS_TYPE_ID } from "../services/hideSeekEngine";
 import BridgeTestLab from "../components/BridgeTestLab";
@@ -3787,6 +3789,10 @@ export default function AdminScreen({ onBack }) {
 
                       {bonusType === XMAS_MICI_TYPE_ID && (
                         <XmasMiciAdminPanel gameweekId={gw.id} />
+                      )}
+
+                      {bonusType === ARENA_TYPE_ID && (
+                        <ArenaAdminPanel gameweekId={gw.id} />
                       )}
 
                       {bonusType === "mystery-box" && bonusRevealed && (

@@ -132,6 +132,11 @@ button{font-family:inherit;cursor:pointer}
 .vsbig{position:absolute;left:0;right:0;top:41%;text-align:center;font-family:Cinzel,serif;font-weight:900;font-size:84px;color:var(--gold2);text-shadow:0 0 30px rgba(224,188,74,.55),0 6px 30px rgba(0,0,0,.9)}
 #res{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78) 26%,rgba(0,0,0,.92));display:none}
 #res.on{display:block}
+#res{max-height:74vh;overflow:auto}
+#sb{position:absolute;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;padding:7px 14px;border-radius:30px;background:rgba(0,0,0,.62);border:1px solid rgba(224,188,74,.55);font-family:Cinzel,serif;font-weight:900;color:#fff;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#sb b{font-size:18px;color:var(--gold2);letter-spacing:.06em}
+#sb.on{display:flex}
+#sb .hl{color:var(--gold2)}
 #res .w{font-family:Cinzel,serif;font-weight:900;font-size:27px;color:var(--gold2);line-height:1.05}
 #res .k{font-size:14px;color:#efe7d3;margin-top:7px;line-height:1.4}
 #res .me{margin-top:10px;font-weight:800;font-size:15px}
@@ -189,6 +194,7 @@ button{font-family:inherit;cursor:pointer}
   <div class="bar" id="barT"></div><div class="bar" id="barB"></div>
   <div id="cap"></div>
   <div id="res"></div>
+  <div id="sb"></div>
   <div id="thx"><button id="thSkip">⏭ Rezultat</button><button id="thClose">✕</button></div>
   <div id="load">SE PREGĂTEȘTE ARENA…</div>
 </div>
@@ -213,25 +219,33 @@ var F={
     shots:{intrare:{f:[.48,.18]},atac:{f:[.38,.24],h:[.5,.36],w:[.9,.36]},parare:{f:[.38,.40],w:[.58,.24]},decisiv:{f:[.40,.28],w:[.58,.80]},victorie:{f:[.42,.235]},infrangere:{f:[.40,.27]}},
     intro:"Vorbește mult, lovește repede și n-a terminat niciodată o luptă cu capul întreg.",
     win:"Vipera a câștigat. De data asta a tăcut la timp.",lose:"Oberyn a vorbit prea mult. Din nou."},
-  rakharo:{n:"Rakharo",por:"Călărețul de sânge al Khaleesi",col:"#b08a3c",ini:"R",
+  rakharo:{n:"Rakharo",por:"Călărețul de sânge al Khaleesi",col:"#b08a3c",ini:"R",img:"img/rakharo.webp",ar:1.844,look:"L",
+    face:[.358,.056],hands:[.5,.4],blade:[.8,.3],boot:[.6,.95],
+    shots:{intrare:{f:[.5,.12]},atac:{f:[.55,.15],h:[.5,.40],w:[.85,.55]},parare:{f:[.6,.28],w:[.75,.20]},decisiv:{f:[.48,.18],w:[.7,.65]},victorie:{f:[.5,.20]},infrangere:{f:[.43,.14]}},
     intro:"Arakh, cal și zero conversație. N-a citit o carte în viața lui, dar taie orice paragraf.",
     win:"Rakharo a câștigat. Calul lui e mândru.",lose:"Rakharo a pierdut. Se întoarce acasă tot pe cal. Măcar o parte din el."},
-  beric:{n:"Beric Dondarrion",por:"Lordul Fulger",col:"#e0782a",ini:"BD",
-    intro:"Mort de șase ori, revenit de șase ori. Vine la arenă ca la sală: din obișnuință.",
-    win:"Beric a câștigat. A murit doar o dată pe drum.",lose:"Beric a căzut. Stați liniștiți, revine joi."},
   vierme:{n:"Viermele Cenușiu",por:"Comandantul Nepătaților",col:"#8a8f86",ini:"VC",img:"img/vierme.webp",ar:1.795,look:"L",sword:"L",
     face:[.55,.195],hands:[.30,.35],blade:[.30,.10],boot:[.60,.95],
     shots:{intrare:{f:[.5,.15]},atac:{f:[.45,.36],h:[.45,.30],w:[.9,.18]},parare:{f:[.43,.34],w:[.72,.42]},decisiv:{f:[.43,.27],w:[.58,.84]},victorie:{f:[.43,.33]},infrangere:{f:[.64,.29]}},
     intro:"Fără frică, fără durere, fără… mă rog. Îi lipsește un singur lucru și nu e curajul.",
     win:"Viermele a câștigat. N-a zâmbit. Nu zâmbește niciodată.",lose:"Viermele a căzut. A mai pierdut ceva."},
-  dayne:{n:"Arthur Dayne",por:"Sabia Dimineții",col:"#d9d2b6",ini:"AD",
-    intro:"Cel mai bun spadasin din Westeros. A pierdut o singură dată, și atunci l-au luat pe la spate.",
-    win:"Sabia Dimineții a câștigat. Normal.",lose:"Dayne a pierdut. Iar l-a luat cineva pe la spate."},
-  barristan:{n:"Barristan Selmy",por:"cel Îndrăzneț",col:"#c9c2a6",ini:"BS",
-    intro:"Șaptezeci de ani, zero dureri de spate, o mie de morți la activ. Bunicul care nu iese la pensie.",
-    win:"Barristan a câștigat. Bunicul încă le are.",lose:"Barristan a căzut. Pensia îl aștepta de douăzeci de ani."}
+  loras:{n:"Loras Tyrell",por:"Cavalerul Florilor",col:"#c9a54a",ini:"LT",img:"img/loras.webp",ar:1.638,look:"L",
+    face:[.40,.075],hands:[.5,.3],blade:[.8,.15],boot:[.6,.95],
+    shots:{intrare:{f:[.5,.12]},atac:{f:[.45,.12],h:[.55,.25],w:[.95,.22]},parare:{f:[.55,.30],w:[.75,.10]},decisiv:{f:[.53,.18],w:[.75,.85]},victorie:{f:[.5,.24]},infrangere:{f:[.5,.14]}},
+    intro:"Cel mai frumos din arenă și știe asta. Armura lui costă cât o casă, iar coafura cât două.",
+    win:"Loras a câștigat. Niciun fir de păr deranjat.",lose:"Loras a căzut. Prima întrebare: „Cum îmi stă părul?”"},
+  wunwun:{n:"Wun Wun",por:"Uriașul de dincolo de Zid",col:"#7d8a6a",ini:"WW",img:"img/wunwun.webp",ar:1.855,look:"L",sc:1.22,
+    face:[.428,.097],hands:[.6,.4],blade:[.6,.4],boot:[.6,.95],
+    shots:{intrare:{f:[.48,.13]},atac:{f:[.55,.12],h:[.6,.45],w:[.72,.62]},parare:{f:[.55,.18],w:[.62,.30]},decisiv:{f:[.5,.25],w:[.68,.75]},victorie:{f:[.5,.30]},infrangere:{f:[.55,.27]}},
+    intro:"Patru metri, zero cuvinte, un pumn cât un butoi. Nu știe ce e un turneu, dar știe să calce pe oameni.",
+    win:"Wun Wun a câștigat. Cineva să-i explice că s-a terminat.",lose:"Wun Wun a căzut. S-a cutremurat toată arena."},
+  arya:{n:"Arya Stark",por:"Nimeni",col:"#8f8a80",ini:"AS",img:"img/arya.webp",ar:1.457,look:"L",sc:.86,
+    face:[.391,.085],hands:[.7,.3],blade:[.85,.1],boot:[.6,.95],
+    shots:{intrare:{f:[.47,.11]},atac:{f:[.45,.12],h:[.6,.3],w:[.9,.10]},parare:{f:[.38,.30],w:[.8,.62]},decisiv:{f:[.45,.22],w:[.45,.82]},victorie:{f:[.43,.18]},infrangere:{f:[.5,.18]}},
+    intro:"Are o listă și sunteți toți pe ea. Mică, rapidă și cu o față nouă pentru fiecare zi a săptămânii.",
+    win:"Arya a câștigat. Încă un nume tăiat de pe listă.",lose:"Arya a căzut. Sau poate așa vrea ea să credeți."}
 };
-var QF=[["caine","brienne"],["oberyn","vierme"],["beric","rakharo"],["dayne","barristan"]];
+var QF=[["caine","brienne"],["oberyn","vierme"],["loras","rakharo"],["wunwun","arya"]];
 var FIGHTS={q1:{r:1,lbl:"Sfertul 1",pts:5},q2:{r:1,lbl:"Sfertul 2",pts:5},q3:{r:1,lbl:"Sfertul 3",pts:5},q4:{r:1,lbl:"Sfertul 4",pts:5},
   s1:{r:2,lbl:"Semifinala 1",pts:10},s2:{r:2,lbl:"Semifinala 2",pts:10},f:{r:3,lbl:"Finala",pts:30}};
 var ROUND_IDS={1:["q1","q2","q3","q4"],2:["s1","s2"],3:["f"]};
@@ -242,7 +256,7 @@ var PL=[["luck87","Luck87"],["utzy","Utzy"],["cristian","Cristian"],["sammy20","
 var FACE="../batalie/img/f/";
 
 /* ═══════════════ STARE (doar pe acest telefon, în demo) ═══════════════ */
-var KEY="pl_s5_turnir_demo_v3",S;
+var KEY="pl_s5_turnir_demo_v4",S;
 function fresh(){return{phase:1,champ:null,picks:{},res:{},seen:{},others:{},showAll:false};}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh();}catch(e){S=fresh();}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -348,7 +362,7 @@ function render(){
 }
 
 var DECK_DONE=false,REVEALED={};
-var SHORT={caine:"CÂINELE",brienne:"BRIENNE",oberyn:"OBERYN",rakharo:"RAKHARO",beric:"BERIC",vierme:"VIERMELE",dayne:"DAYNE",barristan:"BARRISTAN"};
+var SHORT={caine:"CÂINELE",brienne:"BRIENNE",oberyn:"OBERYN",vierme:"VIERMELE",loras:"LORAS",rakharo:"RAKHARO",wunwun:"WUN WUN",arya:"ARYA"};
 var CARD_BACK='<svg viewBox="0 0 100 150" preserveAspectRatio="none"><g fill="none" stroke="#E0BC4A" stroke-opacity=".75"><rect x="7" y="7" width="86" height="136" rx="6"/><rect x="11" y="11" width="78" height="128" rx="4" stroke-opacity=".35"/>'+
   '<path d="M30 105 L70 45 M70 105 L30 45" stroke-width="3.2" stroke-linecap="round"/><path d="M26 99 l8 8 M74 99 l-8 8" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="75" r="19" stroke-width="1.4"/></g>'+
   '<circle cx="50" cy="75" r="12" fill="#8e1d16" stroke="#3d0a07" stroke-width="1.5"/><text x="50" y="80" text-anchor="middle" font-family="Cinzel" font-weight="900" font-size="13" fill="#E9C7A0">M</text></svg>';
@@ -482,9 +496,13 @@ async function playFight(id){
     bg("img/arena-zi.webp",.5,{z:1});
     var sx=VH*1672/941;var off=Math.min(sx*.3,(sx-VW)/2);
     camMove("translateX("+off+"px) scale(1.04)","translateX(0) scale(1.08)",2700,"cubic-bezier(.4,0,.3,1)");
-    var tt=caption('<div class="c-title" style="top:30vh"><div style="font-size:12px;letter-spacing:.3em;color:#E0BC4A">ARENA DIN MEEREEN</div><div style="font-size:36px;margin-top:6px">'+FIGHTS[id].lbl.toUpperCase()+'</div></div>');
+    var lvl=FIGHTS[id].r,ttl=lvl===3?"MAREA FINALĂ":FIGHTS[id].lbl.toUpperCase(),ttsub=lvl===2?"LA APUS":lvl===3?"NOAPTEA":"";
+    var cl="";if(lvl>=2){var cp=Object.assign({},S.others.champ||{});if(S.champ)cp[ME]=S.champ;var inR=ROUND_IDS[lvl-1].map(function(k){return S.res[k];}),tot=0,alive=0;
+      Object.keys(cp).forEach(function(u){tot++;if(inR.indexOf(cp[u])>=0)alive++;});
+      cl=lvl===2?(tot-alive)+" dintre voi și-au pierdut campionul în sferturi. Condoleanțe.":(alive?"Doar "+alive+" dintre voi mai au campionul în viață.":"Niciunul dintre voi nu mai are campionul în viață.");}
+    var tt=caption('<div class="c-title" style="top:28vh;padding:0 20px"><div style="font-size:12px;letter-spacing:.3em;color:#E0BC4A">ARENA DIN MEEREEN'+(ttsub?" · "+ttsub:"")+'</div><div style="font-size:'+(lvl===3?40:36)+'px;margin-top:6px">'+ttl+'</div>'+(cl?'<div style="font-family:Inter;font-weight:600;font-size:13.5px;letter-spacing:0;margin-top:12px;color:#efe4c8;line-height:1.4">'+cl+'</div>':'')+'</div>');
     anim(tt,[{opacity:0,letterSpacing:".3em"},{opacity:1,letterSpacing:".14em"}],900,"ease-out");
-    await wait(2500,t);anim(tt,[{opacity:1},{opacity:0}],300);
+    await wait(lvl>=2?3300:2500,t);anim(tt,[{opacity:1},{opacity:0}],300);
     // 2 · cornul, poarta se deschide (trecere mascată pe arcadă)
     Snd.play("corn");await wait(700,t);
     var g2=bg("img/arena-poarta.webp",.5,{z:1});g2.style.webkitMaskImage=g2.style.maskImage="radial-gradient(ellipse 10% 21% at 50% 54%,#000 55%,transparent 100%)";
@@ -502,7 +520,13 @@ async function playFight(id){
       anim(im,[{filter:"brightness(.3) contrast(1.1)"},{filter:"brightness(1) contrast(1)"}],900,"ease-out");
       camMove("scale(1)","scale(1.24)",4800,"cubic-bezier(.3,0,.2,1)");spawnDust(10,VH*.8);
       await wait(380,t);lowerThird(fid,cnt,"bottom");await wait(4400,t);}
+    async function roadTo(fid){var prev=null;Object.keys(FIGHTS).forEach(function(k){if(FIGHTS[k].r===lvl-1&&S.res[k]===fid)prev=k;});if(!prev||!F[fid].shots)return;
+      var pp=pairOf(prev),beat=pp[0]===fid?pp[1]:pp[0];clearCam();clearCap();var sd=F[fid].shots.decisiv,im=frame(fid,"decisiv",{z:1.15,p:sd.f,f:"sepia(.45) saturate(.7) contrast(1.05) brightness(.9)"});focusOn(im,sd.f,false);
+      camMove("scale(1)","scale(1.1)",2000,"linear");
+      var c=caption('<div class="c-title" style="top:calc(9vh + env(safe-area-inset-top));padding:0 18px"><div style="font-size:11px;letter-spacing:.26em;color:#E0BC4A">DRUMUL PÂNĂ AICI</div><div style="font-size:24px;margin-top:4px">'+F[fid].n.toUpperCase()+'</div><div style="font-family:Inter;font-weight:600;font-size:13.5px;letter-spacing:0;margin-top:6px;color:#efe4c8">A trecut de '+F[beat].n+' în '+FIGHTS[prev].lbl+'</div></div>');
+      anim(c,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],380,"ease-out");await wait(2000,t);}
     th.classList.remove("lb");
+    if(CINE&&lvl>=2){await roadTo(A);await whip(1,t);await roadTo(B);}
     if(CINE){await introCine(A,cntA);await introCine(B,cntB);}else{await intro(A,cntA);await intro(B,cntB);}
     // tribuna fiecăruia: cei din grup care au mizat pe el
     async function tribune(fid,fx,dir){
@@ -542,7 +566,7 @@ async function playFight(id){
     // 5a · planul larg: siluetele lor în contre-jour, prin praf
     clearCap();clearCam();cam.style.transformOrigin="50% 60%";
     bg("img/arena-zi.webp",.5,{z:1.25,f:"brightness(1.25) contrast(.85) saturate(.75) blur(1.5px)"});
-    var sh=VH*.44,sa=actor(A,{x:VW*.3,y:VH*.8,h:sh,mir:F[A].sword==="L",f:"brightness(0)"}),sb=actor(B,{x:VW*.7,y:VH*.8,h:sh,mir:F[B].sword!=="L",f:"brightness(0)"});
+    var sh=VH*.44,sa=actor(A,{x:VW*.3,y:VH*.8,h:sh*(F[A].sc||1),mir:F[A].sword==="L",f:"brightness(0)"}),sb=actor(B,{x:VW*.7,y:VH*.8,h:sh*(F[B].sc||1),mir:F[B].sword!=="L",f:"brightness(0)"});
     feetShadow(VW/2,VH*.8,VW*.95);spawnDust(26,VH*.55);dustLvl=1.2;
     camMove("scale(1)","scale(1.1)",1300,"ease-out");
     await wait(520,t);flash(140,.7);shake(260,8);sparks(VW/2,VH*.52,40);Snd.play("otel");
@@ -605,7 +629,14 @@ async function cineCore(id,A,B,W,L,t,rng){
   function SH(x,k){return F[x].shots[k];}
   function side(x){return x===B;} // B e oglindit: atacă spre stânga
   var shouts=["Oțel pe oțel!","Ce eschivă!","Publicul înnebunește!","Nisipul sare în tribune!","Asta a durut!","Nici n-a clipit!"];
-  var att=rng()<.5?A:B,rounds=3+(rng()<.45?1:0);
+  var att=rng()<.5?A:B,rounds=3+(rng()<.45?1:0),lvl=FIGHTS[id].r,sb=$("sb"),score={};score[A]=0;score[B]=0;
+  function sbDraw(hl){sb.innerHTML='<span'+(hl===A?' class="hl"':'')+'>'+SHORT[A]+'</span><b>'+score[A]+' – '+score[B]+'</b><span'+(hl===B?' class="hl"':'')+'>'+SHORT[B]+'</span>';sb.classList.add("on");anim(sb,[{transform:"translateX(-50%) scale(1.25)"},{transform:"translateX(-50%) scale(1)"}],380,"ease-out");}
+  async function banner(txt,sub){clearCam();clearCap();bg("img/arena-zi.webp",.5,{z:1.3,f:"blur(4px) brightness(.45) saturate(.8)"});Snd.play("corn",.4);flash(160,.5);
+    var c=caption('<div class="c-title" style="top:38vh"><div style="font-size:'+(txt.length>14?30:38)+'px">'+txt+'</div>'+(sub?'<div style="font-size:15px;color:#E0BC4A;margin-top:8px;letter-spacing:.2em">'+sub+'</div>':'')+'</div>');
+    anim(c,[{opacity:0,transform:"scale(1.3)"},{opacity:1,transform:"scale(1)",offset:.3},{opacity:1,offset:.85},{opacity:0}],1250,"ease-out");await wait(1250,t);clearCap();}
+  async function repWin(rw,k){clearCam();var m=side(rw),sf=SH(rw,"atac").f,im=frame(rw,"atac",{mir:m,z:2.1,p:sf,cx:VW/2,cy:VH*.44});focusOn(im,sf,m);camMove("scale(1)","scale(1.06)",1100,"linear");
+    flash(120,.6);score[rw]++;sbDraw(rw);var c=caption('<div class="c-shout" style="top:auto;bottom:16vh;font-size:20px">'+(lvl===2?"Repriza ":"Runda ")+k+": "+F[rw].n+'</div>');anim(c,[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.85},{opacity:0}],1100);await wait(1100,t);}
+  async function exch(rounds){
   for(var r=0;r<rounds;r++){
     var def=att===A?B:A,mA=side(att),mD=side(def),dir=mA?-1:1;
     // atacul: camera sare pe lovitură, cu urmă de mișcare
@@ -625,6 +656,11 @@ async function cineCore(id,A,B,W,L,t,rng){
       var ifc=frame(who,k,{mir:m,z:2.3+rng()*.3,p:sf,cx:VW/2,cy:VH*.42});focusOn(ifc,sf,m);camMove("scale(1)","scale(1.06)",520,"linear");await wait(400,t);}
     att=def;
   }
+  }
+  if(lvl===1)await exch(rounds);
+  else{var first=rng()<.5?A:B,other=first===A?B:A;sbDraw();
+    for(var k=1;k<=2;k++){await banner((lvl===2?"REPRIZA ":"RUNDA ")+k);await exch(2);await repWin(k===1?first:other,k);}
+    await banner(lvl===2?"LOVITURA DE GRAȚIE":"RUNDA DECISIVĂ","1 – 1");if(lvl===3)await exch(2);}
   // pauza dramatică: cele două priviri, una sub alta
   clearCam();Snd.duck(.12,400);var hb=VH/2;
   [A,B].forEach(function(x,i){var box=document.createElement("div");box.className="layer";box.style.cssText="left:0;top:"+(i*hb)+"px;width:"+VW+"px;height:"+hb+"px;overflow:hidden;"+(i?"border-top:2px solid #000":"");cam.appendChild(box);
@@ -641,6 +677,7 @@ async function cineCore(id,A,B,W,L,t,rng){
   cam.style.transformOrigin=wp[0]+"px "+wp[1]+"px";camMove("scale(1)","scale(1.1)",800,"linear");grit(wp[0],wp[1],40);
   await wait(760,t);
   frozen=false;Snd.duck(.42,200);Snd.play("armura");flash(360,1);shake(620,18);grit(wp[0],wp[1],90);sparks(wp[0],wp[1]-40,50);
+  if(lvl>=2){score[W]++;sbDraw(W);}
   clearCam();th.classList.remove("lb");frame(W,"decisiv",{mir:mW,z:1.12,p:[.5,.5]});cam.style.transformOrigin="50% 50%";camMove("scale(1.12)","scale(1)",700,"cubic-bezier(.2,.7,.3,1)");
   await wait(820,t);
   // învinsul, în genunchi în nisip
@@ -651,7 +688,7 @@ async function cineCore(id,A,B,W,L,t,rng){
   await wait(2000,t);
 }
 function showWinner(id,W,L,t){
-  clearCam();clearCap();dustLvl=.35;emberLvl=1.2;th.classList.remove("lb");
+  clearCam();clearCap();dustLvl=.35;emberLvl=id==="f"?2.6:1.2;th.classList.remove("lb");$("sb").classList.remove("on");
   if(F[W].shots){var sv=F[W].shots.victorie,iv=frame(W,"victorie",{z:1.05,p:sv.f,cy:VH*.3});focusOn(iv,sv.f,false);
     anim(iv,[{filter:"brightness(.9)"},{filter:"brightness(1.07) sepia(.12) saturate(1.1)"}],1200,"ease-out");camMove("scale(1.1)","scale(1)",2800,"ease-out");}
   else{bg("img/arena-zi.webp",.5,{z:1.12,f:"brightness(.78)"});
@@ -664,16 +701,23 @@ function showWinner(id,W,L,t){
   var lineCnt=good.length<=3?"Doar "+good.length+" au crezut în "+F[W].n+". Restul s-au făcut de râs.":good.length>=11?good.length+" dintre voi au mizat pe "+F[W].n+". Prea ușor.":good.length+" dintre voi au mizat pe "+F[W].n+". Azi sunt deștepți.";
   var meTxt=me?(me===W?'<div class="me ok">✅ Ai mizat pe '+F[W].n+': +'+FIGHTS[id].pts+' puncte</div>':'<div class="me ko">❌ Ai mizat pe '+F[me].n+': 0 puncte</div>'):'<div class="me ko">N-ai ales în lupta asta</div>';
   function av(x,kind){return'<div class="av" style="background-image:url('+FACE+x[0]+"_"+kind+'.webp)"><span>'+x[1]+'</span></div>';}
-  var r=$("res");r.innerHTML='<div class="w">🏆 '+F[W].n.toUpperCase()+'</div><div class="k">'+F[W].win+'<br><span style="color:#cbbf9f">'+lineCnt+'</span></div>'+meTxt+
+  var champBlock="";
+  if(id==="f"){var cp=Object.assign({},S.others.champ||{});if(S.champ)cp[ME]=S.champ;var cg=PL.filter(function(x){return cp[x[0]]===W;});
+    champBlock=(S.champ?(S.champ===W?'<div class="me ok">👑 Campionul tău a luat turneul: +30 puncte</div>':'<div class="me ko">👑 Campionul tău, '+F[S.champ].n+', n-a luat turneul</div>'):'')+
+      '<div class="gal"><div class="gl">👑 L-au ales campion de la început · +30 ('+cg.length+')</div><div class="row">'+cg.map(function(x){return av(x,"victorie");}).join("")+'</div></div>';
+    var cr=caption('<div class="c-title" style="top:calc(10vh + env(safe-area-inset-top))"><div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:url(/s5/rang_tron.webp) center/cover;box-shadow:0 0 0 2px #E0BC4A,0 0 28px rgba(224,188,74,.7)"></div><div style="font-size:13px;letter-spacing:.32em;color:#E0BC4A">CAMPIONUL ARENEI</div><div style="font-size:34px;margin-top:6px">'+F[W].n.toUpperCase()+'</div></div>');
+    anim(cr,[{opacity:0,transform:"scale(1.4)"},{opacity:1,transform:"scale(1)"}],700,"cubic-bezier(.2,.8,.2,1)");flash(420,1);Snd.play("corn",.7);setTimeout(function(){if(t===RUN)Snd.play("vuiet",.8);},500);}
+  var r=$("res");r.innerHTML='<div class="w">🏆 '+F[W].n.toUpperCase()+'</div><div class="k">'+F[W].win+'<br><span style="color:#cbbf9f">'+lineCnt+'</span></div>'+meTxt+champBlock+
     '<div class="gal"><div class="gl">Au ghicit ('+good.length+')</div><div class="row">'+good.map(function(x){return av(x,"victorie");}).join("")+'</div></div>'+
     '<div class="gal"><div class="gl">Au greșit ('+bad.length+')</div><div class="row">'+bad.map(function(x){return av(x,"infrangere");}).join("")+'</div></div>'+
     '<div class="rbtns"><button class="btn ghost" id="rAgain">↻ Revezi</button><button class="btn" id="rBack">Înapoi la turneu</button></div>';
-  r.classList.add("on");anim(r,[{opacity:0,transform:"translateY(30px)"},{opacity:1,transform:"none"}],500,"ease-out");
+  var showPanel=function(){if(t!==RUN)return;r.classList.add("on");anim(r,[{opacity:0,transform:"translateY(30px)"},{opacity:1,transform:"none"}],500,"ease-out");};
+  if(id==="f")setTimeout(showPanel,2600);else showPanel();
   S.seen[id]=true;save();
   $("rAgain").onclick=function(){playFight(id);};$("rBack").onclick=closeTh;
   setTimeout(function(){if(t===RUN)Snd.stopMusic(2500);},4500);
 }
-function closeTh(){RUN++;th.classList.remove("on");$("res").classList.remove("on");clearCam();clearCap();document.body.style.overflow="";Snd.music("turneu",.28,true);render();}
+function closeTh(){RUN++;th.classList.remove("on");$("sb").classList.remove("on");$("res").classList.remove("on");clearCam();clearCap();document.body.style.overflow="";Snd.music("turneu",.28,true);render();}
 $("thClose").onclick=closeTh;
 $("thSkip").onclick=function(){var id=th._id;if(!id)return;var p=pairOf(id),W=S.res[id],L=W===p[0]?p[1]:p[0];var t=++RUN;$("load").style.display="none";Snd.duck(.42,200);frozen=false;showWinner(id,W,L,t);};
 

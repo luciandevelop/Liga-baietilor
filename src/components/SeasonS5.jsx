@@ -78,12 +78,16 @@ export function S5Decor() {
 
 // ── Pagină S5 deschisă peste aplicație (intro, surprize). Se închide cu ✕ sau când pagina anunță finalul. ──
 // intro-ul: o singură dată pe sesiunea de previzualizare (pus pe ecranul principal, unde știm porecla)
+// După lansare: ceremonia apare O SINGURĂ DATĂ pe fiecare telefon (localStorage); în previzualizare, o dată pe sesiune.
+const INTRO_DONE = "pl_s5_intro_done";
 export function S5AutoIntro({ nickname }) {
   useEffect(() => {
     if (!ON || !nickname) return;
-    let seen = false; try { seen = sessionStorage.getItem(INTRO_SEEN) === "1"; } catch { /* ignore */ }
+    const store = S5_PREVIEW ? sessionStorage : localStorage;
+    const key = S5_PREVIEW ? INTRO_SEEN : INTRO_DONE;
+    let seen = false; try { seen = store.getItem(key) === "1"; } catch { /* ignore */ }
     if (seen) return;
-    try { sessionStorage.setItem(INTRO_SEEN, "1"); } catch { /* ignore */ }
+    try { store.setItem(key, "1"); } catch { /* ignore */ }
     openFrame(introSrc(nickname));
   }, [nickname]);
   return null;
@@ -139,12 +143,7 @@ export function S5SurpriseCards({ nickname }) {
   );
   return (
     <div style={{ margin: "4px 0 18px" }}>
-      <div style={{ fontSize: 11, letterSpacing: "0.18em", color: "#E0BC4A", fontWeight: 800, margin: "0 2px 8px" }}>🐺 SEZONUL 5 · ETAPA 1</div>
-      {item("⚔️", "Surpriza Mare · Bătălia caselor", "2 contra 2 și 4 contra 4 · grupa și harta Westerosului", "/s5demo/batalie/index.html")}
-      <div style={{ fontSize: 11, letterSpacing: "0.12em", color: "#8D93A3", fontWeight: 700, margin: "12px 2px 8px" }}>SURPRIZA MICĂ · ALEGI UNA DINTRE ELE</div>
-      {item("🚪", "Hodor, ține ușa!", "Duel 1v1 · alegi noaptea în care fugi", "/s5demo/hodor/index.html")}
-      {item("🎭", "Fețele lui Arya", "Duel 1v1 de bluf · fețele de pe zid", "/s5demo/arya/index.html")}
-      {item("🕊️", "Șoaptele lui Varys", "Noroc · Varys minte o dată din trei", "/s5demo/varys/index.html")}
+      <div style={{ fontSize: 11, letterSpacing: "0.18em", color: "#E0BC4A", fontWeight: 800, margin: "0 2px 8px" }}>🐺 SEZONUL 5</div>
       {item("🎬", "Revezi ceremonia caselor", "Intro-ul tău de la lansarea sezonului", introSrc(nickname))}
     </div>
   );
@@ -184,8 +183,9 @@ export function S5CastPanel({ players = [] }) {
     try {
       const cast = {};
       cfg.characters.forEach((c) => { const p = byCode[c.code]; if (p) cast[p.uid] = { team: c.team, character: c.id, code: c.code, avatarId: null }; });
-      await setDoc(doc(db, "seasonNumbers", cfg.docId), { cast, active: false, savedAt: serverTimestamp() }, { merge: true });
-      setSaved({ cast, active: false });
+      // Nu atinge „active”: dacă sezonul e deja lansat, rămâne lansat.
+      await setDoc(doc(db, "seasonNumbers", cfg.docId), { cast, savedAt: serverTimestamp() }, { merge: true });
+      setSaved((v) => ({ ...(v || {}), cast }));
       setMsg("✓ Casele sunt salvate. Le vezi în previzualizare: sigiliul casei lângă nume, în clasament.");
     } catch (e) { setMsg(`Eroare: ${e.code || e.message}`); }
     setBusy(false);
@@ -245,3 +245,61 @@ export const S5_RANK = {
   2: { title: "Mâna Regelui", roman: "II" },
   3: { title: "Lord Comandant", roman: "III" },
 };
+
+// ══════════════════════════════════════════════════════════════════
+// 🚀 LANSAREA SEZONULUI 5 — pentru TOȚI jucătorii.
+// seasonNumbers/season5.active = true → la următoarea deschidere, fiecare telefon trece pe tema Sezonului 5
+// (header, culori, avatarele Game of Thrones, casele) și vede o singură dată ceremonia lui de intrare.
+// „Oprește” = active:false → telefoanele revin la tema de dinainte. Nu se șterge nimic.
+// ══════════════════════════════════════════════════════════════════
+export async function syncSeasonTheme(applyFn) {
+  try {
+    const [s5, s4] = await Promise.all([getDoc(doc(db, "seasonNumbers", "season5")), getDoc(doc(db, "seasonNumbers", "season4"))]);
+    if (s5.exists() && s5.data().active === true) return applyFn("s5", true);
+    return applyFn("s4", s4.exists() && s4.data().active === true);
+  } catch { return false; }
+}
+
+export function S5LaunchPanel() {
+  const [d, setD] = useState(undefined);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const load = () => getDoc(doc(db, "seasonNumbers", "season5")).then((x) => setD(x.exists() ? x.data() : null)).catch((e) => { setD(null); setMsg(`Eroare la citire: ${e.code || e.message}`); });
+  useEffect(() => { load(); }, []);
+  const n = d?.cast ? Object.keys(d.cast).length : 0;
+  const active = d?.active === true;
+  const set = async (on) => {
+    const q = on
+      ? `🚀 Lansezi Sezonul 5 pentru TOȚI jucătorii?\n\nLa următoarea deschidere a aplicației, fiecare vede: tema și header-ul Game of Thrones, avatarele noi, casele și, o singură dată, ceremonia lui de intrare.\n\nPunctele și clasamentele nu se schimbă.`
+      : "Oprești Sezonul 5? Telefoanele revin la tema de dinainte (nu se șterge nimic).";
+    if (!window.confirm(q)) return;
+    setBusy(true); setMsg("");
+    try {
+      await setDoc(doc(db, "seasonNumbers", "season5"), { active: on, [on ? "activatedAt" : "pausedAt"]: serverTimestamp() }, { merge: true });
+      await load();
+      setMsg(on ? "✓ Sezonul 5 e lansat. Închide aplicația de tot și redeschide-o ca să-l vezi și tu (ca jucător, nu în previzualizare)." : "Sezonul 5 e oprit.");
+    } catch (e) { setMsg(`Eroare: ${e.code || e.message}`); }
+    setBusy(false);
+  };
+  return (
+    <div style={{ marginTop: 12, padding: 12, borderRadius: 14, border: "1px solid rgba(224,188,74,0.5)", background: "rgba(224,188,74,0.07)" }}>
+      <div style={{ fontWeight: 900, fontSize: 14, color: "#F3D98A", marginBottom: 4 }}>🚀 Lansarea Sezonului 5</div>
+      <p style={{ fontSize: 12, color: "#C9C2B0", margin: "0 0 10px", lineHeight: 1.5 }}>
+        {d === undefined ? "Se verifică…" : active ? "✅ LANSAT — toți jucătorii sunt în Sezonul 5." : n < 16 ? `Salvează întâi casele (mai sus): acum sunt ${n} din 16.` : "Gata de lansare: casele sunt salvate. Jucătorii încă văd Sezonul 4."}
+      </p>
+      {!active ? (
+        <button type="button" disabled={busy || n < 16} onClick={() => set(true)}
+          style={{ width: "100%", minHeight: 52, borderRadius: 12, border: 0, cursor: busy || n < 16 ? "default" : "pointer", fontWeight: 900, fontSize: 15, opacity: busy || n < 16 ? 0.5 : 1,
+            background: "linear-gradient(180deg, #F3D98A, #C99A2E)", color: "#14110a" }}>
+          {busy ? "Se lansează…" : "🚀 Lansează Sezonul 5 pentru toți"}
+        </button>
+      ) : (
+        <button type="button" disabled={busy} onClick={() => set(false)}
+          style={{ width: "100%", minHeight: 44, borderRadius: 12, border: "1px solid rgba(255,255,255,0.18)", cursor: "pointer", fontWeight: 700, fontSize: 13.5, background: "rgba(255,255,255,0.06)", color: "#fff" }}>
+          ⏸ Oprește Sezonul 5 (doar în caz de urgență)
+        </button>
+      )}
+      {msg && <p style={{ fontSize: 12, color: msg.startsWith("✓") ? "#7fe0a0" : "#ffb4a8", margin: "8px 0 0", lineHeight: 1.45 }}>{msg}</p>}
+    </div>
+  );
+}

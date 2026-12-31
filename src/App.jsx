@@ -43,7 +43,7 @@ import { PollGate } from "./components/PollCard";
 import ShowGate, { PredictionsLock } from "./components/ShowGate";
 import SeasonIntro from "./components/SeasonIntro";
 import { SeasonDecor, loadSeasonCast } from "./components/SeasonIdentity";
-import { S5Decor, S5FrameHost, S5PreviewBar, S5AutoIntro } from "./components/SeasonS5";
+import { S5Decor, S5FrameHost, S5PreviewBar, S5AutoIntro, syncSeasonTheme } from "./components/SeasonS5";
 import { applySeasonThemeState, SEASON_THEME } from "./seasonTheme";
 // 🎄 Intro-ul Sezonului 4 — încărcat separat, doar când tema S4 e activă
 const SeasonIntroS4 = lazy(() => import("./components/SeasonIntroS4"));
@@ -143,7 +143,9 @@ function AppInner({ onViewerChange = () => {}, onGateChange = () => {} }) {
   // (o citire a distribuției la pornire; dacă starea s-a schimbat → o singură reîncărcare).
   useEffect(() => {
     if (!user) return;
-    loadSeasonCast().then((c) => applySeasonThemeState("s4", c?.active === true));
+    // 🐺 Dacă Sezonul 5 e lansat, are prioritate; altfel rămâne starea Sezonului 4 (ca până acum).
+    loadSeasonCast();
+    syncSeasonTheme(applySeasonThemeState);
   }, [user]);
 
   // ── Meciul deschis din ⭐ Meciul Săptămânii — STRICT stare React, NU

@@ -36,6 +36,7 @@ import FeedDetailModal from "../components/FeedDetailModal";
 import PredictionsRevealSheet from "../components/PredictionsRevealSheet";
 import LiveMatchDetails from "../components/LiveMatchDetails";
 import { getWeeklySurprise, getSecretMain, getSecretBonus, MAIN_CATALOG, BONUS_CATALOG } from "../services/surprisesService";
+import { S5HouseCard } from "../components/SeasonS5";
 import { loadNotifications } from "../services/notificationsService";
 import NotificationPanel from "../components/NotificationPanel";
 
@@ -756,12 +757,16 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
       </CinematicBackdrop>
 
       {!loading && gameweek && (
-        <div style={s.wrap}>
+        <div style={SEASON_THEME === "s5" ? { ...s.wrap, ...s.s5Floor } : s.wrap}>
           {statsError && <div style={s.statsErrorNote}>{statsError}</div>}
 
-          <PollCard />
+          {/* 🏰 Sezonul 5: casa ta + scorul bătăliei caselor din etapă */}
+          {SEASON_THEME === "s5" && <S5HouseCard uid={user.uid} etapaPts={etapaPts} gwNumber={gameweek.number} onOpen={onOpenSurprises} />}
+
+          <div className="s5f"><PollCard /></div>
 
           {totalMatches > 0 && (
+            <div className="s5f">
             <PressableCard reduced={reduced} onClick={() => onOpenPredictions(firstUnpredicted?.id)} style={{ marginBottom: 18 }}>
               <div style={s.progressTop}>
                 <span style={s.progressLabel}>Progres etapă</span>
@@ -774,8 +779,10 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
                 {predictedCount >= totalMatches ? "Etapa este completă." : `Mai ai ${totalMatches - predictedCount} meciuri.`}
               </div>
             </PressableCard>
+            </div>
           )}
 
+          <div className="s5f">
           <TargetCard
             myUid={user.uid}
             myGeneral={generalPointsLive}
@@ -785,10 +792,12 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
             onOpen={onOpenLeaderboard}
             reduced={reduced}
           />
+          </div>
 
           <PushCard />
 
           {surpriseTeaser && (
+            <div className="s5f">
             <button type="button" style={s.surpriseCard} onClick={onOpenSurprises}>
               <div style={s.surpriseCardGlow} />
               <div style={s.surpriseCardHead}>
@@ -816,6 +825,7 @@ export default function WelcomeScreen({ user, profile, isAdmin, onOpenAdmin, onO
                 </span>
               </div>
             </button>
+            </div>
           )}
 
           {otherLiveMatches.length > 0 && (
@@ -1017,6 +1027,8 @@ const s = {
   // ── Cardul hero — compoziție unică (competiție + echipe + countdown +
   // CTA), cu profunzime reală: gradient discret + glow + bordură, nu
   // conținut plutind pe negru pur. Lățime plină, ca să domine ecranul. ──
+  // 🐺 Sezonul 5: sub primul ecran, Tronul din fundal se stinge în piatră întunecată (fundalul rămâne curat la derulare).
+  s5Floor: { background: "linear-gradient(180deg, rgba(10,11,15,0) 0px, rgba(10,11,15,0.82) 260px, rgba(10,11,15,0.94) 520px)", borderRadius: "28px 28px 0 0" },
   heroCard: {
     width: "100%", maxWidth: 400, borderRadius: radius.lg, overflow: "hidden",
     background: "linear-gradient(180deg, rgba(212,175,55,0.07) 0%, rgba(18,20,28,0.92) 35%, rgba(10,11,16,0.96) 100%)",

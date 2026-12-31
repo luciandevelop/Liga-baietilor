@@ -7,7 +7,7 @@ import { s5CodeOf } from "../assets/avatars";
 
 const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
-export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true }) {
+export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFromMatches, rankingBonus, totalPoints, surprisePoints, previewBonus, onClick, top3, showBonus = true, throne = false }) {
   // Când etapa e activă (showBonus=false), "punctele reale" sunt DOAR cele
   // din meciuri — bonusul de poziție nu există încă vizual, nu doar
   // ascuns ca cifră separată în timp ce totalul îl include pe ascuns.
@@ -17,11 +17,11 @@ export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFro
   // 🐺 Sezonul 5: casa vine din portretul jucătorului; locurile 1–3 = Tronul și cei doi de sub el.
   const S5 = SEASON_THEME === "s5";
   const id = S5 ? s5IdentityOfAvatar(avatarId) || s4id : s4id;
-  const r5 = S5 ? S5_RANK[rank] : null;
+  const r5 = S5 ? (throne ? S5_RANK[rank] : rank <= 3 ? { roman: ["I", "II", "III"][rank - 1] } : null) : null;
 
   // 👑 Sezonul 5, locul 1: liderul apare chiar pe Tronul de Fier (poza lui pe tron), nu un tron mic lângă avatar.
-  const tronCode = S5 && rank === 1 ? s5CodeOf(avatarId) : null;
-  if (S5 && rank === 1) {
+  const tronCode = S5 && rank === 1 && throne ? s5CodeOf(avatarId) : null;
+  if (S5 && rank === 1 && throne) {
     return (
       <button type="button" onClick={onClick} style={{ ...s.row, ...s.throneRow, cursor: onClick ? "pointer" : "default" }}>
         {tronCode && (
@@ -85,8 +85,8 @@ export default function PlayerRankRow({ uid, rank, nickname, avatarId, pointsFro
           <span style={s.nameCol}>
             <span style={{ ...s.name, flex: "none" }}>{nickname}</span>
             <span style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {r5 && <span style={{ color: "#E0BC4A" }}>{r5.title}</span>}
-              {r5 && id && <span style={{ color: "#6f7480" }}> · </span>}
+              {r5?.title && <span style={{ color: "#E0BC4A" }}>{r5.title}</span>}
+              {r5?.title && id && <span style={{ color: "#6f7480" }}> · </span>}
               {id && <span style={{ color: id.team.text }}>{id.characterName}</span>}
             </span>
           </span>

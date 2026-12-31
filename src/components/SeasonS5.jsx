@@ -5,6 +5,7 @@ import { SEASON_THEME, S5_PREVIEW, setS5Preview } from "../seasonTheme";
 import { SEASON_CASTS } from "../services/seasonCast";
 import { playerCode } from "../services/seasonCastService";
 import { s5CodeOf } from "../assets/avatars";
+import { useIdentity, useSeasonCast } from "./SeasonIdentity";
 
 // ══════════════════════════════════════════════════════════════════
 // 🐺 Sezonul 5 — Game of Thrones. DEOCAMDATĂ doar previzualizarea Adminului
@@ -301,5 +302,65 @@ export function S5LaunchPanel() {
       )}
       {msg && <p style={{ fontSize: 12, color: msg.startsWith("✓") ? "#7fe0a0" : "#ffb4a8", margin: "8px 0 0", lineHeight: 1.45 }}>{msg}</p>}
     </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
+// 🏰 Home — „Casa ta”: casa, personajul și scorul bătăliei caselor din etapa curentă
+// (totalul punctelor din etapă ale celor 4 din fiecare casă, live). La apăsare: Surprize.
+// Programul aprobat: E1 Stark–Lannister · Baratheon–Targaryen; E2 Stark–Baratheon · Lannister–Targaryen;
+// E3 Stark–Targaryen · Lannister–Baratheon; E4 finalele (după grupă).
+// ══════════════════════════════════════════════════════════════════
+const S5_MATCHUPS = {
+  1: [["stark", "lannister"], ["baratheon", "targaryen"]],
+  2: [["stark", "baratheon"], ["lannister", "targaryen"]],
+  3: [["stark", "targaryen"], ["lannister", "baratheon"]],
+};
+export function S5HouseCard({ uid, etapaPts = {}, gwNumber, onOpen }) {
+  const id = useIdentity(uid);
+  const { cfg, cast } = useSeasonCast();
+  if (!ON || !id || !cast) return null;
+  const n = S5_MATCHUPS[gwNumber] ? gwNumber : (S5_PREVIEW ? 1 : null);
+  const pair = n ? S5_MATCHUPS[n].find((m) => m.includes(id.teamId)) : null;
+  const mine = id.teamId, foe = pair ? pair.find((h) => h !== mine) : null;
+  const sum = (h) => Object.keys(cast).filter((u) => cast[u]?.team === h).reduce((a, u) => a + (etapaPts[u] || 0), 0);
+  const a = sum(mine), b = foe ? sum(foe) : 0;
+  const T = cfg.teams, t = T[mine], f = foe ? T[foe] : null;
+  const lead = a === b ? null : a > b ? mine : foe;
+  const side = (h, pts) => (
+    <span style={{ display: "flex", alignItems: "center", gap: 7, flexDirection: h === mine ? "row" : "row-reverse", minWidth: 0 }}>
+      <img src={`/s5/mic_${h}.webp`} alt="" width={30} height={30} style={{ width: 30, height: 30, objectFit: "contain", flexShrink: 0 }} />
+      <span style={{ display: "flex", flexDirection: "column", alignItems: h === mine ? "flex-start" : "flex-end", minWidth: 0 }}>
+        <span style={{ fontFamily: "Cinzel, Georgia, serif", fontWeight: 900, fontSize: 12, letterSpacing: ".06em", color: T[h].text, whiteSpace: "nowrap" }}>{T[h].short.toUpperCase()}</span>
+        <span style={{ fontWeight: 900, fontSize: 22, lineHeight: 1.05, color: lead === h ? "#F3D98A" : "#fff", textShadow: lead === h ? "0 0 12px rgba(224,188,74,.5)" : "none" }}>{pts}</span>
+      </span>
+    </span>
+  );
+  return (
+    <button type="button" onClick={onOpen} style={{ display: "block", width: "100%", textAlign: "left", cursor: "pointer", marginBottom: 18, padding: 0, borderRadius: 20, border: `1px solid ${t.c2}66`,
+      background: `radial-gradient(120% 90% at 0% 0%, ${t.c1}66, transparent 60%), linear-gradient(180deg, rgba(20,22,28,.94), rgba(12,13,18,.96))`, boxShadow: `0 12px 28px rgba(0,0,0,.5), 0 0 22px -8px ${t.glow}`, color: "#fff", overflow: "hidden" }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px 12px" }}>
+        <img src={`/s5/mic_${mine}.webp`} alt="" width={48} height={48} style={{ width: 48, height: 48, objectFit: "contain", flexShrink: 0, filter: `drop-shadow(0 0 10px ${t.glow})` }} />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: "Cinzel, Georgia, serif", fontWeight: 900, fontSize: 17, letterSpacing: ".05em", color: t.text }}>{t.label}</span>
+          <span style={{ display: "block", fontSize: 12, fontStyle: "italic", color: "#C9C2B0", marginTop: 1 }}>„{t.motto}”</span>
+          <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: "#A8AEBD", marginTop: 3, letterSpacing: ".04em" }}>TU: {String(id.characterName || "").toUpperCase()}</span>
+        </span>
+        <span style={{ color: "#E0BC4A", fontSize: 20 }} aria-hidden="true">→</span>
+      </span>
+      {f && (
+        <span style={{ display: "block", padding: "10px 16px 13px", borderTop: "1px solid rgba(255,255,255,.07)", background: "rgba(0,0,0,.22)" }}>
+          <span style={{ display: "block", fontSize: 10.5, fontWeight: 800, letterSpacing: ".16em", color: "#E0BC4A", marginBottom: 7 }}>⚔️ BĂTĂLIA CASELOR · ETAPA {n}</span>
+          <span style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: 8 }}>
+            {side(mine, a)}
+            <span style={{ fontFamily: "Cinzel, Georgia, serif", fontWeight: 900, fontSize: 13, color: "#8D93A3" }}>VS</span>
+            {side(foe, b)}
+          </span>
+          <span style={{ display: "block", fontSize: 11.5, color: "#A8AEBD", marginTop: 8 }}>
+            {lead ? `${T[lead].short} conduce cu ${Math.abs(a - b)} PCT. Casa cu mai multe puncte în etapă cucerește regiunea.` : "Egalitate. Casa cu mai multe puncte în etapă cucerește regiunea."}
+          </span>
+        </span>
+      )}
+    </button>
   );
 }

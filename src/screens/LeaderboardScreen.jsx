@@ -626,6 +626,7 @@ export default function LeaderboardScreen({ onBack, user, isAdmin }) {
                 avatarId={profiles[r.uid]?.avatarId}
                 totalPoints={r.totalPoints}
                 top3={i < 3}
+                throne
                 onClick={() => handleOpenPlayer(r.uid, i + 1, undefined, "sezon")}
               />
             ))}

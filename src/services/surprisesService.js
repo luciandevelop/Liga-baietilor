@@ -18,6 +18,7 @@ import { ARENA_TYPE_ID, ARENA_NAME } from "./arenaConfig";
 import { getArenaResults } from "./arenaService";
 import { getXmasResults } from "./xmasMiciService";
 import { SHOW_TYPE_ID, SHOW_NAME } from "./showConfig";
+import { BATTLE_TYPE_ID, battleBuildConfig, battleOutcome } from "./battleConfig";
 import { resolveShowMain } from "./showService";
 import {
   BURSA_TYPE_ID, BURSA_PUBLIC_NAME, BURSA_ENABLED, computeBursaResults, normalizePortfolio, rankingUidsFor, summarizeBursaResult,
@@ -54,6 +55,8 @@ export const MAIN_CATALOG = [
   { id: PG_TYPE_ID, label: "🎁☠ Cadoul Otrăvit", active: true },
   // 📺 Războiul Sărbătorilor (Sezonul 4, Etapa 4) — 4 ediții, capi de afiș votați (server), scor pe tabere.
   { id: SHOW_TYPE_ID, label: `📺 ${SHOW_NAME}`, active: true },
+  // ⚔️ Bătălia caselor (Sezonul 5) — casele se bat 2 contra 2 pe punctele din etapă; perechile = tragerea oficială.
+  { id: BATTLE_TYPE_ID, label: "⚔️ Bătălia caselor", active: true },
 ];
 
 export const BONUS_CATALOG = [
@@ -320,6 +323,7 @@ export async function revealMain(gameweekId) {
   // Prinț sau Broscoi?: ora primului meci al etapei = blocarea automată a înscrierilor. Se citește DOAR dacă tipul e
   // Bursa (celelalte tipuri nu fac nicio citire în plus). listMatches e deja sortată după kickoff.
   let bursaLockAt = null;
+  let battleConfigPre = null;
   {
     const preSecret = await getDoc(secretRef);
     // 🐷 Pușculița: nu se dezvăluie fără configurația publicată (runde, praguri, termene).
@@ -345,6 +349,12 @@ export async function revealMain(gameweekId) {
     // 🎲 Sezonul 4: modul de tragere ales în Admin (ex. Santa vs Grinch) → ordinea vine de pe
     // server (aleatoriu criptografic + jurnal public, o singură dată). Fără mod ales: exact ca până acum.
     const pre = preSecret.exists() ? preSecret.data() : {};
+    // ⚔️ Bătălia caselor: casele din distribuția Sezonului 5 + perechile (tragerea oficială), pentru etapa curentă.
+    if (pre.type === BATTLE_TYPE_ID) {
+      const castSnap = await getDoc(doc(db, "seasonNumbers", "season5"));
+      const gwNum = gwSnapForFeatured.exists() ? Number(gwSnapForFeatured.data().number) : null;
+      battleConfigPre = battleBuildConfig(castSnap.exists() ? castSnap.data().cast : null, gwNum);
+    }
     const drawFmt = drawFormatFor(pre.type);
     const drawMode = drawFmt ? await effectiveDrawMode(pre.drawMode) : null;
     if (drawMode) {
@@ -498,6 +508,9 @@ export async function revealMain(gameweekId) {
         else byePlayer = activeUids[i];
       }
       config = { pairings, byePlayer, eligibleUids: [...activeUids] };
+    } else if (type === BATTLE_TYPE_ID) {
+      if (!battleConfigPre) throw new Error("Bătălia caselor: configurația lipsește — reîncearcă.");
+      config = battleConfigPre;
     }
 
     tx.set(secretRef, { ...secretData, type, config }, { merge: true });
@@ -987,6 +1000,7 @@ export async function resolveMain(gameweekId) {
     const config = secretData.config || {};
 
     const toWrite = [];
+    let battleFights = null;
 
     // Duel 1v1 clasic — compară direct 2 useri.
     function resolveDuelPair(playerA, playerB) {
@@ -1117,6 +1131,13 @@ export async function resolveMain(gameweekId) {
       Object.entries(pusculitaPrizes).forEach(([uid, points]) => {
         toWrite.push({ uid, points, matchScore: null, opponentMatchScore: null });
       });
+    } else if (mainType === BATTLE_TYPE_ID) {
+      // ⚔️ Bătălia caselor: duelul 2v2 (150 / egal 75) + casa câștigătoare (50 / egal 25), pe punctele oficiale din etapă.
+      const o = battleOutcome(config, scoreByUid);
+      Object.entries(o.byUid).forEach(([uid, r]) => {
+        toWrite.push({ uid, points: r.total, matchScore: r.pairScore, opponentMatchScore: r.oppScore, battle: { duel: r.duel, house: r.house } });
+      });
+      battleFights = o.fights;
     } else if (mainType === "sabotaj") {
       // Transferurile au fost DEJA calculate mai sus (sabotajResultByUid),
       // dintr-un SINGUR snapshot comun — aici doar le transformăm în
@@ -1141,9 +1162,11 @@ export async function resolveMain(gameweekId) {
       };
       if (r.bursa) payload.bursa = r.bursa;
       if (r.sabotaj) payload.sabotaj = r.sabotaj; // doar la tipul sabotaj — celelalte tipuri neatinse
+      if (r.battle) payload.battle = r.battle;
       tx.set(doc(db, "weeklySurprises", gameweekId, "results", r.uid), payload, { merge: true });
     });
-    tx.set(publicRef, { mainResolved: true }, { merge: true });
+    // ⚔️ Bătălia caselor: rezumatul (case, totaluri, câștigător) rămâne public pentru grupă și hartă.
+    tx.set(publicRef, { mainResolved: true, ...(battleFights ? { battle: { stage: config.stage ?? null, fights: battleFights } } : {}) }, { merge: true });
   });
 }
 

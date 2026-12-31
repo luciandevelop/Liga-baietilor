@@ -45,6 +45,8 @@ import { XMAS_MICI_TYPE_ID } from "../services/xmasMiciConfig";
 import XmasMiciHub from "../components/XmasMiciHub";
 import { ARENA_TYPE_ID } from "../services/arenaConfig";
 import ArenaSurprise from "../components/ArenaSurprise";
+import BattleSurprise from "../components/BattleSurprise";
+import { BATTLE_TYPE_ID } from "../services/battleConfig";
 import { SHOW_TYPE_ID } from "../services/showConfig";
 import RazboiulScreen from "../components/RazboiulScreen";
 import { color, font, radius } from "../matchdayTheme";
@@ -194,7 +196,7 @@ export default function SurprisesScreen({ user, onBack }) {
         // Trivia, Mai Mare/Mai Mic, Zaruri, Bet Builder sau înainte de
         // dezvăluire, calculul era citit și aruncat. Aceeași funcție,
         // aceleași date, rulată doar când chiar se afișează.
-        const LIVE_SCORE_TYPES = ["duel-random", "duel-extreme", "duel-rivali", "team-duel-random", "half-random", "half-topbottom", "sabotaj"];
+        const LIVE_SCORE_TYPES = ["duel-random", "duel-extreme", "duel-rivali", "team-duel-random", "half-random", "half-topbottom", "sabotaj", BATTLE_TYPE_ID];
         if (p?.mainRevealed && LIVE_SCORE_TYPES.includes(sm?.type)) getLiveGameweekPoints(gw.id, getLastKnownMatches(gw.id))
           .then(({ pointsByUid }) => { setLiveScores(pointsByUid); setLiveScoresStatus("ready"); })
           .catch((err) => {
@@ -299,6 +301,10 @@ export default function SurprisesScreen({ user, onBack }) {
                   <div style={s.revealedTypeLabel}>{catalogLabel(MAIN_CATALOG, secretMain?.type)}</div>
                   {secretMain?.config?.usedRandomFallback && (
                     <div style={s.fallbackNote}>Fără etapă anterioară finalizată încă — perechile sunt aleatorii de data asta.</div>
+                  )}
+                  {secretMain?.type === BATTLE_TYPE_ID && (
+                    <BattleSurprise gameweekId={gameweek.id} config={secretMain?.config} uid={user.uid}
+                      liveScores={liveScores} resolved={!!pub?.mainResolved} myResult={myResult} />
                   )}
                   {(secretMain?.type === "duel-random" || secretMain?.type === "duel-extreme" || secretMain?.type === "duel-rivali") && (
                     <LiveScoresGate status={liveScoresStatus}>

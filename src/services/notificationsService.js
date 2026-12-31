@@ -31,7 +31,7 @@ export async function getUnpredictedMatchesToday(matches, uid) {
 // auto-rezolvate din rezultatele meciurilor) — pentru alea, simpla
 // dezvăluire nedeacționată de Admin (nerezolvată încă) e tot ce putem
 // semnala, informativ. ──
-const NO_ACTION_TYPES = new Set(["duel-random", "duel-extreme", "duel-rivali", "team-duel-random", "half-random", "half-topbottom"]);
+const NO_ACTION_TYPES = new Set(["duel-random", "duel-extreme", "duel-rivali", "team-duel-random", "half-random", "half-topbottom", "batalia-caselor"]);
 
 async function hasActedOnMain(gameweekId, uid, type, secretMain) {
   if (NO_ACTION_TYPES.has(type)) return true; // nimic de acționat — nu notificăm individual

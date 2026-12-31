@@ -160,6 +160,10 @@ body.hasbar #dock{transform:none;visibility:visible}
 .prog .tk i{height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
 .prog .tk i.on{background:var(--gold)}
 .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.back{min-height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0 14px;font:600 13px Oswald,sans-serif;letter-spacing:.08em;color:#ece7da}
+.back[hidden]{display:none}
+.lerr{margin-top:14px;text-align:center;font-size:13px;color:#cfc9ba}
+.ah.me{color:var(--gold)}
 #app{z-index:1;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.gain{display:none}}
 </style>
@@ -187,14 +191,15 @@ body.hasbar #dock{transform:none;visibility:visible}
 </div></div>
 <div id="app">
   <div class="top">
-    <span class="brand">PLAY LEAGUE</span>
+    <button type="button" class="back" id="back" hidden>← Înapoi</button>
+    <span class="brand" id="brand">PLAY LEAGUE</span>
     <span class="tools">
       <button class="ib" id="mus" aria-label="Muzica și sunetele">🎵</button>
       <button class="ib" id="snd" aria-label="Sunet">🔊</button>
       <input class="sr" type="file" accept="audio/*" id="file" tabindex="-1">
     </span>
   </div>
-  <div class="kick">Surpriza Mare · Etapa 1</div>
+  <div class="kick" id="kick">Surpriza Mare · Etapa 1</div>
   <h1>Bătălia caselor</h1>
   <div class="seg" id="view"><button type="button" data-v="map" class="on">🗺️ Harta</button><button type="button" data-v="grp">📊 Grupa</button></div>
   <div id="mapbox"></div>
@@ -220,6 +225,9 @@ body.hasbar #dock{transform:none;visibility:visible}
 <script>
 window.SFX=window.SFX||{unlock(){},asked(){return true},enabled:true,setEnabled(){},play(){return 0},stopAll(){}};
 {
+/* LIVE (în aplicație): datele vin de la aplicație prin mesaje; punctele = Clasament → Etapă */
+const QS=new URLSearchParams(location.search),LIVE=QS.get('live')==='1';
+let LPTS={},LTOTAL=20,LDONE=0,LFINAL=false,ME=null,STAGE=1;
 const H={
  stark:{n:'Stark',motto:'Iarna vine',t:'#dbe5ec',c:'#9fb4c4',f:'#55626e',m:'#b4cbdc'},
  lannister:{n:'Lannister',motto:'Ascultați-mă cum răcnesc',t:'#f0c35a',c:'#d5303c',f:'#8f1a22',m:'#b51d30'},
@@ -231,15 +239,17 @@ const P={
  baratheon:[['ghioca','ghioca'],['bogdanb','Bogdan B'],['sexu-ciobanu','Lauren8486'],['alex-nicoara','Robert']],
  targaryen:[['adireal','AdiReal'],['bona','Bona'],['vikigbt','VikiGBT'],['rzvn','RLeonardoo']]};
 const K={adireal:.82,'alex-nicoara':.78,bogdanb:1.06,bona:.84,cristian:.97,doctoru:1,ghioca:1.12,luck87:1.12,pannnnn:1.06,rzvn:.81,sammy20:1.03,'sexu-ciobanu':.99,ursuleo:.87,utzy:1.01,vikigbt:.91,vladinhuu:.98};
-const B=[{l:'stark',r:'lannister',reg:'riverane',rn:'Ținuturile Riverane',at:[40,39]},
+let B=[{l:'stark',r:'lannister',reg:'riverane',rn:'Ținuturile Riverane',at:[40,39]},
           {l:'baratheon',r:'targaryen',reg:'coroana',rn:'Ținuturile Coroanei',at:[54,52.5]}];
+/* regiunea în joc pentru fiecare bătălie (deocamdată cele din Etapa 1) */
+const REGS={'stark-lannister':{reg:'riverane',rn:'Ținuturile Riverane',at:[40,39]},'baratheon-targaryen':{reg:'coroana',rn:'Ținuturile Coroanei',at:[54,52.5]}};
 /* ținuturile de baștină: sigiliul și eticheta în % din hartă */
 const HOME={stark:{reg:'nord',rn:'Nordul',sig:[47,19.5],lb:[47,25.5]},
   lannister:{reg:'vest',rn:'Ținuturile de Vest',sig:[14,49],lb:[16,55]},
   baratheon:{reg:'furtuna',rn:'Ținuturile Furtunii',sig:[67,66],lb:[67,72]},
   targaryen:{reg:'dragonstone',rn:'Dragonstone',sig:[89.5,38.5],lb:[84,58]}};
 /* tragerea oficială din 30 decembrie: [stânga, stânga, dreapta, dreapta] */
-const PAIRS=[[['utzy','cristian','ursuleo','doctoru'],['sammy20','luck87','pannnnn','vladinhuu']],
+let PAIRS=[[['utzy','cristian','ursuleo','doctoru'],['sammy20','luck87','pannnnn','vladinhuu']],
              [['alex-nicoara','bogdanb','adireal','rzvn'],['ghioca','sexu-ciobanu','vikigbt','bona']]];
 const NAME={},HOUSE={},ALL=[];
 for(const h in P)for(const [id,n] of P[h]){NAME[id]=n;HOUSE[id]=h;ALL.push(id)}
@@ -259,10 +269,10 @@ const sum=(a,n)=>a.slice(0,n).reduce((x,y)=>x+y,0);
 let M;do{M=gen(sr)}while(ALL.some(id=>{const s=sum(M[id],12);return s<40||s>120}));
 
 let bi=0,mode='live',played=12,busy=false,view='map';
-const pts=id=>sum(M[id],played);
+const pts=id=>LIVE?(LPTS[id]||0):sum(M[id],played);
 const tot=ids=>ids.reduce((a,id)=>a+pts(id),0);
 const houseIds=h=>P[h].map(x=>x[0]);
-const final=()=>mode==='final'&&!busy;
+const final=()=>LIVE?LFINAL:mode==='final'&&!busy;
 
 /* ---------- sunet + muzică ---------- */
 let unlocked=false,music=null;
@@ -276,7 +286,8 @@ paintSnd();
 const idb=(mode2,fn)=>new Promise(res=>{try{const q=indexedDB.open('pl_s5_batalie',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>{const r=fn(q.result.transaction('k',mode2).objectStore('k'));r.onsuccess=()=>res(r.result);r.onerror=()=>res()};q.onerror=()=>res()}catch(e){res()}});
 const setMusic=b=>{music=b;bgm.src=URL.createObjectURL(b);$('#mus').style.borderColor='var(--gold)'};
 const slotName=(k,b)=>{const el=document.querySelector(`#sp .sl[data-k="${k}"] span`);if(el)el.textContent=b&&b.name?b.name:'✓ ales'};
-idb('readonly',s=>s.get('music')).then(b=>{if(b){setMusic(b);slotName('music',b)}else fetch('../audio/muzica.mp3').then(r=>r.blob()).then(x=>{setMusic(x);slotName('music',{name:'Muzica sezonului'})}).catch(()=>{})});
+if(LIVE){$('#mus').style.display='none';fetch('../audio/muzica.mp3').then(r=>r.blob()).then(x=>setMusic(x)).catch(()=>{})}
+else idb('readonly',s=>s.get('music')).then(b=>{if(b){setMusic(b);slotName('music',b)}else fetch('../audio/muzica.mp3').then(r=>r.blob()).then(x=>{setMusic(x);slotName('music',{name:'Muzica sezonului'})}).catch(()=>{})});
 let slot='music';
 $('#mus').onclick=()=>{$('#sp').hidden=false;$('#spx').focus()};
 $('#spx').onclick=()=>{$('#sp').hidden=true;$('#mus').focus()};
@@ -302,9 +313,9 @@ const at=p=>`left:${p[0]}%;top:${p[1]}%`;
 function buildMap(){
   const M2=$('#mapbox');
   M2.innerHTML='<img class="base" src="img/map/harta_bw.webp" alt="Harta Westeros">'
-    +[...Object.values(HOME).map(o=>o.reg),...B.map(b=>b.reg)].map(layer).join('')
+    +[...Object.values(HOME).map(o=>o.reg),...B.filter(b=>b.reg).map(b=>b.reg)].map(layer).join('')
     +Object.entries(HOME).map(([h,o])=>`<img class="mk sig" src="img/h/sig_${h}.webp" alt="" style="${at(o.sig)}"><div class="mk lb" data-reg="${o.reg}" style="${at(o.lb)};--bc:${H[h].m}">Casa ${H[h].n}</div>`).join('')
-    +B.map(b=>`<div class="mk lb" id="lb-${b.reg}" data-reg="${b.reg}" style="${at(b.at)}"></div>`).join('')
+    +B.filter(b=>b.reg).map(b=>`<div class="mk lb" id="lb-${b.reg}" data-reg="${b.reg}" style="${at(b.at)}"></div>`).join('')
     +'<div id="tip" hidden></div>';
   Object.entries(HOME).forEach(([h,o])=>paintReg(o.reg,stripes(H[h].m),H[h].m));
 }
@@ -312,7 +323,7 @@ function paintReg(r,bg,edge){
   const ly=$('#ly-'+r);ly.querySelector('.hatch').style.background=bg;ly.querySelector('.glw').style.setProperty('--edge',edge);
 }
 function updMap(){
-  B.forEach(b=>{
+  B.filter(b=>b.reg).forEach(b=>{
     const {w}=winnerOf(b),lb=$('#lb-'+b.reg),done=final();
     if(done&&w)paintReg(b.reg,stripes(H[w].m),H[w].m);else paintReg(b.reg,stripes(H[b.l].m,H[b.r].m),'#f3e6bd');
     $('#ly-'+b.reg).classList.toggle('fight',!done);
@@ -323,12 +334,13 @@ function updMap(){
 }
 /* atingerea pe o regiune: citim masca ca să știm ce e sub deget */
 const hit={};let tipReg=null;
-[...Object.values(HOME).map(o=>o.reg),...B.map(b=>b.reg)].forEach(r=>{
+const loadHits=()=>[...Object.values(HOME).map(o=>o.reg),...B.filter(b=>b.reg).map(b=>b.reg)].forEach(r=>{if(hit[r])return;
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);hit[r]={x,w:im.width,h:im.height}};im.src=`img/map/${r}.png`;
 });
+loadHits();
 const hn=h=>`<em style="${hv(h)}">Casa ${H[h].n}</em>`;
 function showTip(r){
-  const t=$('#tip'),home=Object.keys(HOME).find(h=>HOME[h].reg===r),b=B.find(x=>x.reg===r);
+  const t=$('#tip'),home=Object.keys(HOME).find(h=>HOME[h].reg===r),b=B.find(x=>x.reg&&x.reg===r);
   if(!home&&!b){tipReg=null;t.hidden=true;return}
   tipReg=r;t.hidden=false;
   t.classList.toggle('up',r==='furtuna');
@@ -352,7 +364,7 @@ function updGroup(){
   if(done)B.forEach(m=>{const r=winnerOf(m);[[m.l,r.a],[m.r,r.c]].forEach(([h,s])=>{const t=T[h];t.j=1;t.s=s;if(!r.w){t.e=1;t.p=1}else if(r.w===h){t.v=1;t.p=3}else t.i=1})});
   $('#grpbox').innerHTML=`<table><tr><th>LOC</th><th class="h">CASA</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>PCT</th></tr>
   ${Object.values(T).sort((x,y)=>y.p-x.p||y.s-x.s).map((t,i)=>`<tr style="${hv(t.h)}"><td>${i+1}</td><td class="h"><img src="img/h/sig_${t.h}.webp" alt="">${H[t.h].n}</td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.i}</td><td class="p">${t.p}</td></tr>`).join('')}</table>
-  <div class="gh">Etapa 1${done?'':'<span class="live">LIVE</span>'}</div>
+  <div class="gh">Etapa ${STAGE}${done?'':'<span class="live">LIVE</span>'}</div>
   ${B.map(m=>{const r=winnerOf(m);return `<div class="gres"><span style="${hv(m.l)}">Casa ${H[m.l].n}</span><strong>${r.a} – ${r.c}</strong><span style="${hv(m.r)}">Casa ${H[m.r].n}</span></div>`}).join('')}
   <div class="gfin">Primele două case joacă finala mare.</div>`;
 }
@@ -365,7 +377,8 @@ function buildArenas(anim){
   p.forEach((q,i)=>{
     const d=el('div','arena');if(!anim)d.style.animation='none';else d.style.animationDelay=i*.15+'s';
     const side=(h,c,ids)=>`<div class="sd ${c}" style="${hv(h)}"><div class="tot">0</div><div class="chips">${ids.map(id=>`<div class="chip" data-id="${id}">${NAME[id]}<b>0</b></div>`).join('')}</div></div>`;
-    d.innerHTML=`<div class="ah">Perechea ${i+1}</div><div class="sc">${side(b.l,'a',[q[0],q[1]])}<div class="mid">VS</div>${side(b.r,'b',[q[2],q[3]])}</div><div class="force"><i></i><s></s></div><div class="verd"></div><div class="scene"><div class="glow a" style="${hv(b.l)}"></div><div class="glow b" style="${hv(b.r)}"></div><div class="ground"></div><div class="flash"></div></div>`;
+    const mine=ME&&q.includes(ME);
+    d.innerHTML=`<div class="ah${mine?' me':''}">${mine?'⭐ Perechea ta':'Perechea '+(i+1)}</div><div class="sc">${side(b.l,'a',[q[0],q[1]])}<div class="mid">VS</div>${side(b.r,'b',[q[2],q[3]])}</div><div class="force"><i></i><s></s></div><div class="verd"></div><div class="scene"><div class="glow a" style="${hv(b.l)}"></div><div class="glow b" style="${hv(b.r)}"></div><div class="ground"></div><div class="flash"></div></div>`;
     A.append(d);
   });
 }
@@ -410,7 +423,7 @@ function buildWar(){
   $('#war').innerHTML=`<div class="wt"><div style="${hv(b.l)}"><small>Casa ${l.n}</small><b id="tl">0</b></div><div class="r" style="${hv(b.r)}"><small>Casa ${r.n}</small><b id="tr">0</b></div></div>
   <div class="rope"><div class="bar"><i id="wf"></i></div><div class="front" id="fr"><i></i></div><img class="a" src="img/h/sig_${b.l}.webp" alt=""><img class="b" src="img/h/sig_${b.r}.webp" alt=""></div>
   <div class="diff" id="diff"></div>
-  <div class="stake">+50 fiecare · 3 puncte în grupă · ${b.rn}</div>`;
+  <div class="stake">+50 fiecare · 3 puncte în grupă${b.rn?' · '+b.rn:''}</div>`;
 }
 const winnerOf=b=>{const a=tot(houseIds(b.l)),c=tot(houseIds(b.r));return{a,c,w:a>c?b.l:c>a?b.r:null}};
 function updWar(){
@@ -433,13 +446,19 @@ function result(){
   const casa=id=>!w?25:HOUSE[id]===w?50:0;
   const ids=[...houseIds(b.l),...houseIds(b.r)].sort((x,y)=>((duel[y]||0)+casa(y))-((duel[x]||0)+casa(x))||pts(y)-pts(x));
   const cell=v=>`<div class="v${v?'':' o'}">${v?'+'+v:'0'}</div>`;
-  const title=w?`Casa <em style="--t:${H[w].t}">${H[w].n}</em> câștigă bătălia: 3 puncte în grupă și cucerește ${b.rn}.`:`Egalitate între <em style="--t:${H[b.l].t}">${H[b.l].n}</em> și <em style="--t:${H[b.r].t}">${H[b.r].n}</em>: câte 1 punct în grupă, iar ${b.rn} se împart.`;
+  const title=w?`Casa <em style="--t:${H[w].t}">${H[w].n}</em> câștigă bătălia: 3 puncte în grupă${b.rn?' și cucerește '+b.rn:''}.`:`Egalitate între <em style="--t:${H[b.l].t}">${H[b.l].n}</em> și <em style="--t:${H[b.r].t}">${H[b.r].n}</em>: câte 1 punct în grupă${b.rn?', iar '+b.rn+' se împart':''}.`;
   R.innerHTML=`<h2>Rezultatul</h2><div class="res"><h3>${title}</h3>
   <div class="rr hd"><span></span><span style="text-align:left">Jucător</span><span>Duel 2v2</span><span>Casă</span><span>Total</span></div>
   ${ids.map(id=>`<div class="rr" style="${hv(HOUSE[id])}"><img src="img/p/${id}.webp" alt=""><div class="nm"><b>${NAME[id]}</b><span>${pts(id)} p în etapă</span></div>${cell(duel[id])}${cell(casa(id))}<div class="t">${(duel[id]||0)+casa(id)?'+':''}${(duel[id]||0)+casa(id)}</div></div>`).join('')}</div>`;
 }
 
 function dock(){
+  if(LIVE){
+    $('#pl').textContent=LFINAL?'Etapa gata':`Meciuri ${LDONE}/${LTOTAL}`;
+    const tk=$('#tk');if(tk.children.length!==LTOTAL){tk.style.gridTemplateColumns=`repeat(${Math.max(1,LTOTAL)},1fr)`;tk.innerHTML='<i></i>'.repeat(LTOTAL)}
+    $$('#tk i').forEach((e,i)=>e.classList.toggle('on',i<LDONE));
+    return;
+  }
   $('#pl').textContent=played>=20?'Etapa gata':`Meciul ${played}/20`;
   $$('#tk i').forEach((e,i)=>e.classList.toggle('on',i<played));
   $$('#mode button').forEach(x=>x.classList.toggle('on',!busy&&x.dataset.m===mode));
@@ -504,7 +523,38 @@ const fit=()=>document.documentElement.style.setProperty('--z',Math.min(1,(Math.
 fit();addEventListener('resize',()=>{fit();updWar()});
 $('#tk').innerHTML='<i></i>'.repeat(20);
 document.body.classList.add('hasbar');
-header();buildMap();buildWar();render();
+if(!LIVE){header();buildMap();buildWar();render();}
+
+/* ---------- LIVE: datele reale din aplicație ---------- */
+if(LIVE){
+  document.body.classList.add('playing');
+  $('#brand').hidden=true;
+  const bk=$('#back');bk.hidden=false;bk.onclick=()=>{try{parent.postMessage({type:'battle-close'},location.origin)}catch(e){}};
+  const W={};let N=0;
+  addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.type==='battle-rpc-res'&&W[m.id]){W[m.id](m.result||{ok:false});delete W[m.id]}});
+  const rpc=a=>new Promise(ok=>{const id=++N;W[id]=ok;try{parent.postMessage({type:'battle-rpc',id,action:a},location.origin)}catch(e){ok({ok:false})}setTimeout(()=>{if(W[id]){delete W[id];ok({ok:false})}},20000)});
+  let first=true,wasFinal=false;
+  const load=async()=>{
+    const r=await rpc('state');
+    if(!r||!r.ok){if(first)$('#arenas').innerHTML='<div class="lerr">Nu am putut încărca bătălia. Închide și deschide din nou.</div>';return}
+    LPTS=r.pts||{};LTOTAL=r.total||0;LDONE=r.done||0;LFINAL=!!r.final;ME=r.me||null;STAGE=r.stage||1;
+    if(first){
+      first=false;
+      B=(r.fights||[]).map(f=>({l:f.l,r:f.r,...(REGS[f.l+'-'+f.r]||{reg:null,rn:'',at:[50,50]})}));
+      PAIRS=(r.fights||[]).map(f=>f.pairs.map(q=>[q[0],q[1],q[2],q[3]]));
+      const mi=PAIRS.findIndex(p=>p.some(q=>q.includes(ME)));bi=mi>=0?mi:0;
+      $('#kick').textContent=`Surpriza Mare · Etapa ${STAGE}`;
+      $('#sel').innerHTML=B.map((b,i)=>`<button data-b="${i}">${H[b.l].n} – ${H[b.r].n}</button>`).join('');
+      $$('#sel button').forEach(x=>x.onclick=()=>{if(bi===+x.dataset.b)return;bi=+x.dataset.b;header();buildWar();render(true)});
+      header();buildMap();loadHits();buildWar();render(true);
+      if(LFINAL){wasFinal=true;setTimeout(cheer,600)}
+    }else{
+      refresh();
+      if(LFINAL&&!wasFinal){wasFinal=true;SFX.play('horn')}
+    }
+  };
+  load();setInterval(()=>{if(!document.hidden)load()},60000);
+}
 }
 </script>
 </body>
